@@ -1,0 +1,407 @@
+// Page templates. Every page is a plain function of the content JSON,
+// so adding a project to content/projects.json creates its page automatically.
+
+const esc = (s = '') =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Inline an SVG file, scoping its internal class names so several SVGs can live on one page.
+const inlineSvg = (raw, id, attrs = '') =>
+  raw
+    .replace(/<\?xml[^>]*>\s*/, '')
+    .replace(/cls-(\d+)/g, `${id}-$1`)
+    .replace(/<svg /, `<svg ${attrs} `);
+
+export function pages({ site, projects, clean, svg }) {
+  // Relative link builder: works on Vercel, in local previews and in any sub-folder host.
+  const link = (depth) => (target) => {
+    const up = '../'.repeat(depth);
+    if (target === 'index') return clean ? up || './' : `${up}index.html`;
+    return `${up}${target}${clean ? '' : '.html'}`;
+  };
+  const asset = (depth) => (p) => `${'../'.repeat(depth)}assets/${p}`;
+
+  const logo = inlineSvg(svg('logo-lockup'), 'lg', 'class="logo-svg" role="img" aria-label="Bao Ngoc — Designed to dominate"');
+  const butterflyPath = (svg('butterfly-pink').match(/<path[^>]*?d="([^"]+)"/) || [])[1];
+  const butterfly = (cls = '') =>
+    `<svg class="${cls}" viewBox="0 0 966 965" aria-hidden="true"><path d="${butterflyPath}"/></svg>`;
+
+  const layout = ({ depth, path, title, description, body, pageClass, scripts = [] }) => {
+    const L = link(depth);
+    const A = asset(depth);
+    const nav = [
+      ['index', 'Home', 'sticker_pink'],
+      ['work', 'Work', 'sticker_green'],
+      ['about', 'About', 'sticker_yellow'],
+      ['contact', 'Contact', 'sticker_pink'],
+    ];
+    const navColors = ['lime', 'blue', 'yellow', 'pink'];
+    return {
+      path,
+      html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="claude:search" content="A personal design portfolio styled as a collectible doll box in hot pink, yellow and baby blue. A 3D doll mascot turns as you scroll the homepage, packaging labels lock in around her, and bento cards lead to project case studies. Includes a sticker menu, a butterfly cursor and a catch-the-butterflies mini game.">
+<meta name="description" content="${esc(description || site.seo.description)}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description || site.seo.description)}">
+<meta name="theme-color" content="#E63D85">
+<link rel="icon" href="${A('svg/symbol-pink.svg')}" type="image/svg+xml">
+<link rel="preload" href="${A('fonts/monument-ultrabold.woff')}" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="${A('css/main.css')}">
+</head>
+<body class="${pageClass}">
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="transition" aria-hidden="true">
+  <div class="transition__panel">${butterfly('transition__fly')}</div>
+</div>
+
+<div class="cursor" aria-hidden="true">${butterfly('cursor__fly')}<span class="cursor__label"></span></div>
+
+<header class="header">
+  <a class="header__logo" href="${L('index')}" aria-label="Bao Ngoc — home">${logo}</a>
+  <nav class="header__nav" aria-label="Main">
+    <a href="${L('work')}" class="pill">Work</a>
+    <a href="${L('about')}" class="pill">About</a>
+    <a href="${L('contact')}" class="pill">Contact</a>
+  </nav>
+  <div class="header__right">
+    <button class="collect" type="button" aria-live="polite" title="Butterflies collected">
+      ${butterfly('collect__icon')}<span class="collect__count">0</span><span class="collect__total">/3</span>
+    </button>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+      <img src="${A('img/ui/sticker_yellow.webp')}" alt="" width="64" height="64">
+      <span class="menu-btn__label">Menu</span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="menu__bg"></div>
+  <ul class="menu__list">
+    ${nav
+      .map(
+        ([t, label, sticker], i) => `<li class="menu__item" data-color="${navColors[i]}">
+      <a href="${L(t)}"><img class="menu__sticker" src="${A(`img/ui/${sticker}.webp`)}" alt="" width="110" height="110"><span class="menu__num">0${i + 1}</span><span class="menu__label">${label}</span></a>
+    </li>`
+      )
+      .join('\n    ')}
+  </ul>
+  <div class="menu__foot">
+    <span>${esc(site.tagline)}</span>
+    <a href="mailto:${esc(site.email)}">${esc(site.email)}</a>
+  </div>
+  <button class="menu__close" type="button">Close ✕</button>
+</div>
+
+<main id="main">
+${body}
+</main>
+
+<footer class="footer">
+  <div class="footer__cta">
+    <p class="eyebrow">Got a brief?</p>
+    <a class="footer__big" href="${L('contact')}" data-cursor="Say hi">${esc(site.home.ctaTitle)}</a>
+  </div>
+  <div class="footer__row">
+    <a class="footer__logo" href="${L('index')}" aria-label="Home">${inlineSvg(svg('symbol-green-pink'), 'fs', 'aria-hidden="true"')}</a>
+    <ul class="footer__links">
+      <li><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></li>
+      ${site.socials.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} ↗</a></li>`).join('')}
+    </ul>
+    <p class="footer__note">© 2026 ${esc(site.fullName)} · ${esc(site.location)}</p>
+  </div>
+</footer>
+
+<div class="toast" role="status" aria-live="polite"></div>
+
+<div class="gate" aria-hidden="true">
+  <img src="${A('img/ui/sticker_pink.webp')}" alt="" width="160" height="160">
+  <p class="gate__title">Best viewed on a laptop</p>
+  <p>This portfolio is designed for larger screens. Please open it on a laptop or desktop.</p>
+</div>
+
+<script>window.__ASSETS__=${JSON.stringify(A(''))};</script>
+<script src="${A('js/main.js')}" defer></script>
+${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')}
+</body>
+</html>
+`,
+    };
+  };
+
+  const card = (p, depth, i, extra = '') => {
+    const L = link(depth);
+    const A = asset(depth);
+    return `<a class="card card--${p.color} ${extra}" href="${L(`work/${p.slug}`)}" data-cursor="View" data-category="${esc(p.category)}" style="--i:${i}">
+  <div class="card__media"><img src="${A(`img/projects/${p.cover}`)}" alt="${esc(p.title)} — ${esc(p.subtitle || p.category)}" loading="lazy"></div>
+  <div class="card__meta">
+    <span class="card__num">${String(i + 1).padStart(2, '0')}</span>
+    <h3 class="card__title">${esc(p.title)}</h3>
+    <p class="card__sub">${esc(p.subtitle || '')}</p>
+    <ul class="card__tags">${[p.category, ...(p.tags || []).slice(0, 2)].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    <span class="card__arrow" aria-hidden="true">↗</span>
+  </div>
+</a>`;
+  };
+
+  const marquee = (words) => {
+    const row = words.map((w) => `<span>${esc(w)}</span>${butterfly('marquee__fly')}`).join('');
+    return `<div class="marquee" aria-hidden="true"><div class="marquee__track">${row}${row}${row}${row}</div></div>`;
+  };
+
+  // A hidden collectible butterfly for the mini-game.
+  const collectible = (id, cls) => `<button class="catch ${cls}" type="button" data-catch="${id}" aria-label="Catch the butterfly">${butterfly()}</button>`;
+
+  const out = [];
+
+  // ---------- HOME ----------
+  {
+    const depth = 0;
+    const L = link(depth);
+    const A = asset(depth);
+    const h = site.home;
+    const featured = projects.filter((p) => p.featured).slice(0, 4);
+    out.push(
+      layout({
+        depth,
+        path: 'index.html',
+        title: site.seo.title,
+        pageClass: 'page-home',
+        scripts: ['mascot.js'],
+        body: `
+<section class="box-track" aria-label="Intro">
+  <div class="box-stage">
+    <div class="box" data-tilt>
+      <div class="box__top">
+        <span>${esc(h.boxTopLeft)}</span>
+        <span class="box__series">${esc(h.boxSeries)}</span>
+        <span>${esc(h.boxTopRight)}</span>
+      </div>
+      <div class="box__window">
+        <div class="box__glare" aria-hidden="true"></div>
+        <p class="box__name" aria-hidden="true"><span>BAO</span><span>NGOC</span></p>
+        <canvas class="mascot" width="600" height="624" role="img" aria-label="3D mascot of Bao Ngoc turning around"></canvas>
+        <ol class="labels">
+          ${h.labels
+            .map(
+              (l, i) => `<li class="label label--${i % 2 ? 'right' : 'left'}" style="--n:${i}"><span class="label__key">${esc(l.key)}</span><span class="label__val">${esc(l.value)}</span></li>`
+            )
+            .join('\n          ')}
+        </ol>
+        ${collectible('hero', 'catch--hero')}
+      </div>
+      <div class="box__bottom">
+        <h1 class="box__title">${esc(h.hello)}</h1>
+        <p class="box__hint"><span class="scroll-dot"></span>Scroll to unbox</p>
+      </div>
+    </div>
+    <div class="loader" aria-hidden="true"><span class="loader__text">Unboxing</span><span class="loader__pct">0%</span></div>
+  </div>
+</section>
+
+<section class="intro">
+  <p class="eyebrow">${esc(site.role)} · ${esc(site.location)}</p>
+  <p class="intro__text" data-words>${esc(h.statement)}</p>
+  ${collectible('intro', 'catch--intro')}
+  <a class="btn" href="${L('about')}" data-cursor="Meet me">More about me <span aria-hidden="true">→</span></a>
+</section>
+
+${marquee(h.marquee)}
+
+<section class="featured">
+  <div class="section-head">
+    <h2 class="section-title">${esc(h.featuredTitle)}</h2>
+    <a class="btn btn--ghost" href="${L('work')}">All ${projects.length} works <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="bento bento--featured">
+    ${featured.map((p, i) => card(p, depth, i, `bento__${i}`)).join('\n')}
+  </div>
+  ${collectible('works', 'catch--works')}
+</section>
+`,
+      })
+    );
+  }
+
+  // ---------- WORK INDEX ----------
+  {
+    const depth = 0;
+    const cats = [...new Set(projects.map((p) => p.category))];
+    out.push(
+      layout({
+        depth,
+        path: 'work.html',
+        title: `Work — ${site.name}`,
+        pageClass: 'page-work',
+        body: `
+<section class="page-hero">
+  <p class="eyebrow">Selected projects · ${projects.length}</p>
+  <h1 class="page-title">Work</h1>
+  <div class="filters" role="group" aria-label="Filter projects">
+    <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+    ${cats.map((c) => `<button class="chip" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('\n    ')}
+  </div>
+</section>
+<section class="bento bento--all">
+  ${projects.map((p, i) => card(p, depth, i, `bento__${i % 6}`)).join('\n')}
+</section>
+`,
+      })
+    );
+  }
+
+  // ---------- PROJECT PAGES ----------
+  projects.forEach((p, i) => {
+    const depth = 1;
+    const L = link(depth);
+    const A = asset(depth);
+    const prev = projects[(i - 1 + projects.length) % projects.length];
+    const next = projects[(i + 1) % projects.length];
+    const meta = [
+      ['Category', p.category],
+      ['Role', p.role],
+      ['Year', p.year],
+      ['Scope', (p.tags || []).join(', ')],
+    ].filter(([, v]) => v);
+    out.push(
+      layout({
+        depth,
+        path: `work/${p.slug}.html`,
+        title: `${p.title} — ${site.name}`,
+        description: p.summary,
+        pageClass: `page-project theme-${p.color}`,
+        body: `
+<article class="project">
+  <header class="project__hero">
+    <a class="back" href="${L('work')}">← All work</a>
+    <p class="eyebrow">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')} · ${esc(p.category)}</p>
+    <h1 class="project__title">${esc(p.title)}</h1>
+    <p class="project__sub">${esc(p.subtitle || '')}</p>
+  </header>
+  <div class="project__cover"><img src="${A(`img/projects/${p.cover}`)}" alt="${esc(p.title)} cover"></div>
+  <div class="project__body">
+    <dl class="project__meta">
+      ${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}
+    </dl>
+    <div class="project__text">
+      <p class="lead">${esc(p.summary)}</p>
+      <p class="todo">Case study in progress — brief, process and outcome coming soon.</p>
+    </div>
+  </div>
+  <div class="gallery">
+    ${p.images
+      .filter((img) => img !== p.cover)
+      .map((img, k) => `<figure class="gallery__item"><img src="${A(`img/projects/${img}`)}" alt="${esc(p.title)} — image ${k + 1}" loading="lazy"></figure>`)
+      .join('\n    ')}
+  </div>
+  <nav class="pager" aria-label="More projects">
+    <a class="pager__prev" href="${L(`work/${prev.slug}`)}"><span class="eyebrow">Previous</span><span class="pager__title">${esc(prev.title)}</span></a>
+    <a class="pager__next card--${next.color}" href="${L(`work/${next.slug}`)}" data-cursor="Next"><span class="eyebrow">Next project</span><span class="pager__title">${esc(next.title)} →</span></a>
+  </nav>
+</article>
+`,
+      })
+    );
+  });
+
+  // ---------- ABOUT ----------
+  {
+    const depth = 0;
+    const A = asset(depth);
+    const a = site.about;
+    const photos = ['silver_full', 'pink_lace', 'subway', 'fur_hat', 'aodai', 'silver_close'];
+    out.push(
+      layout({
+        depth,
+        path: 'about.html',
+        title: `About — ${site.name}`,
+        pageClass: 'page-about',
+        body: `
+<section class="about">
+  <div class="about__photos">
+    <div class="stack" data-cursor="Shuffle" role="button" tabindex="0" aria-label="Shuffle photos">
+      ${photos.map((ph, i) => `<img class="stack__img" src="${A(`img/photos/${ph}.webp`)}" alt="Portrait of ${esc(site.fullName)}" style="--k:${i}" loading="${i < 2 ? 'eager' : 'lazy'}">`).join('\n      ')}
+    </div>
+    <p class="stack__hint">Click to shuffle</p>
+  </div>
+  <div class="about__text">
+    <p class="eyebrow">Meet the designer</p>
+    <h1 class="page-title page-title--sm">${esc(site.fullName)}</h1>
+    <p class="lead">${esc(a.intro)}</p>
+    <blockquote class="quote">“${esc(a.philosophy)}”</blockquote>
+    ${a.bio.map((b) => `<p>${esc(b)}</p>`).join('\n    ')}
+  </div>
+</section>
+
+${marquee(site.home.marquee)}
+
+<section class="traits">
+  ${a.personality
+    .map(
+      (t, i) => `<article class="trait trait--${t.color}" style="--i:${i}">
+    <span class="trait__num">0${i + 1}</span>
+    <h2 class="trait__title">${esc(t.title)}</h2>
+    <p>${esc(t.text)}</p>
+  </article>`
+    )
+    .join('\n  ')}
+</section>
+
+<section class="manual">
+  <div class="manual__card">
+    <div class="manual__head">
+      <span class="eyebrow">User manual</span>
+      <img src="${A('img/ui/sticker_green.webp')}" alt="" width="120" height="120" class="manual__sticker">
+    </div>
+    <h2 class="section-title">Specifications</h2>
+    <dl class="manual__list">
+      ${a.manual.map((m) => `<div><dt>${esc(m.key)}</dt><dd>${esc(m.value)}</dd></div>`).join('\n      ')}
+    </dl>
+    <p class="manual__fine">Contents: 1 designer · Assembly not required · Ages 0–99</p>
+  </div>
+</section>
+`,
+      })
+    );
+  }
+
+  // ---------- CONTACT ----------
+  {
+    const depth = 0;
+    const A = asset(depth);
+    const c = site.contact;
+    out.push(
+      layout({
+        depth,
+        path: 'contact.html',
+        title: `Contact — ${site.name}`,
+        pageClass: 'page-contact',
+        body: `
+<section class="contact">
+  <img class="contact__sticker contact__sticker--a" src="${A('img/ui/sticker_pink.webp')}" alt="" width="200" height="200">
+  <img class="contact__sticker contact__sticker--b" src="${A('img/ui/sticker_green.webp')}" alt="" width="170" height="170">
+  <p class="eyebrow">Contact</p>
+  <h1 class="contact__title">${esc(c.title)}</h1>
+  <p class="lead">${esc(c.intro)}</p>
+  <div class="contact__actions">
+    <button class="btn btn--big copy" type="button" data-copy="${esc(site.email)}" data-cursor="Copy">
+      <span class="copy__text">${esc(site.email)}</span><span class="copy__done" aria-hidden="true">Copied!</span>
+    </button>
+    <a class="btn btn--ghost" href="mailto:${esc(site.email)}">Open mail app ↗</a>
+  </div>
+  <ul class="socials">
+    ${site.socials.map((s, i) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener" class="social social--${['blue', 'lime', 'yellow'][i % 3]}" data-cursor="Open">${esc(s.label)} <span aria-hidden="true">↗</span></a></li>`).join('\n    ')}
+  </ul>
+  <p class="contact__note">${esc(site.location)} · ${esc(c.note)}</p>
+</section>
+`,
+      })
+    );
+  }
+
+  return out;
+}

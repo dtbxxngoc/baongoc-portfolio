@@ -1,0 +1,122 @@
+{
+  "name": "Bao Ngoc",
+  "fullName": "Dinh Tran Bao Ngoc",
+  "tagline": "Designed to dominate",
+  "role": "Visual Identity Designer",
+  "location": "Hanoi, Vietnam",
+  "email": "baongoc.work@gmail.com",
+  "socials": [
+    {
+      "label": "Behance",
+      "url": "https://www.behance.net/"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/"
+    }
+  ],
+  "seo": {
+    "title": "Bao Ngoc — Visual Identity Designer",
+    "description": "Portfolio of Dinh Tran Bao Ngoc, a visual identity designer crafting bold, identity-driven brands, characters and interactive experiences."
+  },
+  "home": {
+    "boxSeries": "Collectible designer doll · Series 2026",
+    "boxTopLeft": "Designed to dominate",
+    "boxTopRight": "Edition 01 / 01",
+    "hello": "Hello, I'm Bao Ngoc",
+    "statement": "I design identities that don't blend in. Bold femininity, experimental storytelling and structured brand systems — made visible.",
+    "labels": [
+      {
+        "key": "Name",
+        "value": "Bao Ngoc"
+      },
+      {
+        "key": "Role",
+        "value": "Visual identity designer"
+      },
+      {
+        "key": "Based in",
+        "value": "Hanoi, VN"
+      },
+      {
+        "key": "Accessories",
+        "value": "8 projects included"
+      },
+      {
+        "key": "Warning",
+        "value": "Too bold to be subtle"
+      }
+    ],
+    "marquee": [
+      "Confident",
+      "Playful",
+      "Expressive",
+      "Bold",
+      "Dominant",
+      "Iconic"
+    ],
+    "featuredTitle": "Featured works",
+    "ctaTitle": "Let's create something iconic together"
+  },
+  "about": {
+    "intro": "I'm a graphic design student at Greenwich Vietnam and a visual identity designer who believes design should dominate rather than blend in.",
+    "philosophy": "Design is identity made visible.",
+    "bio": [
+      "Through academic milestones and freelance work I have explored identity systems, character design, packaging fabrication and interactive web experiences.",
+      "My mission is to create visual outcomes that are not merely functional or decorative, but an unapologetic expression of brand personality — using vivid colour contrast, expressive characters and tactile physical-to-digital interactions.",
+      "Next, I want to grow as a Visual Design Lead or Art Director in creative agencies and lifestyle brands, and one day run a boutique studio for identity, mascots and immersive web."
+    ],
+    "personality": [
+      {
+        "title": "Bold",
+        "text": "Unapologetic, high-contrast and designed to command attention rather than blend in.",
+        "color": "magenta"
+      },
+      {
+        "title": "Playful",
+        "text": "Y2K energy, doll-culture aesthetics and vibrant colour to spark joy and curiosity.",
+        "color": "lime"
+      },
+      {
+        "title": "Dominant",
+        "text": "Strong visual presence, structured execution and an iconic attitude that stands its ground.",
+        "color": "blue"
+      }
+    ],
+    "manual": [
+      {
+        "key": "Model",
+        "value": "BN-2026 · Visual identity designer"
+      },
+      {
+        "key": "Power source",
+        "value": "Colour contrast & curiosity"
+      },
+      {
+        "key": "Special moves",
+        "value": "Identity systems, mascots, packaging, interactive web"
+      },
+      {
+        "key": "Tools",
+        "value": "Adobe Illustrator, Photoshop, 3D modelling, Framer"
+      },
+      {
+        "key": "Compatible with",
+        "value": "Agencies, fashion labels, lifestyle brands"
+      },
+      {
+        "key": "Warning",
+        "value": "Too iconic to be ignored"
+      }
+    ]
+  },
+  "contact": {
+    "title": "Let's create something iconic together",
+    "intro": "Whether it's a branding project, a mascot concept, a packaging idea or a creative collaboration — my inbox is open.",
+    "note": "Phone number available on request and in my CV."
+  }
+}
