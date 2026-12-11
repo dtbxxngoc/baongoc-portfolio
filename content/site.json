@@ -38,7 +38,7 @@
       "top": "DESIGNED TO DOMINATE",
       "bottom": "COLLECTIBLE DESIGNER DOLL · SERIES 2026"
     },
-    "scrollHint": "Scroll to unbox",
+    "scrollHint": "Scroll to unbox ↓",
     "hello": {
       "rows": [
         {
@@ -56,15 +56,17 @@
           "word2": "NGOC"
         }
       ],
-      "marquee": "CUTE DOESN'T MEAN WEAK . SOFT DOESN'T MEAN SILENT . DESIGN AS IDENTITY . IDENTITY AS EXPRESSION ."
+      "marquee": "CUTE DOESN'T MEAN WEAK. SOFT DOESN'T MEAN SILENT. DESIGN AS IDENTITY. IDENTITY AS EXPRESSION."
     },
     "based": [
-      "BASED IN HANOI",
-      "AVAILABLE FOR WORK"
+      "BASED IN HANOI.",
+      "AVAILABLE FOR WORK."
     ],
     "skills": [
       {
         "t": "Visual LED",
+        "d": "Bringing spaces to life through dynamic visuals.",
+        "dv": true,
         "a": "r",
         "x": 93,
         "y": 19,
@@ -73,6 +75,7 @@
       },
       {
         "t": "Interactive web",
+        "d": "Creating digital experiences beyond static screens.",
         "a": "r",
         "x": 93,
         "y": 25.5,
@@ -81,22 +84,26 @@
       },
       {
         "t": "Brand identity",
+        "d": "Building identities with personality and presence.",
+        "dv": true,
         "a": "l",
         "x": 5,
         "y": 29,
         "s": 1.0,
-        "front": false
+        "front": true
       },
       {
         "t": "Character\ndesign",
+        "d": "Creating characters with unmistakable attitudes.",
         "a": "r",
         "x": 22,
-        "y": 38,
+        "y": 40,
         "s": 0.62,
         "front": false
       },
       {
-        "t": "Animation",
+        "t": "3D & motion",
+        "d": "Exploring dimension, movement, and digital expression.",
         "a": "l",
         "x": 70,
         "y": 40,
@@ -104,7 +111,8 @@
         "front": true
       },
       {
-        "t": "Branding",
+        "t": "Typography",
+        "d": "Giving letters a personality of their own.",
         "a": "l",
         "x": 19,
         "y": 63,
@@ -113,14 +121,17 @@
       },
       {
         "t": "Advertising",
+        "d": "Turning ideas into memorable visual campaigns.",
+        "dv": true,
         "a": "r",
         "x": 95,
         "y": 76,
         "s": 1.15,
-        "front": false
+        "front": true
       },
       {
-        "t": "Merch",
+        "t": "Packaging & merch",
+        "d": "Transforming identities into tangible experiences.",
         "a": "r",
         "x": 95,
         "y": 82,
@@ -128,7 +139,9 @@
         "front": true
       },
       {
-        "t": "Event\norganizing",
+        "t": "Event\ndesign",
+        "d": "Transforming concepts into immersive experiences.",
+        "dv": true,
         "a": "l",
         "x": 3,
         "y": 88,
@@ -136,7 +149,7 @@
         "front": false
       }
     ],
-    "worksTitle": "Selected works",
+    "worksTitle": "Made with attitude.",
     "worksBg": [
       "MOVING",
       "UNTIL",
@@ -153,7 +166,79 @@
       "Bold",
       "Dominant",
       "Iconic"
-    ]
+    ],
+    "box": {
+      "subtitle": "A Visual Diary of Bao Ngoc.",
+      "label": "Original Designer Edition",
+      "micro": "Small doll. Big attitude."
+    },
+    "identity": {
+      "label": "01 / The identity",
+      "title": "Visual Designer & Creative Storyteller.",
+      "sub": "Not just a designer. A personality in pixels.",
+      "cta": "Get to Know Me",
+      "ctaLink": "about"
+    },
+    "presence": {
+      "label": "02 / The presence",
+      "lines": [
+        "A little playful.",
+        "A little rebellious."
+      ],
+      "accent": "Never ordinary.",
+      "availability": "Open to freelance projects and creative collaborations.",
+      "marquee": "BASED IN HANOI · AVAILABLE FOR WORK · OPEN TO COLLABORATIONS"
+    },
+    "toolbox": {
+      "label": "03 / The creative toolbox",
+      "title": "What's in my toolbox?",
+      "dialogue": "Cute face. Serious creative power."
+    },
+    "manifesto": {
+      "label": "The Bao Ngoc design philosophy",
+      "lines": [
+        [
+          "Too bold",
+          "to be subtle."
+        ],
+        [
+          "Too iconic",
+          "to be ignored."
+        ]
+      ],
+      "support": "Identity made visible. Attitude made undeniable.",
+      "body": "Design is more than decoration. It's about giving ideas a voice, a personality, and a presence. I embrace individuality, curiosity, and creative freedom to create visual experiences that refuse to blend in.",
+      "caption": "The Bao Ngoc design philosophy ©2026"
+    },
+    "worksSub": "Selected Works / Creative Portfolio",
+    "worksText": "A curated collection of projects exploring identity, culture, storytelling, and visual experimentation. Different concepts. Different challenges. One unmistakable creative spirit.",
+    "worksCta": "There's more to unbox.",
+    "worksButton": "View All Works",
+    "homeWorks": [
+      "wiseloop",
+      "golden-grain",
+      "canifa-petopia",
+      "laneige-after-glow"
+    ],
+    "archive": {
+      "title": "Not everything needs to be perfect.",
+      "sub": "Behind the Finished Work.",
+      "text": "A collection of experiments, unfinished ideas, visual studies, and creative detours. Because sometimes, the most interesting ideas happen somewhere in between.",
+      "cta": "Explore My Archive",
+      "ctaLink": "work"
+    },
+    "contact": {
+      "title": [
+        "Let's create",
+        "something",
+        "iconic together."
+      ],
+      "accent": "iconic",
+      "text": "Have an idea, a project, or something wonderfully unconventional in mind? Let's turn your vision into something bold, meaningful, and unforgettable.",
+      "cta": "Let's Talk",
+      "tagline": "Designed with intention. Delivered with attitude.",
+      "copyright": "©2026 Bao Ngoc. All Rights Reserved."
+    }
   },
   "about": {
     "intro": "I'm a graphic design student at Greenwich Vietnam and a visual identity designer who believes design should dominate rather than blend in.",

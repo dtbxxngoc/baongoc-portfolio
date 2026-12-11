@@ -173,6 +173,9 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
       `<span class="strip strip--${align} ${extra}"><span class="strip__fill"></span>${text ? `<span class="strip__text">${esc(text)}</span>` : ''}</span>`;
     const [r1, r2, r3] = h.hello.rows;
     const extrude = (t, cls = '') => `<span class="ex ${cls}" data-text="${esc(t)}">${esc(t)}</span>`;
+    const skDesc = (k) => (k.dv && k.d ? `<span class="sk__d">${esc(k.d)}</span>` : '');
+    const featured = (h.homeWorks || []).map((slug) => projects.find((p) => p.slug === slug)).filter(Boolean);
+    const works = featured.length ? featured : projects.slice(0, 4);
 
     out.push(
       layout({
@@ -209,12 +212,14 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
         ${'<div class="j-slice j-slice--r" style="--i:0"><div class="j-light"></div></div><div class="j-slice j-slice--r" style="--i:1"><div class="j-light"></div></div><div class="j-slice j-slice--r" style="--i:2"><div class="j-light"></div></div><div class="j-slice j-slice--r" style="--i:3"><div class="j-light"></div></div>'}
         <div class="j-face j-face--right">
           <p class="based-wall">${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
-          <p class="based-echo">${esc(h.based.join(' '))}</p>
+          <p class="pres-label">${esc(h.presence.label)}</p>
+          <p class="based-echo">${esc(h.presence.marquee)}</p>
+          <p class="pres-support">${h.presence.lines.map((l) => `<span>${esc(l)}</span>`).join('')}<strong>${esc(h.presence.accent)}</strong><em>${esc(h.presence.availability)}</em></p>
         </div>
         ${'<div class="j-slice j-slice--l" style="--i:0"><div class="j-light"></div></div><div class="j-slice j-slice--l" style="--i:1"><div class="j-light"></div></div><div class="j-slice j-slice--l" style="--i:2"><div class="j-light"></div></div><div class="j-slice j-slice--l" style="--i:3"><div class="j-light"></div></div>'}
         <div class="j-face j-face--left">
           <ul class="skills-wall">
-            ${h.skills.filter((k) => !k.front).map((k) => `<li class="sk sk--${k.a}" data-x="${k.x}" data-y="${k.y}" style="--s:${k.s}">${esc(k.t)}</li>`).join('\n            ')}
+            ${h.skills.filter((k) => !k.front).map((k) => `<li class="sk sk--${k.a}" data-x="${k.x}" data-y="${k.y}" style="--s:${k.s}">${skDesc(k)}${esc(k.t)}</li>`).join('\n            ')}
           </ul>
         </div>
         <div class="j-face j-face--top"></div>
@@ -227,53 +232,69 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
     <div class="j-scene j-scene--front" aria-hidden="true">
       <div class="j-world">
         <div class="j-plastic"><span></span></div>
+        <div class="j-label j-label--top"><span>${esc(h.box.label)}</span><span>${esc(h.box.micro)}</span></div>
+        <div class="j-label j-label--side"><span>${esc(h.box.subtitle)}</span></div>
         <div class="j-plate">${inlineSvg(svg('plate-white'), 'pw', 'role="img" aria-label="Bao Ngoc — Designed to dominate"')}</div>
       </div>
     </div>
     <ul class="skills-front" aria-hidden="true">
-      ${h.skills.filter((k) => k.front).map((k) => `<li class="sk sk--front sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${esc(k.t)}</li>`).join('\n      ')}
+      ${h.skills.filter((k) => k.front).map((k) => `<li class="sk sk--front sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${skDesc(k)}${esc(k.t)}</li>`).join('\n      ')}
     </ul>
-    <svg class="sr-only" width="0" height="0" aria-hidden="true" focusable="false">
-      <filter id="j-smear" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.004 0.045" numOctaves="2" seed="7" result="n"/>
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>
-        <feGaussianBlur in="d" stdDeviation="0" result="b"/>
-        <feColorMatrix in="b" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
-        <feOffset class="fx-r" in="r" dx="0" dy="0" result="ro"/>
-        <feColorMatrix in="b" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
-        <feColorMatrix in="b" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bl"/>
-        <feOffset class="fx-b" in="bl" dx="0" dy="0" result="bo"/>
-        <feBlend in="ro" in2="g" mode="screen" result="rg"/>
-        <feBlend in="rg" in2="bo" mode="screen" result="rgb"/>
-        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="2" result="gr"/>
-        <feColorMatrix in="gr" type="saturate" values="0" result="gg"/>
-        <feComposite in="gg" in2="rgb" operator="in" result="gi"/>
-        <feComposite class="fx-grain" in="gi" in2="rgb" operator="arithmetic" k1="0" k2="0" k3="1" k4="0"/>
-      </filter>
-    </svg>
     <div class="j-flat" aria-hidden="true">
-      <p class="jf-based">${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
-      <ul class="jf-skills">${h.skills.filter((k) => !k.front).map((k) => `<li class="sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${esc(k.t)}</li>`).join('')}</ul>
+      <p class="jf-based"><small>${esc(h.presence.label)}</small>${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
+      <p class="jf-support">${h.presence.lines.map((l) => `<span>${esc(l)}</span>`).join('')}<strong>${esc(h.presence.accent)}</strong><em>${esc(h.presence.availability)}</em></p>
+      <ul class="jf-skills">${h.skills.filter((k) => !k.front).map((k) => `<li class="sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${skDesc(k)}${esc(k.t)}</li>`).join('')}</ul>
     </div>
-    <ul class="sr-only">${h.skills.map((k) => `<li>${esc(k.t.replace('\n', ' '))}</li>`).join('')}</ul>
+    <div class="j-copy j-copy--id">
+      <p class="j-copy__label">${esc(h.identity.label)}</p>
+      <p class="j-copy__title">${esc(h.identity.title)}</p>
+      <p class="j-copy__sub">${esc(h.identity.sub)}</p>
+      <a class="j-copy__cta" href="${L(h.identity.ctaLink)}" data-cursor="About">${esc(h.identity.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
+    </div>
+    <div class="j-copy j-copy--tool" aria-hidden="true">
+      <p class="j-copy__label">${esc(h.toolbox.label)}</p>
+      <p class="j-copy__head">${esc(h.toolbox.title)}</p>
+    </div>
+    <p class="j-dialogue" aria-hidden="true">“${esc(h.toolbox.dialogue)}”</p>
+    <div class="sr-only">
+      <h2>${esc(h.toolbox.title)}</h2>
+      <ul>${h.skills.map((k) => `<li>${esc(k.t.replace('\n', ' '))} — ${esc(k.d || '')}</li>`).join('')}</ul>
+      <p>${esc(h.toolbox.dialogue)}</p>
+      <p>${esc(h.presence.lines.join(' '))} ${esc(h.presence.accent)} ${esc(h.presence.availability)}</p>
+    </div>
     <p class="j-hint"><span class="scroll-dot"></span>${esc(h.scrollHint)}</p>
     <div class="loader" aria-hidden="true"><span class="loader__text">Unboxing</span><span class="loader__pct">0%</span></div>
   </div>
 </section>
 
-<!-- 5. WORKS — 3D card carousel over "moving until the last breath" -->
-<section class="works" aria-label="${esc(h.worksTitle)}">
+<!-- PHASE B — beyond the doll box. 04 Manifesto -->
+<section class="manifesto" aria-label="${esc(h.manifesto.label)}">
+  <p class="manifesto__label">${esc(h.manifesto.label)}</p>
+  <h2 class="manifesto__lines">${h.manifesto.lines.map((pair, i) => `<span class="mf-line mf-line--${i}">${pair.map((t) => `<span>${esc(t)}</span>`).join(' ')}</span>`).join('')}</h2>
+  <div class="manifesto__foot">
+    <p class="manifesto__support">${esc(h.manifesto.support)}</p>
+    <p class="manifesto__body">${esc(h.manifesto.body)}</p>
+  </div>
+  <p class="manifesto__caption">${esc(h.manifesto.caption)}</p>
+</section>
+
+<!-- 05 Selected works — 3D card carousel -->
+<section class="works" aria-label="${esc(h.worksSub)}">
   <div class="works__bg" aria-hidden="true">
     ${h.worksBg.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join('')}
   </div>
-  <h2 class="works__title"><span class="works__square"></span>${esc(h.worksTitle)}</h2>
-  <div class="deck" role="region" aria-roledescription="carousel" aria-label="${esc(h.worksTitle)}" tabindex="0">
-    ${projects
+  <header class="works__head">
+    <p class="works__sub">${esc(h.worksSub)}</p>
+    <h2 class="works__title"><span class="works__square"></span>${esc(h.worksTitle)}</h2>
+    <p class="works__text">${esc(h.worksText)}</p>
+  </header>
+  <div class="deck" role="region" aria-roledescription="carousel" aria-label="${esc(h.worksSub)}" tabindex="0">
+    ${works
       .map(
-        (p, i) => `<article class="slide card--${p.color}" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} of ${projects.length}">
-      <div class="slide__media"><img src="${A(`img/projects/${p.cover}`)}" alt="${esc(p.title)}" loading="${i < 3 ? 'eager' : 'lazy'}"></div>
+        (p, i) => `<article class="slide card--${p.color}" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} of ${works.length}">
+      <div class="slide__media"><img src="${A(`img/projects/${p.cover}`)}" alt="${esc(p.title)}" loading="eager"></div>
       <div class="slide__body">
-        <p class="slide__num">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}</p>
+        <p class="slide__num">Project ${String(i + 1).padStart(2, '0')}</p>
         <h3 class="slide__title">${esc(p.title)}</h3>
         <p class="slide__sub">${esc(p.subtitle || p.category)}</p>
         <p class="slide__text">${esc(p.summary)}</p>
@@ -285,9 +306,35 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
     <button class="deck__nav deck__nav--prev" type="button" aria-label="Previous project"><svg viewBox="0 0 24 48" aria-hidden="true"><path d="M20 4 4 24l16 20"/></svg></button>
     <button class="deck__nav deck__nav--next" type="button" aria-label="Next project"><svg viewBox="0 0 24 48" aria-hidden="true"><path d="m4 4 16 20L4 44"/></svg></button>
   </div>
-  <div class="deck__dots" role="tablist" aria-label="Choose project">${projects.map((p, i) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-go="${i}"></button>`).join('')}</div>
+  <div class="deck__dots" role="tablist" aria-label="Choose project">${works.map((p, i) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-go="${i}"></button>`).join('')}</div>
   ${collectible('works', 'catch--works')}
-  <a class="btn btn--light works__all" href="${L('work')}">All ${projects.length} works <span aria-hidden="true">→</span></a>
+  <div class="works__more">
+    <p class="works__cta">${esc(h.worksCta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></p>
+    <a class="btn btn--light works__all" href="${L('work')}">${esc(h.worksButton)} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<!-- 06 Creative archive -->
+<section class="archive" aria-label="${esc(h.archive.sub)}">
+  <p class="archive__sub">${esc(h.archive.sub)}</p>
+  <h2 class="archive__title">${esc(h.archive.title)}</h2>
+  <p class="archive__text">${esc(h.archive.text)}</p>
+  <a class="archive__cta" href="${L(h.archive.ctaLink)}">${esc(h.archive.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
+</section>
+
+<!-- 07 Contact -->
+<section class="hcontact" aria-label="Contact">
+  <h2 class="hcontact__title">${h.contact.title.map((l) => `<span>${esc(l).replace(new RegExp(h.contact.accent, 'i'), (m) => `<em>${m}</em>`)}</span>`).join('')}</h2>
+  <p class="hcontact__text">${esc(h.contact.text)}</p>
+  <a class="hcontact__cta" href="${L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
+  <div class="hcontact__row">
+    <ul class="hcontact__links">
+      ${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}
+      <li><a href="mailto:${esc(site.email)}">Email</a></li>
+    </ul>
+    <p class="hcontact__tag">${esc(h.contact.tagline)}</p>
+    <p class="hcontact__copy">${esc(h.contact.copyright)}</p>
+  </div>
 </section>
 `,
       })
@@ -461,7 +508,7 @@ ${marquee(site.home.marquee)}
     <a class="btn btn--ghost" href="mailto:${esc(site.email)}">Open mail app ↗</a>
   </div>
   <ul class="socials">
-    ${site.socials.map((s, i) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener" class="social social--${['blue', 'lime', 'yellow'][i % 3]}" data-cursor="Open">${esc(s.label)} <span aria-hidden="true">↗</span></a></li>`).join('\n    ')}
+    ${site.socials.map((s, i) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener" class="social social--${['blue', 'lime', 'yellow'][i % 3]}" data-cursor="Open">${esc(s.label)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a></li>`).join('\n    ')}
   </ul>
   <p class="contact__note">${esc(site.location)} · ${esc(c.note)}</p>
 </section>

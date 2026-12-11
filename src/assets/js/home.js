@@ -35,6 +35,9 @@
   const ctx = canvas.getContext('2d');
   const based = $('.based-wall');
   const echo = $('.based-echo');
+  const presLabel = $('.pres-label');
+  const presSupport = $('.pres-support');
+  const idCopy = $('.j-copy--id');
   const wallSkills = $$('.skills-wall .sk');
   const frontSkills = $$('.skills-front .sk');
   const G = {}; // geometry for the current viewport
@@ -109,6 +112,12 @@
     based.style.setProperty('--based-size', `${Math.min(G.vh * 0.07, G.vw * 0.052) * b.k}px`);
     const e = wallPoint(p2, 'right', 0.09, 0.885);
     echo.style.left = `${e.u - G.D + 1}px`; echo.style.top = `${e.v}px`;
+    const pl = wallPoint(p2, 'right', 0.95, 0.08);
+    presLabel.style.left = `${pl.u - G.D + 1}px`; presLabel.style.top = `${pl.v}px`;
+    presLabel.style.setProperty('--pres-size', `${Math.min(G.vh * 0.016, G.vw * 0.011) * pl.k}px`);
+    const ps = wallPoint(p2, 'right', 0.05, 0.5);
+    presSupport.style.left = `${ps.u - G.D + 1}px`; presSupport.style.top = `${ps.v}px`;
+    presSupport.style.setProperty('--pres-size', `${Math.min(G.vh * 0.02, G.vw * 0.013) * ps.k}px`);
     echo.style.setProperty('--echo-size', `${Math.min(G.vh * 0.05, G.vw * 0.032) * e.k}px`);
     // Prototype 05: skills around the face, positions in % of the screen.
     wallSkills.forEach((el) => {
@@ -156,7 +165,8 @@
     { dx: 22, dy: 6, color: '#ff3fa6', a: 0.9 },    // hot pink from the left wall
     { dx: -22, dy: 6, color: '#ff8fd0', a: 0.75 },  // softer pink from the right wall
   ];
-  function relight(img) {
+  function relight(img) { relightTo(ctx, img); }
+  function relightTo(ctx, img) {
     sctx.globalCompositeOperation = 'source-over';
     sctx.clearRect(0, 0, small.width, small.height);
     sctx.drawImage(img, 0, 0, small.width, small.height);
@@ -185,31 +195,85 @@
     ctx.fillStyle = '#ff2f9a'; ctx.fillRect(0, 0, CW, CH);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
-  let lastFrame = -1, lastImg = null;
-  function drawMascot(i) {
-    const img = nearest(i);
-    if (img === lastImg && i === lastFrame) return;
-    lastImg = img; lastFrame = i;
-    ctx.clearRect(0, 0, CW, CH);
-    if (img) relight(img);
+  /* Close-up smear (area 3): the face dissolves into a soft, grainy blur in the site palette (plum →
+     hot pink → light pink, with pink and yellow ghosts) so the skills take focus and the soft video never
+     shows at full zoom. Done in canvas, and only redrawn when the frame or the amount changes. */
+  const [lit, lctx] = mk(CW, CH);
+  const [blurC, bctx] = mk(CW, CH);
+  const [tiny, tctx] = mk(CW, CH);
+  const [noise, nctx] = mk(256, 256);
+  {
+    const d = nctx.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    nctx.putImageData(d, 0, 0);
   }
-
-  /* Close-up smear (area 3): the face dissolves into a grainy RGB-split blur so the skills take focus
-     and the soft video never shows at full zoom. Driven by scroll through an SVG filter. */
-  const smear = {
-    disp: $('#j-smear feDisplacementMap'), blur: $('#j-smear feGaussianBlur'),
-    r: $('#j-smear .fx-r'), b: $('#j-smear .fx-b'), grain: $('#j-smear .fx-grain'), v: -1,
-  };
-  function setSmear(v) {
-    if (!smear.disp || Math.abs(v - smear.v) < 0.004) return;
-    smear.v = v;
-    if (v < 0.01) { canvas.style.filter = ''; return; }
-    smear.disp.setAttribute('scale', (v * 45).toFixed(1));
-    smear.blur.setAttribute('stdDeviation', (v * 9).toFixed(2));
-    smear.r.setAttribute('dx', (v * 16).toFixed(1));
-    smear.b.setAttribute('dx', (v * -16).toFixed(1));
-    smear.grain.setAttribute('k2', (v * 0.35).toFixed(3));
-    canvas.style.filter = 'url(#j-smear)';
+  const grain = ctx.createPattern(noise, 'repeat');
+  const [mid, mctx] = mk(CW, CH);
+  function smearInto(v) {
+    // 1. blur: step down to a tiny copy and back up (bilinear in both directions = soft, no blocks)
+    const sc = 1 / (1 + v * 10);
+    const w = Math.max(8, Math.round(CW * sc)), h = Math.max(8, Math.round(CH * sc));
+    const w2 = Math.min(CW, w * 2), h2 = Math.min(CH, h * 2);
+    [tctx, mctx, bctx].forEach((c) => { c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; });
+    mctx.clearRect(0, 0, CW, CH); mctx.drawImage(lit, 0, 0, w2, h2);
+    tctx.clearRect(0, 0, CW, CH); tctx.drawImage(mid, 0, 0, w2, h2, 0, 0, w, h);
+    mctx.clearRect(0, 0, CW, CH); mctx.drawImage(tiny, 0, 0, w, h, 0, 0, w2, h2);
+    tctx.clearRect(0, 0, CW, CH); tctx.drawImage(mid, 0, 0, w2, h2, 0, 0, CW, CH);
+    // 2. smear: a sideways drag, like a long exposure
+    bctx.clearRect(0, 0, CW, CH);
+    const steps = 7;
+    for (let j = 0; j < steps; j++) {
+      const t = j / (steps - 1) - 0.5;
+      bctx.globalAlpha = j === (steps - 1) / 2 ? 1 : 0.35;
+      bctx.drawImage(tiny, t * v * 60, t * v * -10);
+    }
+    bctx.globalAlpha = 1;
+    // keep the silhouette as a mask so the colour fills never leave the figure
+    mctx.clearRect(0, 0, CW, CH); mctx.drawImage(blurC, 0, 0);
+    // 3. recolour into the palette, keeping the light and dark of the face
+    bctx.globalCompositeOperation = 'color';
+    bctx.globalAlpha = 0.85 * v;
+    const g = bctx.createLinearGradient(0, 0, CW, CH);
+    g.addColorStop(0, '#ff3fa6'); g.addColorStop(0.55, '#e8519d'); g.addColorStop(1, '#ffb6dc');
+    bctx.fillStyle = g; bctx.fillRect(0, 0, CW, CH);
+    bctx.globalCompositeOperation = 'screen';
+    const gy = bctx.createLinearGradient(0, 0, 0, CH * 0.55);
+    gy.addColorStop(0, 'rgba(255,242,160,1)'); gy.addColorStop(1, 'rgba(255,242,160,0)');
+    bctx.globalAlpha = 0.25 * v; bctx.fillStyle = gy; bctx.fillRect(0, 0, CW, CH);
+    // 4. grain
+    bctx.globalCompositeOperation = 'overlay';
+    bctx.globalAlpha = 0.3 * v; bctx.fillStyle = grain; bctx.fillRect(0, 0, CW, CH);
+    bctx.globalAlpha = 1; bctx.globalCompositeOperation = 'destination-in';
+    bctx.drawImage(mid, 0, 0);
+    bctx.globalCompositeOperation = 'source-over';
+    // 5. ghosts behind (yellow left/down, hot pink right/up), then the smeared face
+    const ghost = (color, dx, dy, a) => {
+      tctx.globalCompositeOperation = 'source-over';
+      tctx.clearRect(0, 0, CW, CH);
+      tctx.drawImage(mid, 0, 0);
+      tctx.globalCompositeOperation = 'source-in';
+      tctx.fillStyle = color; tctx.fillRect(0, 0, CW, CH);
+      tctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = a; ctx.drawImage(tiny, dx, dy);
+    };
+    ghost('#f8e74b', -v * 34, v * 14, 0.4 * v);
+    ghost('#ff3fa6', v * 36, -v * 10, 0.55 * v);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(blurC, 0, 0);
+  }
+  let lastKey = '';
+  function drawMascot(i, v = 0) {
+    const img = nearest(i);
+    const key = `${img ? img.src : ''}|${i}|${v.toFixed(2)}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    ctx.clearRect(0, 0, CW, CH);
+    if (!img) return;
+    if (v < 0.01) { relight(img); return; }
+    // relight into an offscreen canvas, then smear it onto the visible one
+    lctx.clearRect(0, 0, CW, CH);
+    relightTo(lctx, img);
+    smearInto(v);
   }
 
   /* Project a world point through the camera (same maths as the CSS transform) → screen px. */
@@ -283,6 +347,11 @@
     const s = stage.style;
     s.setProperty('--bg-s', (1 + enter * 0.6).toFixed(3));
     s.setProperty('--mf', `${(range(p, [0.5, 0.66]) * 22).toFixed(1)}%`);
+    const c1 = ease(range(p, [0.3, 0.38])) * (1 - range(p, [0.44, 0.49]));
+    s.setProperty('--c1', c1.toFixed(3));
+    idCopy.style.visibility = c1 > 0.02 ? 'visible' : 'hidden';
+    s.setProperty('--tool', ease(range(p, [0.82, 0.88])).toFixed(3));
+    s.setProperty('--tool2', ease(range(p, [0.93, 0.98])).toFixed(3));
     s.setProperty('--based-out', range(p, [0.76, 0.83]).toFixed(3));
     s.setProperty('--sk-all', range(p, [0.85, 0.95]).toFixed(3));
     s.setProperty('--fill-o', range(p, [0.1, 0.2]).toFixed(3));
@@ -310,8 +379,9 @@
     s.setProperty('--mry', `${(objY * 0.7 * follow).toFixed(2)}deg`);
     s.setProperty('--mrx', `${(objX * 0.5 * follow).toFixed(2)}deg`);
     s.setProperty('--scrim', (range(p, [0.8, 0.92]) * 0.5).toFixed(3));
-    setSmear(ease(range(p, [0.84, 0.97])));
-    drawMascot(m.frame);
+    const sv = ease(range(p, [0.84, 0.97]));
+    s.setProperty('--ms', `${(sv * 12).toFixed(1)}%`);
+    drawMascot(m.frame, sv);
   }
 
   /* =====================================================
@@ -376,6 +446,15 @@
   deck.addEventListener('pointerleave', () => { slides[active].style.setProperty('--tx', '0deg'); slides[active].style.setProperty('--ty', '0deg'); });
   go(0);
 
+  const manifesto = $('.manifesto');
+  function renderManifesto() {
+    if (!manifesto || reduce) return;
+    const r = manifesto.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const t = clamp((innerHeight - r.top) / (innerHeight + r.height)) - 0.5;
+    manifesto.style.setProperty('--mf0', (t * -24).toFixed(2));
+    manifesto.style.setProperty('--mf1', (t * 24).toFixed(2));
+  }
   function renderWorks() {
     const r = works.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
@@ -389,6 +468,7 @@
     mouse.sy += (mouse.y - mouse.sy) * 0.08;
     renderJourney();
     renderWorks();
+    renderManifesto();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
