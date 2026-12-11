@@ -167,7 +167,6 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
     const L = link(depth);
     const A = asset(depth);
     const h = site.home;
-    const plate = inlineSvg(svg('plate'), 'pl', 'class="plate" role="img" aria-label="Bao Ngoc — Designed to dominate"');
     const mascot2d = A('svg/mascot-full.svg');
     const wallText = (t, n = 6) => Array.from({ length: n }, () => `<span>${esc(t)}</span>`).join('');
     const strip = (text, align = 'right', extra = '') =>
@@ -184,55 +183,63 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
         scripts: ['home.js'],
         styles: ['home.css'],
         body: `
-<!-- 1. UNBOX — the inside of the doll box is a CSS 3D room; scrolling dollies the camera in -->
-<section class="unbox" aria-label="Intro">
-  <div class="unbox__stage">
-    <div class="unbox__tunnel" aria-hidden="true"></div>
-    <div class="unbox__scene">
-      <div class="world">
-        <div class="face face--back">
-          <div class="face__words" aria-hidden="true">${h.boxWords.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join('')}</div>
+<!-- DOLL BOX JOURNEY — one pinned viewport, one scroll timeline.
+     Stage 0 box → 1 enter + HELLO (back wall) → 2 BASED IN HANOI (right wall) → 3 skills (left wall) -->
+<section class="journey" aria-label="Doll box intro">
+  <h1 class="sr-only">Hello, I'm Bao Ngoc — ${esc(site.role)}. ${esc(h.based.join('. '))}.</h1>
+  <div class="journey__stage">
+    <div class="j-bg" aria-hidden="true"></div>
+    <div class="j-scene" aria-hidden="true">
+      <div class="j-world">
+        <!-- outside of the box: cardboard sides give the package real depth -->
+        <div class="j-out j-out--left"></div>
+        <div class="j-out j-out--right"></div>
+        <div class="j-out j-out--top"></div>
+        <div class="j-out j-out--bottom"></div>
+        <!-- inside of the box -->
+        <div class="j-face j-face--back">
+          <div class="j-light"></div>
+          <div class="hello-wall">
+            <div class="hw-row"><span class="hw-word">HELLO,</span><span class="hw-bar"></span></div>
+            <div class="hw-row"><span class="hw-bar"></span><span class="hw-word">I'M</span><span class="hw-bar hw-bar--s"></span></div>
+            <div class="hw-row"><span class="hw-word">BAO</span><span class="hw-bar hw-bar--m"></span><span class="hw-word">NGOC</span></div>
+          </div>
+          <div class="hw-ticker"><div class="hw-ticker__track"><span>${esc(h.hello.marquee)} ${esc(h.hello.marquee)} </span><span>${esc(h.hello.marquee)} ${esc(h.hello.marquee)} </span></div></div>
         </div>
-        <div class="face face--left"><div class="rail">${wallText(h.walls.left)}</div></div>
-        <div class="face face--right"><div class="rail">${wallText(h.walls.right)}</div></div>
-        <div class="face face--top"><div class="rail">${wallText(h.walls.top)}</div></div>
-        <div class="face face--bottom"><div class="rail">${wallText(h.walls.bottom)}</div></div>
-        <canvas class="mascot" width="600" height="624" role="img" aria-label="3D mascot of Bao Ngoc turning around inside her doll box"></canvas>
-        <div class="frame" aria-hidden="true"><div class="frame__gloss"></div></div>
-        <div class="plate-wrap">${plate}</div>
-        ${collectible('hero', 'catch--hero')}
+        ${'<div class="j-slice j-slice--r" style="--i:0"><div class="j-light"></div></div><div class="j-slice j-slice--r" style="--i:1"><div class="j-light"></div></div><div class="j-slice j-slice--r" style="--i:2"><div class="j-light"></div></div><div class="j-slice j-slice--r" style="--i:3"><div class="j-light"></div></div>'}
+        <div class="j-face j-face--right">
+          <p class="based-wall">${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
+          <p class="based-echo">${esc(h.based.join(' '))}</p>
+        </div>
+        ${'<div class="j-slice j-slice--l" style="--i:0"><div class="j-light"></div></div><div class="j-slice j-slice--l" style="--i:1"><div class="j-light"></div></div><div class="j-slice j-slice--l" style="--i:2"><div class="j-light"></div></div><div class="j-slice j-slice--l" style="--i:3"><div class="j-light"></div></div>'}
+        <div class="j-face j-face--left">
+          <ul class="skills-wall">
+            ${h.skills.filter((k) => !k.front).map((k) => `<li class="sk sk--${k.a}" data-x="${k.x}" data-y="${k.y}" style="--s:${k.s}">${esc(k.t)}</li>`).join('\n            ')}
+          </ul>
+        </div>
+        <div class="j-face j-face--top"></div>
+        <div class="j-face j-face--bottom"></div>
+        <!-- front of the box -->
+        <div class="j-frame j-frame--t"></div><div class="j-frame j-frame--b"></div><div class="j-frame j-frame--l"></div><div class="j-frame j-frame--r"></div>
       </div>
     </div>
-    <p class="unbox__hint"><span class="scroll-dot"></span>${esc(h.scrollHint)}</p>
-    <div class="loader" aria-hidden="true"><span class="loader__text">Unboxing</span><span class="loader__pct">0%</span></div>
-  </div>
-</section>
-
-<!-- 2. HELLO — extruded type + splatter strips that slide in from both sides -->
-<section class="hello" aria-label="Hello">
-  <h1 class="sr-only">Hello, I'm Bao Ngoc — ${esc(site.role)}</h1>
-  <div class="hello__rows" aria-hidden="true">
-    <div class="hello__row" data-dir="-1">${extrude(r1.word)}${strip(r1.strip, 'right')}</div>
-    <div class="hello__row" data-dir="1">${strip(r2.strip, 'left')}${extrude(r2.word)}${strip('', 'left', 'strip--short')}</div>
-    <div class="hello__row" data-dir="-1">${extrude(r3.word)}${strip('', 'left', 'strip--mid')}${extrude(r3.word2)}</div>
-  </div>
-  ${collectible('intro', 'catch--intro')}
-  <div class="ticker" aria-hidden="true"><div class="ticker__track"><span>${esc(h.hello.marquee)} ${esc(h.hello.marquee)} </span><span>${esc(h.hello.marquee)} ${esc(h.hello.marquee)} </span></div></div>
-</section>
-
-<!-- 3+4. PROFILE — one sticky scene: "based in Hanoi" then the camera zooms to her face and skills float in depth -->
-<section class="profile" aria-label="About Bao Ngoc">
-  <div class="profile__stage">
-    <div class="profile__bg" aria-hidden="true"></div>
-    <div class="profile__based" aria-hidden="true">
-      <p class="based__big">${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
-      <p class="based__echo"><span>${esc(h.based.join(' · '))} · ${esc(h.based.join(' · '))} · </span><span>${esc(h.based.join(' · '))} · ${esc(h.based.join(' · '))} · </span></p>
+    <canvas class="j-mascot" width="900" height="934" role="img" aria-label="3D mascot of Bao Ngoc"></canvas>
+    <div class="j-scene j-scene--front" aria-hidden="true">
+      <div class="j-world">
+        <div class="j-plastic"><span></span></div>
+        <div class="j-plate">${inlineSvg(svg('plate-white'), 'pw', 'role="img" aria-label="Bao Ngoc — Designed to dominate"')}</div>
+      </div>
     </div>
-    <ul class="skills" aria-label="What I do">
-      ${h.skills.map((k, i) => `<li class="skill${k.s < 0.7 ? ' skill--front' : ''}" style="--x:${k.x};--y:${k.y};--s:${k.s};--z:${k.z};--i:${i}">${esc(k.t)}</li>`).join('\n      ')}
+    <ul class="skills-front" aria-hidden="true">
+      ${h.skills.filter((k) => k.front).map((k) => `<li class="sk sk--front sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${esc(k.t)}</li>`).join('\n      ')}
     </ul>
-    <img class="doll" src="${mascot2d}" alt="Illustrated mascot of Bao Ngoc" width="600" height="900">
-    <p class="sr-only">${esc(h.based.join('. '))}.</p>
+    <div class="j-flat" aria-hidden="true">
+      <p class="jf-based">${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
+      <ul class="jf-skills">${h.skills.filter((k) => !k.front).map((k) => `<li class="sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${esc(k.t)}</li>`).join('')}</ul>
+    </div>
+    <ul class="sr-only">${h.skills.map((k) => `<li>${esc(k.t.replace('\n', ' '))}</li>`).join('')}</ul>
+    <p class="j-hint"><span class="scroll-dot"></span>${esc(h.scrollHint)}</p>
+    <div class="loader" aria-hidden="true"><span class="loader__text">Unboxing</span><span class="loader__pct">0%</span></div>
   </div>
 </section>
 

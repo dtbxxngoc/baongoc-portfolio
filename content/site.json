@@ -65,66 +65,75 @@
     "skills": [
       {
         "t": "Visual LED",
-        "s": 1,
-        "x": 76,
-        "y": 20,
-        "z": 0.9
+        "a": "r",
+        "x": 93,
+        "y": 19,
+        "s": 1.15,
+        "front": false
       },
       {
         "t": "Interactive web",
-        "s": 0.62,
-        "x": 77,
-        "y": 28,
-        "z": 0.7
+        "a": "r",
+        "x": 93,
+        "y": 25.5,
+        "s": 0.68,
+        "front": true
       },
       {
         "t": "Brand identity",
-        "s": 0.9,
-        "x": 20,
-        "y": 30,
-        "z": 0.8
+        "a": "l",
+        "x": 5,
+        "y": 29,
+        "s": 1.0,
+        "front": false
       },
       {
-        "t": "Character design",
-        "s": 0.6,
-        "x": 17,
-        "y": 40,
-        "z": 0.5
+        "t": "Character\ndesign",
+        "a": "r",
+        "x": 22,
+        "y": 38,
+        "s": 0.62,
+        "front": false
       },
       {
         "t": "Animation",
+        "a": "l",
+        "x": 70,
+        "y": 40,
         "s": 0.5,
-        "x": 75,
-        "y": 42,
-        "z": 0.4
+        "front": true
       },
       {
         "t": "Branding",
+        "a": "l",
+        "x": 19,
+        "y": 63,
         "s": 0.55,
-        "x": 26,
-        "y": 62,
-        "z": 0.6
+        "front": true
       },
       {
         "t": "Advertising",
-        "s": 1,
-        "x": 82,
-        "y": 72,
-        "z": 1
+        "a": "r",
+        "x": 95,
+        "y": 76,
+        "s": 1.15,
+        "front": false
       },
       {
         "t": "Merch",
+        "a": "r",
+        "x": 95,
+        "y": 82,
         "s": 0.6,
-        "x": 88,
-        "y": 81,
-        "z": 0.5
+        "front": true
       },
       {
-        "t": "Event organizing",
+        "t": "Event\norganizing",
+        "a": "l",
+        "x": 3,
+        "y": 88,
         "s": 1.05,
-        "x": 15,
-        "y": 87,
-        "z": 1
+        "front": false
       }
     ],
     "worksTitle": "Selected works",

@@ -129,7 +129,7 @@
   /* ---------- Header gets a solid backdrop once content scrolls under it ---------- */
   function header() {
     const h = $('.header');
-    const hero = $('.unbox');
+    const hero = $('.journey');
     const update = () => {
       const limit = hero ? hero.offsetHeight - innerHeight * 0.5 : 20;
       h.classList.toggle('is-solid', scrollY > limit);
