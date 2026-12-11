@@ -46,6 +46,7 @@
   background-position: calc(var(--i) * var(--D) / -4) 1px;
   overflow: hidden;
 }
+.j-slice--l::after { content: ""; position: absolute; inset: 0; background: #4a0030; opacity: var(--scrim, 0); pointer-events: none; }
 .j-slice--l { left: calc(var(--W) / -2); transform-origin: 0 50%; transform: rotateY(90deg) translateX(calc(var(--i) * var(--D) / 4)); }
 .j-slice--r { left: calc(var(--W) / 2); transform-origin: 0 50%; transform: rotateY(-90deg) translateX(calc(var(--i) * var(--D) / -4 - var(--D) / 4)); }
 /* Text layers on the side walls are 1px wide so Chrome sizes their 3D layer to the text only
@@ -135,7 +136,7 @@
 .sk {
   position: absolute; white-space: pre; transform: translate(var(--ax, -50%), -50%) scale(calc(.6 + var(--k, 0) * .4)); transform-origin: var(--ox, 50%) 50%;
   font: 800 calc(var(--s) * var(--sk-size, 64px))/1.02 var(--display); text-transform: uppercase; letter-spacing: -.01em;
-  color: #fbd5e8; text-shadow: .06em .08em .05em rgba(120, 0, 60, .45);
+  color: #fff; text-shadow: 0 .045em 0 #7a0046, 0 0 .4em rgba(70, 0, 40, .55);
   opacity: var(--k, 0);
 }
 .sk--l { --ax: 0%; --ox: 0%; text-align: left; }
@@ -151,12 +152,12 @@
 .j-mascot {
   position: absolute; left: 50%; top: 0; z-index: 3;
   height: var(--mh, 60vh); width: auto; aspect-ratio: 900 / 934;
-  transform: translate(-50%, var(--my, 20vh)) translateX(var(--mx, 0px));
+  transform: translate(-50%, var(--my, 20vh)) translateX(var(--mx, 0px)) perspective(1400px) rotateY(var(--mry, 0deg)) rotateX(var(--mrx, 0deg));
+  transform-origin: 50% 92%;
   pointer-events: none;
   /* close-ups crop the video at chest height: soften that edge instead of a hard cut */
   -webkit-mask-image: linear-gradient(#000 calc(100% - var(--mf, 0%)), transparent);
   mask-image: linear-gradient(#000 calc(100% - var(--mf, 0%)), transparent);
-  filter: drop-shadow(0 24px 30px rgba(60, 0, 35, .35));
 }
 
 .j-hint {

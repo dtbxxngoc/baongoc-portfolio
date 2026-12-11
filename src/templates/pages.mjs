@@ -233,6 +233,24 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
     <ul class="skills-front" aria-hidden="true">
       ${h.skills.filter((k) => k.front).map((k) => `<li class="sk sk--front sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${esc(k.t)}</li>`).join('\n      ')}
     </ul>
+    <svg class="sr-only" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="j-smear" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.004 0.045" numOctaves="2" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feGaussianBlur in="d" stdDeviation="0" result="b"/>
+        <feColorMatrix in="b" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+        <feOffset class="fx-r" in="r" dx="0" dy="0" result="ro"/>
+        <feColorMatrix in="b" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+        <feColorMatrix in="b" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bl"/>
+        <feOffset class="fx-b" in="bl" dx="0" dy="0" result="bo"/>
+        <feBlend in="ro" in2="g" mode="screen" result="rg"/>
+        <feBlend in="rg" in2="bo" mode="screen" result="rgb"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="1" seed="2" result="gr"/>
+        <feColorMatrix in="gr" type="saturate" values="0" result="gg"/>
+        <feComposite in="gg" in2="rgb" operator="in" result="gi"/>
+        <feComposite class="fx-grain" in="gi" in2="rgb" operator="arithmetic" k1="0" k2="0" k3="1" k4="0"/>
+      </filter>
+    </svg>
     <div class="j-flat" aria-hidden="true">
       <p class="jf-based">${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
       <ul class="jf-skills">${h.skills.filter((k) => !k.front).map((k) => `<li class="sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${esc(k.t)}</li>`).join('')}</ul>

@@ -144,13 +144,84 @@
     for (let d = 0; d < FRAMES.count; d++) { if (frames[i - d]) return frames[i - d]; if (frames[i + d]) return frames[i + d]; }
     return null;
   };
+  /* Mascot lighting: the video is soft and was shot on a flat green screen, so each frame is relit to sit
+     in the room: a pink halo that bleeds into the walls, a warm rim from the ceiling light, pink rims on
+     the sides, and a light colour wash. Masks are blurred by drawing them small and scaling up. */
+  const CW = canvas.width, CH = canvas.height, SM = 6;
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  const [small, sctx] = mk(Math.round(CW / SM), Math.round(CH / SM));
+  const [rim, rctx] = mk(CW, CH);
+  const LIGHTS = [
+    { dx: 0, dy: 26, color: '#ffd889', a: 0.95 },   // ceiling light (yellow → pink gradient) from above
+    { dx: 22, dy: 6, color: '#ff3fa6', a: 0.9 },    // hot pink from the left wall
+    { dx: -22, dy: 6, color: '#ff8fd0', a: 0.75 },  // softer pink from the right wall
+  ];
+  function relight(img) {
+    sctx.globalCompositeOperation = 'source-over';
+    sctx.clearRect(0, 0, small.width, small.height);
+    sctx.drawImage(img, 0, 0, small.width, small.height);
+    // halo behind the figure
+    sctx.globalCompositeOperation = 'source-in';
+    sctx.fillStyle = '#ff5cb6'; sctx.fillRect(0, 0, small.width, small.height);
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(small, -CW * 0.03, -CH * 0.03, CW * 1.06, CH * 1.06);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(img, 0, 0, CW, CH);
+    // rims: the silhouette minus a blurred, shifted copy of itself = a soft band on the lit side
+    LIGHTS.forEach((L) => {
+      rctx.globalCompositeOperation = 'source-over';
+      rctx.clearRect(0, 0, CW, CH);
+      rctx.drawImage(img, 0, 0, CW, CH);
+      rctx.globalCompositeOperation = 'source-in';
+      rctx.fillStyle = L.color; rctx.fillRect(0, 0, CW, CH);
+      rctx.globalCompositeOperation = 'destination-out';
+      rctx.drawImage(small, L.dx, L.dy, CW, CH);
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = L.a;
+      ctx.drawImage(rim, 0, 0);
+    });
+    // colour wash so the skin and hair pick up the room's pink
+    ctx.globalAlpha = 0.09; ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = '#ff2f9a'; ctx.fillRect(0, 0, CW, CH);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
   let lastFrame = -1, lastImg = null;
   function drawMascot(i) {
     const img = nearest(i);
     if (img === lastImg && i === lastFrame) return;
     lastImg = img; lastFrame = i;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (img) ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, CW, CH);
+    if (img) relight(img);
+  }
+
+  /* Close-up smear (area 3): the face dissolves into a grainy RGB-split blur so the skills take focus
+     and the soft video never shows at full zoom. Driven by scroll through an SVG filter. */
+  const smear = {
+    disp: $('#j-smear feDisplacementMap'), blur: $('#j-smear feGaussianBlur'),
+    r: $('#j-smear .fx-r'), b: $('#j-smear .fx-b'), grain: $('#j-smear .fx-grain'), v: -1,
+  };
+  function setSmear(v) {
+    if (!smear.disp || Math.abs(v - smear.v) < 0.004) return;
+    smear.v = v;
+    if (v < 0.01) { canvas.style.filter = ''; return; }
+    smear.disp.setAttribute('scale', (v * 45).toFixed(1));
+    smear.blur.setAttribute('stdDeviation', (v * 9).toFixed(2));
+    smear.r.setAttribute('dx', (v * 16).toFixed(1));
+    smear.b.setAttribute('dx', (v * -16).toFixed(1));
+    smear.grain.setAttribute('k2', (v * 0.35).toFixed(3));
+    canvas.style.filter = 'url(#j-smear)';
+  }
+
+  /* Project a world point through the camera (same maths as the CSS transform) → screen px. */
+  const rad = (d) => d * Math.PI / 180;
+  const rotX = ([x, y, z], a) => { const c = Math.cos(rad(a)), s = Math.sin(rad(a)); return [x, y * c - z * s, y * s + z * c]; };
+  const rotY = ([x, y, z], a) => { const c = Math.cos(rad(a)), s = Math.sin(rad(a)); return [x * c + z * s, y, -x * s + z * c]; };
+  function project(pt, cam, ox, oy, objX, objY) {
+    let v = rotY(rotX(pt, objX), objY);
+    v = [v[0] - cam[0], v[1] - cam[1], v[2] - cam[2]];
+    v = rotX(rotY(v, cam[3] + oy), cam[4] + ox);
+    const z = v[2] + G.P, k = G.P / Math.max(1, G.P - z);
+    return [v[0] * k, v[1] * k, k];
   }
 
   /* ---------- Camera ---------- */
@@ -200,6 +271,14 @@
       `translate3d(${(-x).toFixed(1)}px, ${(-y).toFixed(1)}px, ${(-z).toFixed(1)}px) ` +
       `rotateY(${(oy * (1 - enter)).toFixed(3)}deg) rotateX(${(ox * (1 - enter)).toFixed(3)}deg)`;
     worlds.forEach((w) => { w.style.transform = camera; });
+    // The mascot stands in the box, so it follows the box when the mouse tilts it: project her standing
+    // point with and without the tilt and move/turn her by the difference.
+    const objY = oy * (1 - enter), objX = ox * (1 - enter);
+    const cam = [x, y, z, yaw, pitch];
+    const foot = [0, G.H * 0.3, -G.D * 0.55];
+    const pa = project(foot, cam, ox * 0.25, oy * 0.25, objX, objY);
+    const pb = project(foot, cam, 0, 0, 0, 0);
+    const follow = 1 - range(p, [0.2, 0.3]);
 
     const s = stage.style;
     s.setProperty('--bg-s', (1 + enter * 0.6).toFixed(3));
@@ -224,9 +303,14 @@
 
     // Mascot
     const m = mascotAt(p);
-    s.setProperty('--mh', `${m.box.hc.toFixed(1)}px`);
-    s.setProperty('--my', `${m.box.top.toFixed(1)}px`);
-    s.setProperty('--mx', `${(-0.008 * m.box.hc + mouse.sx * 10 * look).toFixed(1)}px`);
+    const fk = pa[2] / pb[2];
+    s.setProperty('--mh', `${(m.box.hc * lerp(1, fk, follow)).toFixed(1)}px`);
+    s.setProperty('--mx', `${(-0.008 * m.box.hc + (pa[0] - pb[0]) * follow).toFixed(1)}px`);
+    s.setProperty('--my', `${(m.box.top + (pa[1] - pb[1]) * follow + m.box.hc * (1 - fk) * follow).toFixed(1)}px`);
+    s.setProperty('--mry', `${(objY * 0.7 * follow).toFixed(2)}deg`);
+    s.setProperty('--mrx', `${(objX * 0.5 * follow).toFixed(2)}deg`);
+    s.setProperty('--scrim', (range(p, [0.8, 0.92]) * 0.5).toFixed(3));
+    setSmear(ease(range(p, [0.84, 0.97])));
     drawMascot(m.frame);
   }
 
