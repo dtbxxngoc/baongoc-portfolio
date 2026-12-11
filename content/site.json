@@ -20,37 +20,123 @@
     }
   ],
   "seo": {
-    "title": "Bao Ngoc — Visual Identity Designer",
+    "title": "Bao Ngoc — Designed to dominate",
     "description": "Portfolio of Dinh Tran Bao Ngoc, a visual identity designer crafting bold, identity-driven brands, characters and interactive experiences."
   },
   "home": {
-    "boxSeries": "Collectible designer doll · Series 2026",
-    "boxTopLeft": "Designed to dominate",
-    "boxTopRight": "Edition 01 / 01",
-    "hello": "Hello, I'm Bao Ngoc",
-    "statement": "I design identities that don't blend in. Bold femininity, experimental storytelling and structured brand systems — made visible.",
-    "labels": [
+    "boxWords": [
+      "DESIGNED",
+      "TO DOMINATE",
+      "iconic",
+      "too bold",
+      "to be subtle",
+      "DESIGNED"
+    ],
+    "walls": {
+      "left": "TOO BOLD TO BE SUBTLE",
+      "right": "TOO ICONIC TO BE IGNORED",
+      "top": "DESIGNED TO DOMINATE",
+      "bottom": "COLLECTIBLE DESIGNER DOLL · SERIES 2026"
+    },
+    "scrollHint": "Scroll to unbox",
+    "hello": {
+      "rows": [
+        {
+          "word": "HELLO,",
+          "strip": "Visual identity designer based in Hanoi, Vietnam",
+          "side": "after"
+        },
+        {
+          "word": "I'M",
+          "strip": "I design identities that don't blend in",
+          "side": "before"
+        },
+        {
+          "word": "BAO",
+          "word2": "NGOC"
+        }
+      ],
+      "marquee": "CUTE DOESN'T MEAN WEAK . SOFT DOESN'T MEAN SILENT . DESIGN AS IDENTITY . IDENTITY AS EXPRESSION ."
+    },
+    "based": [
+      "BASED IN HANOI",
+      "AVAILABLE FOR WORK"
+    ],
+    "skills": [
       {
-        "key": "Name",
-        "value": "Bao Ngoc"
+        "t": "Visual LED",
+        "s": 1,
+        "x": 76,
+        "y": 20,
+        "z": 0.9
       },
       {
-        "key": "Role",
-        "value": "Visual identity designer"
+        "t": "Interactive web",
+        "s": 0.62,
+        "x": 77,
+        "y": 28,
+        "z": 0.7
       },
       {
-        "key": "Based in",
-        "value": "Hanoi, VN"
+        "t": "Brand identity",
+        "s": 0.9,
+        "x": 20,
+        "y": 30,
+        "z": 0.8
       },
       {
-        "key": "Accessories",
-        "value": "8 projects included"
+        "t": "Character design",
+        "s": 0.6,
+        "x": 17,
+        "y": 40,
+        "z": 0.5
       },
       {
-        "key": "Warning",
-        "value": "Too bold to be subtle"
+        "t": "Animation",
+        "s": 0.5,
+        "x": 75,
+        "y": 42,
+        "z": 0.4
+      },
+      {
+        "t": "Branding",
+        "s": 0.55,
+        "x": 26,
+        "y": 62,
+        "z": 0.6
+      },
+      {
+        "t": "Advertising",
+        "s": 1,
+        "x": 82,
+        "y": 72,
+        "z": 1
+      },
+      {
+        "t": "Merch",
+        "s": 0.6,
+        "x": 88,
+        "y": 81,
+        "z": 0.5
+      },
+      {
+        "t": "Event organizing",
+        "s": 1.05,
+        "x": 15,
+        "y": 87,
+        "z": 1
       }
     ],
+    "worksTitle": "Selected works",
+    "worksBg": [
+      "MOVING",
+      "UNTIL",
+      "THE",
+      "LAST",
+      "BREATH"
+    ],
+    "ctaTitle": "Let's create something iconic together",
+    "statement": "I design identities that don't blend in. Bold femininity, experimental storytelling and structured brand systems — made visible.",
     "marquee": [
       "Confident",
       "Playful",
@@ -58,9 +144,7 @@
       "Bold",
       "Dominant",
       "Iconic"
-    ],
-    "featuredTitle": "Featured works",
-    "ctaTitle": "Let's create something iconic together"
+    ]
   },
   "about": {
     "intro": "I'm a graphic design student at Greenwich Vietnam and a visual identity designer who believes design should dominate rather than blend in.",

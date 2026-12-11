@@ -25,7 +25,7 @@ export function pages({ site, projects, clean, svg }) {
   const butterfly = (cls = '') =>
     `<svg class="${cls}" viewBox="0 0 966 965" aria-hidden="true"><path d="${butterflyPath}"/></svg>`;
 
-  const layout = ({ depth, path, title, description, body, pageClass, scripts = [] }) => {
+  const layout = ({ depth, path, title, description, body, pageClass, scripts = [], styles = [] }) => {
     const L = link(depth);
     const A = asset(depth);
     const nav = [
@@ -51,6 +51,7 @@ export function pages({ site, projects, clean, svg }) {
 <link rel="icon" href="${A('svg/symbol-pink.svg')}" type="image/svg+xml">
 <link rel="preload" href="${A('fonts/monument-ultrabold.woff')}" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="${A('css/main.css')}">
+${styles.map((s) => `<link rel="stylesheet" href="${A(`css/${s}`)}">`).join('\n')}
 </head>
 <body class="${pageClass}">
 <a class="skip" href="#main">Skip to content</a>
@@ -62,7 +63,13 @@ export function pages({ site, projects, clean, svg }) {
 <div class="cursor" aria-hidden="true">${butterfly('cursor__fly')}<span class="cursor__label"></span></div>
 
 <header class="header">
-  <a class="header__logo" href="${L('index')}" aria-label="Bao Ngoc — home">${logo}</a>
+  <div class="header__left">
+    <a class="header__symbol" href="${L('index')}" aria-label="Bao Ngoc — home">${inlineSvg(svg('symbol-pink'), 'hs', 'aria-hidden="true"')}</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-cursor="Menu">
+      <img src="${A('img/home/lips.webp')}" alt="" width="94" height="74">
+      <span class="sr-only">Menu</span>
+    </button>
+  </div>
   <nav class="header__nav" aria-label="Main">
     <a href="${L('work')}" class="pill">Work</a>
     <a href="${L('about')}" class="pill">About</a>
@@ -71,10 +78,6 @@ export function pages({ site, projects, clean, svg }) {
   <div class="header__right">
     <button class="collect" type="button" aria-live="polite" title="Butterflies collected">
       ${butterfly('collect__icon')}<span class="collect__count">0</span><span class="collect__total">/3</span>
-    </button>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
-      <img src="${A('img/ui/sticker_yellow.webp')}" alt="" width="64" height="64">
-      <span class="menu-btn__label">Menu</span>
     </button>
   </div>
 </header>
@@ -164,63 +167,102 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
     const L = link(depth);
     const A = asset(depth);
     const h = site.home;
-    const featured = projects.filter((p) => p.featured).slice(0, 4);
+    const plate = inlineSvg(svg('plate'), 'pl', 'class="plate" role="img" aria-label="Bao Ngoc — Designed to dominate"');
+    const mascot2d = A('svg/mascot-full.svg');
+    const wallText = (t, n = 6) => Array.from({ length: n }, () => `<span>${esc(t)}</span>`).join('');
+    const strip = (text, align = 'right', extra = '') =>
+      `<span class="strip strip--${align} ${extra}"><span class="strip__fill"></span>${text ? `<span class="strip__text">${esc(text)}</span>` : ''}</span>`;
+    const [r1, r2, r3] = h.hello.rows;
+    const extrude = (t, cls = '') => `<span class="ex ${cls}" data-text="${esc(t)}">${esc(t)}</span>`;
+
     out.push(
       layout({
         depth,
         path: 'index.html',
         title: site.seo.title,
         pageClass: 'page-home',
-        scripts: ['mascot.js'],
+        scripts: ['home.js'],
+        styles: ['home.css'],
         body: `
-<section class="box-track" aria-label="Intro">
-  <div class="box-stage">
-    <div class="box" data-tilt>
-      <div class="box__top">
-        <span>${esc(h.boxTopLeft)}</span>
-        <span class="box__series">${esc(h.boxSeries)}</span>
-        <span>${esc(h.boxTopRight)}</span>
-      </div>
-      <div class="box__window">
-        <div class="box__glare" aria-hidden="true"></div>
-        <p class="box__name" aria-hidden="true"><span>BAO</span><span>NGOC</span></p>
-        <canvas class="mascot" width="600" height="624" role="img" aria-label="3D mascot of Bao Ngoc turning around"></canvas>
-        <ol class="labels">
-          ${h.labels
-            .map(
-              (l, i) => `<li class="label label--${i % 2 ? 'right' : 'left'}" style="--n:${i}"><span class="label__key">${esc(l.key)}</span><span class="label__val">${esc(l.value)}</span></li>`
-            )
-            .join('\n          ')}
-        </ol>
+<!-- 1. UNBOX — the inside of the doll box is a CSS 3D room; scrolling dollies the camera in -->
+<section class="unbox" aria-label="Intro">
+  <div class="unbox__stage">
+    <div class="unbox__tunnel" aria-hidden="true"></div>
+    <div class="unbox__scene">
+      <div class="world">
+        <div class="face face--back">
+          <div class="face__words" aria-hidden="true">${h.boxWords.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join('')}</div>
+        </div>
+        <div class="face face--left"><div class="rail">${wallText(h.walls.left)}</div></div>
+        <div class="face face--right"><div class="rail">${wallText(h.walls.right)}</div></div>
+        <div class="face face--top"><div class="rail">${wallText(h.walls.top)}</div></div>
+        <div class="face face--bottom"><div class="rail">${wallText(h.walls.bottom)}</div></div>
+        <canvas class="mascot" width="600" height="624" role="img" aria-label="3D mascot of Bao Ngoc turning around inside her doll box"></canvas>
+        <div class="frame" aria-hidden="true"><div class="frame__gloss"></div></div>
+        <div class="plate-wrap">${plate}</div>
         ${collectible('hero', 'catch--hero')}
       </div>
-      <div class="box__bottom">
-        <h1 class="box__title">${esc(h.hello)}</h1>
-        <p class="box__hint"><span class="scroll-dot"></span>Scroll to unbox</p>
-      </div>
     </div>
+    <p class="unbox__hint"><span class="scroll-dot"></span>${esc(h.scrollHint)}</p>
     <div class="loader" aria-hidden="true"><span class="loader__text">Unboxing</span><span class="loader__pct">0%</span></div>
   </div>
 </section>
 
-<section class="intro">
-  <p class="eyebrow">${esc(site.role)} · ${esc(site.location)}</p>
-  <p class="intro__text" data-words>${esc(h.statement)}</p>
+<!-- 2. HELLO — extruded type + splatter strips that slide in from both sides -->
+<section class="hello" aria-label="Hello">
+  <h1 class="sr-only">Hello, I'm Bao Ngoc — ${esc(site.role)}</h1>
+  <div class="hello__rows" aria-hidden="true">
+    <div class="hello__row" data-dir="-1">${extrude(r1.word)}${strip(r1.strip, 'right')}</div>
+    <div class="hello__row" data-dir="1">${strip(r2.strip, 'left')}${extrude(r2.word)}${strip('', 'left', 'strip--short')}</div>
+    <div class="hello__row" data-dir="-1">${extrude(r3.word)}${strip('', 'left', 'strip--mid')}${extrude(r3.word2)}</div>
+  </div>
   ${collectible('intro', 'catch--intro')}
-  <a class="btn" href="${L('about')}" data-cursor="Meet me">More about me <span aria-hidden="true">→</span></a>
+  <div class="ticker" aria-hidden="true"><div class="ticker__track"><span>${esc(h.hello.marquee)} ${esc(h.hello.marquee)} </span><span>${esc(h.hello.marquee)} ${esc(h.hello.marquee)} </span></div></div>
 </section>
 
-${marquee(h.marquee)}
+<!-- 3+4. PROFILE — one sticky scene: "based in Hanoi" then the camera zooms to her face and skills float in depth -->
+<section class="profile" aria-label="About Bao Ngoc">
+  <div class="profile__stage">
+    <div class="profile__bg" aria-hidden="true"></div>
+    <div class="profile__based" aria-hidden="true">
+      <p class="based__big">${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
+      <p class="based__echo"><span>${esc(h.based.join(' · '))} · ${esc(h.based.join(' · '))} · </span><span>${esc(h.based.join(' · '))} · ${esc(h.based.join(' · '))} · </span></p>
+    </div>
+    <ul class="skills" aria-label="What I do">
+      ${h.skills.map((k, i) => `<li class="skill${k.s < 0.7 ? ' skill--front' : ''}" style="--x:${k.x};--y:${k.y};--s:${k.s};--z:${k.z};--i:${i}">${esc(k.t)}</li>`).join('\n      ')}
+    </ul>
+    <img class="doll" src="${mascot2d}" alt="Illustrated mascot of Bao Ngoc" width="600" height="900">
+    <p class="sr-only">${esc(h.based.join('. '))}.</p>
+  </div>
+</section>
 
-<section class="featured">
-  <div class="section-head">
-    <h2 class="section-title">${esc(h.featuredTitle)}</h2>
-    <a class="btn btn--ghost" href="${L('work')}">All ${projects.length} works <span aria-hidden="true">→</span></a>
+<!-- 5. WORKS — 3D card carousel over "moving until the last breath" -->
+<section class="works" aria-label="${esc(h.worksTitle)}">
+  <div class="works__bg" aria-hidden="true">
+    ${h.worksBg.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join('')}
   </div>
-  <div class="bento bento--featured">
-    ${featured.map((p, i) => card(p, depth, i, `bento__${i}`)).join('\n')}
+  <h2 class="works__title"><span class="works__square"></span>${esc(h.worksTitle)}</h2>
+  <div class="deck" role="region" aria-roledescription="carousel" aria-label="${esc(h.worksTitle)}" tabindex="0">
+    ${projects
+      .map(
+        (p, i) => `<article class="slide card--${p.color}" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} of ${projects.length}">
+      <div class="slide__media"><img src="${A(`img/projects/${p.cover}`)}" alt="${esc(p.title)}" loading="${i < 3 ? 'eager' : 'lazy'}"></div>
+      <div class="slide__body">
+        <p class="slide__num">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}</p>
+        <h3 class="slide__title">${esc(p.title)}</h3>
+        <p class="slide__sub">${esc(p.subtitle || p.category)}</p>
+        <p class="slide__text">${esc(p.summary)}</p>
+        <a class="slide__more" href="${L(`work/${p.slug}`)}" data-cursor="Open">More</a>
+      </div>
+    </article>`
+      )
+      .join('\n    ')}
+    <button class="deck__nav deck__nav--prev" type="button" aria-label="Previous project"><svg viewBox="0 0 24 48" aria-hidden="true"><path d="M20 4 4 24l16 20"/></svg></button>
+    <button class="deck__nav deck__nav--next" type="button" aria-label="Next project"><svg viewBox="0 0 24 48" aria-hidden="true"><path d="m4 4 16 20L4 44"/></svg></button>
   </div>
+  <div class="deck__dots" role="tablist" aria-label="Choose project">${projects.map((p, i) => `<button type="button" role="tab" aria-label="${esc(p.title)}" data-go="${i}"></button>`).join('')}</div>
   ${collectible('works', 'catch--works')}
+  <a class="btn btn--light works__all" href="${L('work')}">All ${projects.length} works <span aria-hidden="true">→</span></a>
 </section>
 `,
       })
