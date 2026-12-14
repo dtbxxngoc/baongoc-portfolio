@@ -46,14 +46,32 @@
 .gallery--masonry .gallery__item { break-inside: avoid; margin: 0 0 24px; box-shadow: none; background: none; border-radius: var(--radius); }
 .gallery--masonry .gallery__item img { display: block; width: 100%; height: auto; border: 0; border-radius: var(--radius); box-shadow: 0 16px 36px rgba(29, 15, 23, .14); }
 
-/* pager: no rules; wing background printed tone-on-tone over a palette colour */
-.page-project .pager { border: 0; grid-template-columns: 1fr 1.6fr; }
-.page-project .pager a { position: relative; isolation: isolate; overflow: hidden; border: 0; padding: 9vh var(--pad); }
-.page-project .pager a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url('../img/ui/menu-wing.webp') center / cover; mix-blend-mode: multiply; opacity: .25; transition: opacity .4s, transform 1.2s var(--out); }
-.page-project .pager a:hover::before { opacity: .4; transform: scale(1.06); }
-.page-project .pager__prev { background: #E63D85; color: #F7D2E5; }
-.page-project .pager__prev:hover { background: #E63D85; }
-.page-project .pager__next { background: var(--accent); }
+/* SHELF: dark, thin rules, big light type on the left, project spines on the right.
+   Same background as the contact block below, so the two read as one closing section. */
+.shelf { background: #0b0006; color: #F7D2E5; padding: 0 var(--pad); }
+.shelf__top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2vw; padding: 3vh 0 2.4vh; border-bottom: 1px solid rgba(247, 210, 229, .2);
+  font: 800 11px/1.5 var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.shelf__top p, .shelf__top a { margin: 0; color: rgba(247, 210, 229, .7); }
+.shelf__top a:last-child { text-align: right; }
+.shelf__top a:hover { color: #F8E74B; }
+.shelf__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4vw; border-bottom: 1px solid rgba(247, 210, 229, .2); }
+.shelf__copy { display: grid; align-self: stretch; grid-template-rows: auto 1fr; }
+.shelf__year { margin: 0; padding: 4vh 0; border-bottom: 1px solid rgba(247, 210, 229, .2); font: 400 clamp(3rem, 7.4vw, 8.5rem)/.9 var(--display); color: rgba(247, 210, 229, .82); letter-spacing: -.01em; }
+.shelf__next { display: grid; align-content: end; gap: .3em; padding: 4vh 0 5vh; }
+.shelf__kicker { font: 800 12px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #F8E74B; }
+.shelf__title { font: 800 clamp(2.4rem, 5.6vw, 6.4rem)/.95 var(--display); text-transform: uppercase; color: #F7D2E5; transition: color .3s, transform .5s var(--out); transform-origin: left bottom; }
+.shelf__next:hover .shelf__title { color: #E63D85; transform: scale(1.02); }
+/* the spines */
+.shelf__books { list-style: none; margin: 0; padding: 6vh 0 0; height: clamp(320px, 48vh, 520px); display: flex; align-items: flex-end; gap: 8px; }
+.book { height: var(--h); width: var(--w); background: var(--accent); border-radius: 6px 6px 0 0; transition: transform .45s var(--out), background-color .3s, color .3s; }
+.book a { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; padding: 12px 0 14px; }
+.book__num { font: 800 10px/1 var(--display); letter-spacing: .08em; }
+.book__title { writing-mode: vertical-rl; flex: 1; margin: 12px 0; font: 800 clamp(12px, .95vw, 14px)/1.15 var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 0 .25em; }  /* long names fold into a second column; room for Vietnamese accents */
+.book__cat { writing-mode: vertical-rl; font: 400 9px/1 var(--display); letter-spacing: .08em; text-transform: lowercase; opacity: .75; white-space: nowrap; }
+.book:hover { transform: translateY(-14px) scale(1.04); background: #E63D85; color: #F8E74B; }
+.book.is-here { outline: 2px solid #F8E74B; outline-offset: 4px; }
+.page-project .hcontact { padding-top: 10vh; }
+.page-project .hcontact__bg { -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%); mask-image: linear-gradient(180deg, transparent, #000 30%); }  /* no seam under the shelf */
 
 /* 07 Contact — wing revealed by a cursor light, letters lean in */
 .hcontact { position: relative; background: #0b0006; overflow: hidden; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 12vh var(--pad) 4vh; color: #fff; --lx: 70%; --ly: 40%; }
@@ -102,7 +120,9 @@
   .focus__hint { display: none; }
   .focus__back { top: 100px; bottom: auto; }
   .gallery--masonry { columns: 1; }
-  .page-project .pager { grid-template-columns: 1fr; }
+  .shelf__top { grid-template-columns: 1fr 1fr; row-gap: 1vh; }
+  .shelf__main { grid-template-columns: 1fr; }
+  .shelf__books { height: 300px; overflow-x: auto; }
   .hcontact__title { font-size: 10vw; }
   .hl { white-space: normal; }
   .hcontact__row { flex-direction: column; align-items: flex-start; }

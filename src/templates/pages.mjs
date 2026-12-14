@@ -469,9 +469,23 @@ ${contactBlock(L, ' pb')}
       .map((img, k) => `<figure class="gallery__item"><img src="${A(`img/projects/${img}`)}" alt="${esc(p.title)} — image ${k + 1}" loading="lazy"></figure>`)
       .join('\n    ')}
   </div>
-  <nav class="pager" aria-label="More projects">
-    <a class="pager__prev" href="${L(`work/${prev.slug}`)}"><span class="eyebrow">Previous</span><span class="pager__title">${esc(prev.title)}</span></a>
-    <a class="pager__next card--${next.color}" href="${L(`work/${next.slug}`)}" data-cursor="Next"><span class="eyebrow">Next project</span><span class="pager__title">${esc(next.title)} →</span></a>
+  <!-- SHELF — more work, like a row of book spines on a dark shelf; flows straight into the contact block -->
+  <nav class="shelf" aria-label="More projects">
+    <div class="shelf__top">
+      <p>More work</p>
+      <p>${String(projects.length).padStart(2, '0')} projects · ${esc(site.location)}</p>
+      <a href="${L(`work/${prev.slug}`)}">← Previous · ${esc(prev.title)}</a>
+      <a href="${L(`work/${next.slug}`)}">Next · ${esc(next.title)} →</a>
+    </div>
+    <div class="shelf__main">
+      <div class="shelf__copy">
+        <p class="shelf__year">2022–26</p>
+        <a class="shelf__next" href="${L(`work/${next.slug}`)}" data-cursor="Next"><span class="shelf__kicker">Next up /</span><span class="shelf__title">${esc(next.title)}</span></a>
+      </div>
+      <ul class="shelf__books">
+        ${projects.map((q, k) => `<li class="book card--${q.color}${q.slug === p.slug ? ' is-here' : ''}" style="--h:${[86, 92, 96, 80, 88, 72, 84, 76][k % 8]}%;--w:${[58, 66, 62, 58, 56, 54, 60, 52][k % 8]}px"><a href="${L(`work/${q.slug}`)}" ${q.slug === p.slug ? 'aria-current="page"' : ''} data-cursor="Open"><span class="book__num">${String(k + 1).padStart(2, '0')}</span><span class="book__title">${esc(q.title)}</span><span class="book__cat">${esc(q.category)}</span></a></li>`).join('')}
+      </ul>
+    </div>
   </nav>
 </article>
 ${contactBlock(L)}
