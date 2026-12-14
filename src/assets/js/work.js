@@ -17,9 +17,12 @@
   let vel = { x: 0, y: 0 };
   let zooming = false;
 
-  /* Pinterest masonry: equal columns, each item goes into the shortest column; then the
-     last picture of every column grows so all columns end on the same line (no holes). */
-  const items = $$('.wk__item', world);
+  /* Pinterest masonry on an endless shelf.
+     One "tile" = the intro + all cards in equal columns (each item drops into the shortest
+     column; the pictures then grow so every column ends on one line — no holes). The tile is
+     repeated 3 × 3 and the camera wraps around, so you can drag forever in any direction. */
+  const base = $$('.wk__item', world);
+  let tiles = [], tileW = 0, tileH = 0;
   $$('.wk__card img', world).forEach((img) => {
     img.loading = 'eager';
     if (!img.complete) img.addEventListener('load', () => layout(), { once: true });
@@ -27,11 +30,11 @@
   function layout() {
     const mob = innerWidth < 900;
     const gap = mob ? 14 : 26;
-    const n = mob ? 2 : 4;
-    const colW = mob ? (innerWidth - gap * 3) / 2 : clamp((innerWidth * 0.9 - gap * 3) / 4, 250, 460);
-    const top = mob ? innerHeight * 0.13 : innerHeight * 0.15, left = mob ? gap : innerWidth * 0.05;
-    const h = Array(n).fill(top), pics = Array.from({ length: n }, () => []);
-    for (const el of items) {
+    const n = mob ? 2 : 5;
+    const colW = mob ? (innerWidth - gap * 2) / 2 : clamp(innerWidth * 0.2, 250, 420);
+    const h = Array(n).fill(gap), pics = Array.from({ length: n }, () => []);
+    const pos = new Map();
+    for (const el of base) {
       el.style.width = colW + 'px';
       const img = $('img', el);
       if (img) {
@@ -39,38 +42,66 @@
         el.style.setProperty('--mh', Math.round(colW * clamp(ar, 0.62, 1.4)) + 'px');
       }
       let c = 0; for (let i = 1; i < n; i++) if (h[i] < h[c] - 1) c = i;
-      el.style.left = left + c * (colW + gap) + 'px'; el.style.top = h[c] + 'px';
+      pos.set(el, { x: gap / 2 + c * (colW + gap), y: h[c] });
       h[c] += el.offsetHeight + gap;
       if (img) pics[c].push(el);
     }
     const end = Math.max(...h);
-    // share each column's leftover height between its pictures, then shift them down
     h.forEach((y, c) => {
       const list = pics[c], extra = end - y;
       if (!list.length || extra < 1) return;
       list.forEach((el, k) => {
         el.style.setProperty('--mh', parseFloat(el.style.getPropertyValue('--mh')) + extra / list.length + 'px');
-        el.style.top = el.offsetTop + (extra / list.length) * k + 'px';
+        pos.get(el).y += (extra / list.length) * k;
       });
     });
-    world.style.width = (left * 2 + n * colW + (n - 1) * gap) + 'px';
-    world.style.height = (end - gap + innerHeight * (mob ? 0.24 : 0.16)) + 'px';
+    tileW = Math.max(n * (colW + gap), innerWidth + gap);
+    tileH = Math.max(end, innerHeight + gap);
+    // build the 3 × 3 copies once; the middle one holds the real (focusable) cards
+    if (!tiles.length) {
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+        const mid = i === 1 && j === 1;
+        const els = base.map((el) => {
+          if (mid) return el;
+          const c = el.cloneNode(true);
+          c.setAttribute('aria-hidden', 'true');
+          if (c.matches('a')) c.tabIndex = -1;
+          world.appendChild(c);
+          return c;
+        });
+        tiles.push({ i, j, els });
+      }
+    }
+    for (const t of tiles) t.els.forEach((el, k) => {
+      const p = pos.get(base[k]);
+      el.style.width = base[k].style.width;
+      el.style.setProperty('--mh', base[k].style.getPropertyValue('--mh'));
+      el.style.left = t.i * tileW + p.x + 'px';
+      el.style.top = t.j * tileH + p.y + 'px';
+    });
+    world.style.width = tileW * 3 + 'px';
+    world.style.height = tileH * 3 + 'px';
     keepIn();
   }
 
   const itemPos = (el) => [el.offsetLeft, el.offsetTop];
+  // endless: when the camera leaves the middle tile, jump it by one tile (invisible)
   function keepIn() {
-    const W = world.offsetWidth * goal.z, H = world.offsetHeight * goal.z;
-    goal.x = clamp(goal.x, Math.min(0, innerWidth - W), 0);
-    goal.y = clamp(goal.y, Math.min(0, innerHeight - H), 0);
+    if (zooming || !tileW) return;
+    const shift = (dx, dy) => { goal.x += dx; cam.x += dx; goal.y += dy; cam.y += dy; if (down) { down.gx += dx; down.gy += dy; } };
+    while (goal.x > -tileW * 0.5) shift(-tileW, 0);
+    while (goal.x < -tileW * 1.5) shift(tileW, 0);
+    while (goal.y > -tileH * 0.5) shift(0, -tileH);
+    while (goal.y < -tileH * 1.5) shift(0, tileH);
   }
   function overview(instant) {
-    goal.z = 1; goal.x = 0; goal.y = 0;
+    goal.z = 1; goal.x = -tileW; goal.y = -tileH + innerHeight * 0.1;
     keepIn();
     if (instant) Object.assign(cam, goal);
   }
 
   /* drag with inertia; a short press without movement is a click */
+  world.addEventListener('dragstart', (e) => e.preventDefault()); // links/images must not start a native drag
   let down = null, moved = false;
   view.addEventListener('pointerdown', (e) => {
     if (zooming || e.button !== 0) return;
@@ -111,13 +142,16 @@
   $$('.wk__filters .chip', wk).forEach((c) => c.addEventListener('click', () => {
     $$('.wk__filters .chip', wk).forEach((x) => { x.classList.toggle('is-active', x === c); x.setAttribute('aria-pressed', String(x === c)); });
     const f = c.dataset.filter;
-    let first = null;
+    let first = null, best = Infinity;
+    const cx = (innerWidth / 2 - goal.x), cy = (innerHeight / 2 - goal.y);
     $$('.wk__card', wk).forEach((card) => {
       const on = f === 'all' || card.dataset.category === f;
       card.classList.toggle('is-dim', !on);
-      if (on && !first) first = card;
+      if (!on) return;
+      const d = Math.hypot(card.offsetLeft + card.offsetWidth / 2 - cx, card.offsetTop + card.offsetHeight / 2 - cy);
+      if (d < best) { best = d; first = card; }
     });
-    if (f === 'all' || !first) { overview(false); return; }
+    if (f === 'all' || !first) return;
     const [fx, fy] = itemPos(first);
     goal.x = innerWidth / 2 - (fx + first.offsetWidth / 2);
     goal.y = innerHeight / 2 - (fy + first.offsetHeight / 2);

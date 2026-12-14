@@ -147,7 +147,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
     <span class="card__num">${String(i + 1).padStart(2, '0')}</span>
     <h3 class="card__title">${esc(p.title)}</h3>
     <p class="card__sub">${esc(p.subtitle || '')}</p>
-    <ul class="card__tags">${[p.category, ...(p.tags || []).slice(0, 2)].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    <ul class="card__tags">${[...new Set([p.category, ...(p.tags || [])])].slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
     <span class="card__arrow" aria-hidden="true">↗</span>
   </div>
 </a>`;
