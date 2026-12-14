@@ -69,3 +69,15 @@
   .wk__filters { grid-column: 1 / -1; grid-row: 1; max-width: 100%; border-radius: 22px; }
   .wk__home { grid-column: 2; grid-row: 2; }
 }
+
+/* solid colour blocks that even out the columns — printed like box packaging */
+.wk__fill { position: absolute; border-radius: var(--radius); display: grid; place-items: end start; padding: 18px 20px;
+  box-shadow: 0 16px 36px rgba(29, 15, 23, .18); pointer-events: none; }
+.wk__fill span { font: 800 clamp(14px, 1.3vw, 22px)/1.15 var(--display); letter-spacing: .04em; text-transform: uppercase; max-width: 9em; }
+.wk__fill--yellow { background: #F8E74B; color: #1D0F17; }
+.wk__fill--magenta { background: #E63D85; color: #fff; }
+.wk__fill--blue { background: #5299D3; color: #fff; }
+.wk__fill--candy { background: #F7D2E5; color: #E63D85; }
+.wk__fill--tangerine { background: #F5A623; color: #1D0F17; }
+.wk__fill--baby { background: #BDE3F8; color: #5299D3; }
+.wk__card .card__meta { padding: 14px 16px; }

@@ -27,36 +27,58 @@
     img.loading = 'eager';
     if (!img.complete) img.addEventListener('load', () => layout(), { once: true });
   });
+  // the shelf's rhythm: columns of different widths, picture shapes that alternate between
+  // square, landscape and portrait, and columns that start at different heights (staggered)
+  const COLS = [1.22, 0.84, 1.08, 0.78, 1.16];
+  const SHAPES = [1, 0.62, 1.32, 0.74, 1, 0.56, 1.22, 0.8, 0.66, 1.1];
+  const FILLS = [['yellow', 'Handle with care'], ['magenta', 'New in'], ['blue', 'Collect them all'], ['candy', 'Limited edition'], ['tangerine', 'Doll box no.08'], ['baby', 'This side up']];
+  const STAGGER = [0, 0.3, 0.12, 0.42, 0.2];
   function layout() {
     const mob = innerWidth < 900;
     const gap = mob ? 14 : 26;
-    const n = mob ? 2 : 5;
-    const colW = mob ? (innerWidth - gap * 2) / 2 : clamp(innerWidth * 0.2, 250, 420);
+    const widths = mob ? [1.1, 0.9] : COLS;
+    const n = widths.length;
+    const unit = mob ? (innerWidth - gap * 2) / 2 : clamp(innerWidth * 0.2, 240, 420);
+    const colW = widths.map((w) => Math.round(unit * w));
+    const colX = colW.map((_, c) => gap / 2 + colW.slice(0, c).reduce((t, w) => t + w + gap, 0));
     const h = Array(n).fill(gap), pics = Array.from({ length: n }, () => []);
     const pos = new Map();
+    let k = 0;
     for (const el of base) {
-      el.style.width = colW + 'px';
       const img = $('img', el);
-      if (img) {
-        const ar = img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1;
-        el.style.setProperty('--mh', Math.round(colW * clamp(ar, 0.62, 1.4)) + 'px');
-      }
-      let c = 0; for (let i = 1; i < n; i++) if (h[i] < h[c] - 1) c = i;
-      pos.set(el, { x: gap / 2 + c * (colW + gap), y: h[c] });
+      // the intro always opens the first column; cards go to the shortest column
+      let c = 0;
+      if (img) for (let i = 1; i < n; i++) if (h[i] < h[c] - 1) c = i;
+      el.style.width = colW[c] + 'px';
+      if (img) el.style.setProperty('--mh', Math.round(colW[c] * SHAPES[k++ % SHAPES.length]) + 'px');
+      pos.set(el, { c, x: colX[c], y: h[c] });
       h[c] += el.offsetHeight + gap;
       if (img) pics[c].push(el);
     }
     const end = Math.max(...h);
+    // even out the columns: pictures may grow a little (keeps their shape); a bigger leftover
+    // becomes a solid colour "packaging" block, so squares and bars mix in and nothing stretches
+    const fills = [];
     h.forEach((y, c) => {
-      const list = pics[c], extra = end - y;
-      if (!list.length || extra < 1) return;
-      list.forEach((el, k) => {
-        el.style.setProperty('--mh', parseFloat(el.style.getPropertyValue('--mh')) + extra / list.length + 'px');
-        pos.get(el).y += (extra / list.length) * k;
+      const list = pics[c];
+      let extra = end - y;
+      if (extra < 1) return;
+      const room = list.reduce((t, el) => t + parseFloat(el.style.getPropertyValue('--mh')), 0) * 0.18;
+      const grow = extra - gap < 110 ? extra : Math.min(extra, room);
+      if (list.length) list.forEach((el, i) => {
+        el.style.setProperty('--mh', parseFloat(el.style.getPropertyValue('--mh')) + grow / list.length + 'px');
+        pos.get(el).y += (grow / list.length) * i;
       });
+      extra -= list.length ? grow : 0;
+      if (extra - gap >= 1) fills.push({ c, x: colX[c], y: end - extra, w: colW[c], h: extra - gap });
     });
-    tileW = Math.max(n * (colW + gap), innerWidth + gap);
+    tileW = Math.max(colW.reduce((t, w) => t + w + gap, 0), innerWidth + gap);
     tileH = Math.max(end, innerHeight + gap);
+    // stagger: shift whole columns down; what spills over the tile's bottom simply fills the
+    // gap at the top of the next tile down, so the pattern stays seamless
+    const st = mob ? [0, 0.25] : STAGGER;
+    for (const p of pos.values()) p.y += Math.round(st[p.c] * tileH);
+    for (const f of fills) f.y += Math.round(st[f.c] * tileH);
     // build the 3 × 3 copies once; the middle one holds the real (focusable) cards
     if (!tiles.length) {
       for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
@@ -65,6 +87,7 @@
           if (mid) return el;
           const c = el.cloneNode(true);
           c.setAttribute('aria-hidden', 'true');
+          c.removeAttribute('data-reveal'); c.classList.add('is-in'); // copies skip the scroll reveal
           if (c.matches('a')) c.tabIndex = -1;
           world.appendChild(c);
           return c;
@@ -79,8 +102,19 @@
       el.style.left = t.i * tileW + p.x + 'px';
       el.style.top = t.j * tileH + p.y + 'px';
     });
+    $$('.wk__fill', world).forEach((f) => f.remove());
+    let fi = 0;
+    for (const t of tiles) for (const f of fills) {
+      const d = document.createElement('div');
+      const w = FILLS[fi++ % FILLS.length];
+      d.className = `wk__fill wk__fill--${w[0]}`;
+      d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = `<span>${w[1]}</span>`;
+      Object.assign(d.style, { left: t.i * tileW + f.x + 'px', top: t.j * tileH + f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
+      world.appendChild(d);
+    }
     world.style.width = tileW * 3 + 'px';
-    world.style.height = tileH * 3 + 'px';
+    world.style.height = tileH * 3.5 + 'px';
     keepIn();
   }
 
