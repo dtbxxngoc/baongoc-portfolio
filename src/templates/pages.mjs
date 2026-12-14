@@ -26,6 +26,28 @@ export function pages({ site, projects, clean, svg }) {
   const butterfly = (cls = '') =>
     `<svg class="${cls}" viewBox="0 0 966 965" aria-hidden="true"><path d="${butterflyPath}"/></svg>`;
 
+  // The closing contact block (home + project pages): wing lit by the cursor, letters lean in.
+  const contactBlock = (L, extra = '') => {
+    const h = site.home;
+    return `<section class="hcontact${extra}" aria-label="Contact">
+  <div class="hcontact__bg" aria-hidden="true"></div>
+  <div class="hcontact__glow" aria-hidden="true"></div>
+  <h2 class="hcontact__title" aria-label="${esc(h.contact.title.join(' '))}">${h.contact.title
+    .map((line) => `<span class="hl" aria-hidden="true">${line.split(' ').map((w) => `<span class="hw${w.toLowerCase() === h.contact.accent.toLowerCase() ? ' is-accent' : ''}">${[...w].map((ch) => `<span class="ch">${esc(ch)}</span>`).join('')}</span>`).join(' ')}</span>`)
+    .join('')}</h2>
+  <p class="hcontact__text rv">${esc(h.contact.text)}</p>
+  <a class="hcontact__cta" href="${L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
+  <div class="hcontact__row rv">
+    <ul class="hcontact__links">
+      ${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}
+      <li><a href="mailto:${esc(site.email)}">Email</a></li>
+    </ul>
+    <p class="hcontact__tag">${esc(h.contact.tagline)}</p>
+    <p class="hcontact__copy">${esc(h.contact.copyright)}</p>
+  </div>
+</section>`;
+  };
+
   const layout = ({ depth, path, title, description, body, pageClass, scripts = [], styles = [] }) => {
     const L = link(depth);
     const A = asset(depth);
@@ -348,23 +370,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
 </section>
 
 <!-- 07 Contact — wing lit by the cursor, letters lean towards it -->
-<section class="hcontact pb" aria-label="Contact">
-  <div class="hcontact__bg" aria-hidden="true"></div>
-  <div class="hcontact__glow" aria-hidden="true"></div>
-  <h2 class="hcontact__title" aria-label="${esc(h.contact.title.join(' '))}">${h.contact.title
-    .map((line) => `<span class="hl" aria-hidden="true">${line.split(' ').map((w) => `<span class="hw${w.toLowerCase() === h.contact.accent.toLowerCase() ? ' is-accent' : ''}">${[...w].map((ch) => `<span class="ch">${esc(ch)}</span>`).join('')}</span>`).join(' ')}</span>`)
-    .join('')}</h2>
-  <p class="hcontact__text rv">${esc(h.contact.text)}</p>
-  <a class="hcontact__cta" href="${L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
-  <div class="hcontact__row rv">
-    <ul class="hcontact__links">
-      ${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}
-      <li><a href="mailto:${esc(site.email)}">Email</a></li>
-    </ul>
-    <p class="hcontact__tag">${esc(h.contact.tagline)}</p>
-    <p class="hcontact__copy">${esc(h.contact.copyright)}</p>
-  </div>
-</section>
+${contactBlock(L, ' pb')}
 `,
       })
     );
@@ -417,8 +423,6 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
     const A = asset(depth);
     const prev = projects[(i - 1 + projects.length) % projects.length];
     const next = projects[(i + 1) % projects.length];
-    // looks: an optional list in projects.json ({ img, label, text }); otherwise every image is a look
-    const looks = (p.looks && p.looks.length ? p.looks : p.images.slice(0, 5).map((img, k) => ({ img, label: `Look ${String(k + 1).padStart(2, '0')}`, text: k === 0 ? p.summary : '' })));
     const meta = [
       ['Category', p.category],
       ['Role', p.role],
@@ -436,27 +440,18 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
         scripts: ['project.js'],
         body: `
 <article class="project">
-  <!-- LOOKS — the project opens as a row of narrow display windows (one per image).
-       Hover a window: its image wipes in from the side you came from. Click it: the image
-       opens to the full screen with its caption; a round preview of the next look follows the
-       cursor (click to move on). Close or Esc folds it back into its window. -->
-  <section class="looks card--${p.color}" style="--n:${looks.length};--hs:${Math.floor(looks.length / 2)}" aria-label="${esc(p.title)} — looks">
-    <div class="looks__lines" aria-hidden="true">${looks.map(() => '<span></span>').join('')}</div>
-    <header class="looks__head">
-      <p class="looks__eyebrow">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')} · ${esc(p.category)}</p>
-      <h1 class="looks__title">${esc(p.title)}</h1>
-      <p class="looks__sub">${esc(p.subtitle || '')}</p>
-      <a class="looks__back" href="${L('work')}">All work</a>
+  <!-- FOCUS — the cover sits behind frosted glass; a sharp selection frame follows the cursor
+       (plus a few fixed frames) so the visitor has to look closer to see the work. -->
+  <section class="focus card--${p.color}" aria-label="${esc(p.title)}">
+    <div class="focus__blur" style="background-image:url('${A(`img/projects/${p.cover}`)}')" aria-hidden="true"></div>
+    <div class="focus__frames" data-src="${A(`img/projects/${p.cover}`)}" aria-hidden="true"></div>
+    <header class="focus__head">
+      <p class="focus__eyebrow">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')} · ${esc(p.category)}</p>
+      <h1 class="focus__title">${esc(p.title)}</h1>
+      <p class="focus__sub">${esc(p.subtitle || '')}</p>
     </header>
-    ${looks.map((lk, k) => `<figure class="look" data-k="${k}" style="--k:${k}">
-      <img src="${A(`img/projects/${lk.img}`)}" alt="${esc(p.title)} — ${esc(lk.label)}"${k ? ' loading="lazy"' : ''}>
-      <figcaption class="look__cap"><span class="look__num">${String(k + 1).padStart(2, '0')}</span><span class="look__label">${esc(lk.label)}</span></figcaption>
-      ${lk.text ? `<p class="look__text">${esc(lk.text)}</p>` : ''}
-    </figure>`).join('\n    ')}
-    <div class="looks__hits">${looks.map((lk, k) => `<button class="look__hit" type="button" data-k="${k}" aria-label="Open ${esc(lk.label)}"><span class="look__tag"><span class="look__num">${String(k + 1).padStart(2, '0')}</span>${esc(lk.label)}</span></button>`).join('')}</div>
-    <button class="looks__close" type="button" aria-label="Close">Close <span aria-hidden="true">✕</span></button>
-    <p class="looks__scroll" aria-hidden="true">Scroll down to explore ↓</p>
-    <div class="looks__peek" aria-hidden="true"><img alt=""><span>↘</span></div>
+    <a class="focus__back" href="${L('work')}">All work</a>
+    <p class="focus__hint" aria-hidden="true">Move to look closer</p>
   </section>
   <div class="project__body">
     <dl class="project__meta">
@@ -464,12 +459,11 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
     </dl>
     <div class="project__text">
       <p class="lead">${esc(p.summary)}</p>
-      <p class="todo">Case study in progress — brief, process and outcome coming soon.</p>
     </div>
   </div>
-  <div class="gallery">
+  <div class="gallery gallery--masonry">
     ${p.images
-      .filter((img) => img !== p.cover)
+      .filter((img) => img !== p.cover || p.images.length < 3)
       .map((img, k) => `<figure class="gallery__item"><img src="${A(`img/projects/${img}`)}" alt="${esc(p.title)} — image ${k + 1}" loading="lazy"></figure>`)
       .join('\n    ')}
   </div>
@@ -478,6 +472,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
     <a class="pager__next card--${next.color}" href="${L(`work/${next.slug}`)}" data-cursor="Next"><span class="eyebrow">Next project</span><span class="pager__title">${esc(next.title)} →</span></a>
   </nav>
 </article>
+${contactBlock(L)}
 `,
       })
     );
