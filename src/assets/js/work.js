@@ -64,7 +64,8 @@
       let extra = end - y;
       if (extra < 1) return;
       const room = list.reduce((t, el) => t + parseFloat(el.style.getPropertyValue('--mh')), 0) * 0.18;
-      const grow = extra - gap < 110 ? extra : Math.min(extra, room);
+      let grow = Math.min(extra, room);
+      if (extra - grow - gap < 130) grow = extra; // too thin for a block (text would spill): let the pictures take it
       if (list.length) list.forEach((el, i) => {
         el.style.setProperty('--mh', parseFloat(el.style.getPropertyValue('--mh')) + grow / list.length + 'px');
         pos.get(el).y += (grow / list.length) * i;

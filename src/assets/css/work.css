@@ -45,7 +45,14 @@
   content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
   background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, .28) 30%, rgba(255, 255, 255, .06) 36%, transparent 44%, transparent 66%, rgba(255, 255, 255, .14) 72%, transparent 78%);
 }
-.wk__card .card__title { font-size: clamp(1rem, 1.3vw, 1.4rem); line-height: 1.15; }
+.wk__card { container-type: inline-size; }
+.wk__card .card__title { font-size: clamp(13px, 7cqi, 24px); line-height: 1.15; }
+.wk__card .card__sub { font-size: clamp(11px, 4.4cqi, 13px); }
+.wk__card .card__arrow { position: absolute; top: -20px; right: 14px; width: 40px; height: 40px; font-size: 16px; z-index: 2; }
+/* narrow shelf boxes: number, title, subtitle and tags stack full-width; the arrow sits on the picture's edge */
+.wk__card .card__meta { grid-template-columns: minmax(0, 1fr); }
+.wk__card .card__num, .wk__card .card__title, .wk__card .card__sub, .wk__card .card__tags { grid-column: 1; }
+.wk__card .card__num { font-size: 10px; margin-bottom: 4px; }
 .wk__card { transition: opacity .4s, filter .4s, transform .6s var(--spring), box-shadow .3s; }
 .wk__card.is-dim { opacity: .2; filter: grayscale(1); pointer-events: none; }
 
@@ -71,13 +78,13 @@
 }
 
 /* solid colour blocks that even out the columns — printed like box packaging */
-.wk__fill { position: absolute; border-radius: var(--radius); display: grid; place-items: end start; padding: 18px 20px;
+.wk__fill { position: absolute; border-radius: var(--radius); display: grid; place-items: end start; padding: 14px 16px; overflow: hidden; box-sizing: border-box;
   box-shadow: 0 16px 36px rgba(29, 15, 23, .18); pointer-events: none; }
-.wk__fill span { font: 800 clamp(14px, 1.3vw, 22px)/1.15 var(--display); letter-spacing: .04em; text-transform: uppercase; max-width: 9em; }
+.wk__fill span { font: 400 10px/1.6 var(--display); letter-spacing: .04em; text-transform: lowercase; }
 .wk__fill--yellow { background: #F8E74B; color: #1D0F17; }
 .wk__fill--magenta { background: #E63D85; color: #fff; }
 .wk__fill--blue { background: #5299D3; color: #fff; }
 .wk__fill--candy { background: #F7D2E5; color: #E63D85; }
 .wk__fill--tangerine { background: #F5A623; color: #1D0F17; }
 .wk__fill--baby { background: #BDE3F8; color: #5299D3; }
-.wk__card .card__meta { padding: 14px 16px; }
+.wk__card .card__meta { padding: 16px 16px 14px; }
