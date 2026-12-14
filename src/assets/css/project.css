@@ -6,21 +6,23 @@
 
 /* FOCUS: the cover behind frosted glass; sharp selection frames let you look closer */
 .focus { position: relative; height: 100vh; min-height: 560px; overflow: hidden; isolation: isolate; background: var(--accent); color: #fff; }
-.focus__defs { position: absolute; }
-.focus__blur { position: absolute; inset: -3%; background-size: cover; background-position: center; filter: url(#frost) saturate(1.1); }  /* frosted, pebbled glass in front of the cover */
-.focus::before { /* frosted glass: fine grain + a soft milky tint */
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: overlay; opacity: .25;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px;
+.focus__blur { position: absolute; inset: -6%; background-size: cover; background-position: center; filter: blur(34px) saturate(1.2) brightness(1.04); }
+/* the plastic sheet: milky, softly glossy, with a fine grain and two long reflections */
+.focus::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, .22) 26%, rgba(255, 255, 255, .04) 33%, transparent 40%, transparent 62%, rgba(255, 255, 255, .14) 70%, transparent 78%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px,
+    rgba(255, 255, 255, .16);
 }
-.focus::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 40%, rgba(29, 15, 23, .45)); }
+.focus::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 50%, rgba(29, 15, 23, .4)); }
 .focus__frames { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.fr { position: absolute; left: 0; top: 0; background-repeat: no-repeat; outline: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 18px 40px rgba(29, 15, 23, .25); will-change: transform; }
-.fr i { position: absolute; width: 9px; height: 9px; margin: -5px 0 0 -5px; background: #fff; border: 1px solid rgba(29, 15, 23, .35); }
-.fr i:nth-child(1) { left: 0; top: 0; } .fr i:nth-child(2) { left: 50%; top: 0; } .fr i:nth-child(3) { left: 100%; top: 0; }
-.fr i:nth-child(4) { left: 100%; top: 50%; } .fr i:nth-child(5) { left: 100%; top: 100%; } .fr i:nth-child(6) { left: 50%; top: 100%; }
-.fr i:nth-child(7) { left: 0; top: 100%; } .fr i:nth-child(8) { left: 0; top: 50%; }
-.fr--cursor { outline-color: #F8E74B; }
-.fr--cursor i { background: #F8E74B; }
+/* the window: the sharp cover, cut out in the shape of the BN logo */
+.fr { position: absolute; left: 0; top: 0; background-repeat: no-repeat; will-change: transform;
+  -webkit-mask: url('../img/ui/logo-mask.svg') center / 100% 100% no-repeat; mask: url('../img/ui/logo-mask.svg') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 14px 28px rgba(29, 15, 23, .25)); }
+.fr__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fr__line path { fill: none; stroke: #F8E74B; stroke-width: 3; vector-effect: non-scaling-stroke; }
 .focus__head { position: absolute; z-index: 3; left: var(--pad); bottom: 7vh; max-width: min(70vw, 1100px); pointer-events: none; text-shadow: 0 2px 18px rgba(29, 15, 23, .35); }
 .focus__eyebrow { margin: 0 0 1.2em; font: 800 11px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: #F8E74B; text-shadow: none; }
 .focus__title { margin: 0; font: 800 clamp(2.6rem, 7vw, 8rem)/.92 var(--display); text-transform: uppercase; letter-spacing: .01em; }

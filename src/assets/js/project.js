@@ -1,7 +1,7 @@
 /* =====================================================
    PROJECT
-   - Focus hero: the cover sits behind frosted glass; sharp selection frames (one follows
-     the cursor, a few stay put) show the real image underneath, aligned pixel for pixel.
+   - Focus hero: the cover sits behind a frosted plastic sheet; a window cut in the shape of
+     the BN logo follows the cursor and shows the real image underneath, aligned pixel for pixel.
    - Contact block: the wing is lit where the cursor is, letters lean towards it.
    ===================================================== */
 (() => {
@@ -20,10 +20,11 @@
     const src = wrap.dataset.src;
     const mob = () => innerWidth < 900;
     const FIXED = []; // only the frame that follows the cursor; everything else stays behind the glass
+    const OUTLINE = `<svg class="fr__line" viewBox="0 0 219.83 156.85" preserveAspectRatio="none" aria-hidden="true"><path d="${wrap.dataset.shape}"/></svg>`;
     const make = (cls = '') => {
       const d = document.createElement('div');
       d.className = `fr ${cls}`;
-      d.innerHTML = '<i></i>'.repeat(8);
+      d.innerHTML = OUTLINE;
       d.style.backgroundImage = `url("${src}")`;
       wrap.appendChild(d);
       return d;
@@ -62,7 +63,7 @@
       if (!p.inside && !reduce) { p.tx = 0.66 + Math.sin(t / 2400) * 0.12; p.ty = 0.5 + Math.cos(t / 3100) * 0.1; }
       const k = reduce ? 1 : 0.14;
       p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k;
-      const w = mob() ? W * 0.56 : Math.min(W * 0.24, 420), h = mob() ? H * 0.3 : Math.min(H * 0.34, 340);
+      const w = mob() ? W * 0.62 : Math.min(W * 0.3, 520), h = w * (156.85 / 219.83); // the BN logo's proportions
       place(cur, p.x * W - w / 2, p.y * H - h / 2, w, h);
       requestAnimationFrame(loop);
     })(0);

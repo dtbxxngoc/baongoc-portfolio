@@ -22,6 +22,8 @@ export function pages({ site, projects, clean, svg }) {
 
   const logo = inlineSvg(svg('logo-lockup'), 'lg', 'class="logo-svg" role="img" aria-label="Bao Ngoc — Designed to dominate"');
   const BUILD = Date.now().toString(36);
+  // outer contour of the BN symbol: the 'look closer' window on project pages
+  const logoShape = (svg('logo-mask').match(/ d="([^"]+)"/) || [])[1] || '';
   const butterflyPath = (svg('butterfly-pink').match(/<path[^>]*?d="([^"]+)"/) || [])[1];
   const butterfly = (cls = '') =>
     `<svg class="${cls}" viewBox="0 0 966 965" aria-hidden="true"><path d="${butterflyPath}"/></svg>`;
@@ -440,24 +442,11 @@ ${contactBlock(L, ' pb')}
         scripts: ['project.js'],
         body: `
 <article class="project">
-  <!-- FOCUS — the cover sits behind frosted glass; a sharp selection frame follows the cursor
-       (plus a few fixed frames) so the visitor has to look closer to see the work. -->
+  <!-- FOCUS — the cover sits behind a frosted plastic sheet; a window in the shape of the BN logo
+       follows the cursor, so the visitor has to look closer to see the work. -->
   <section class="focus card--${p.color}" aria-label="${esc(p.title)}">
-    <svg class="focus__defs" width="0" height="0" aria-hidden="true" focusable="false">
-      <!-- pebbled glass: soften, push the colours through a crinkled surface, add a glassy sheen -->
-      <filter id="frost" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="soft"/>
-        <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="3" seed="7" result="bumps"/>
-        <feDisplacementMap in="soft" in2="bumps" scale="48" xChannelSelector="R" yChannelSelector="G" result="warped"/>
-        <feGaussianBlur in="warped" stdDeviation="1.2" result="glass"/>
-        <feSpecularLighting in="bumps" surfaceScale="2.6" specularConstant=".75" specularExponent="22" lighting-color="#ffffff" result="sheen"><feDistantLight azimuth="235" elevation="52"/></feSpecularLighting>
-        <feComposite in="sheen" in2="SourceAlpha" operator="in" result="sheenIn"/>
-        <feComponentTransfer in="sheenIn" result="sheenSoft"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
-        <feBlend in="sheenSoft" in2="glass" mode="screen"/>
-      </filter>
-    </svg>
     <div class="focus__blur" style="background-image:url('${A(`img/projects/${p.cover}`)}')" aria-hidden="true"></div>
-    <div class="focus__frames" data-src="${A(`img/projects/${p.cover}`)}" aria-hidden="true"></div>
+    <div class="focus__frames" data-src="${A(`img/projects/${p.cover}`)}" data-shape="${logoShape}" aria-hidden="true"></div>
     <header class="focus__head">
       <p class="focus__eyebrow">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')} · ${esc(p.category)}</p>
       <h1 class="focus__title">${esc(p.title)}</h1>
