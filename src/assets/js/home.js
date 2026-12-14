@@ -364,7 +364,10 @@
     const all = [...wallSkills, ...frontSkills];
     all.forEach((el, i) => {
       const a = 0.85 + (i / all.length) * 0.1;
-      el.style.setProperty('--k', ease(range(p, [a, a + 0.05])).toFixed(3));
+      const k = ease(range(p, [a, a + 0.05]));
+      el.style.setProperty('--k', k.toFixed(3));
+      // blur only while a word is flying in; at rest the text is fully sharp
+      el.style.filter = k > 0.01 && k < 0.99 ? `blur(${((1 - k) * 8).toFixed(1)}px)` : 'none';
     });
 
     // Mascot
@@ -396,7 +399,10 @@
   const dots = $$('.deck__dots button');
   let active = 0;
   const n = slides.length;
+  let firstGo = true;
   function go(i) {
+    if (!firstGo) window.BNSound?.play('slide');
+    firstGo = false;
     active = (i + n) % n;
     slides.forEach((sl, k) => {
       let o = k - active;
@@ -466,6 +472,8 @@
   }
 
   const archive = $('.archive');
+  // the foil is masked by the sticker's own image (absolute URL, so it resolves the same from the stylesheet)
+  $$('.sticker').forEach((el) => el.style.setProperty('--src', `url("${el.querySelector('img').src}")`));
   /* ---------- Phase B: cross-fading backdrop + soft reveals ---------- */
   const pbSections = $$('.pb');
   const pbLayers = $$('.pbb');
@@ -501,6 +509,7 @@
       let sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
       el.addEventListener('pointerdown', (e) => {
         drag = true; el.classList.add('is-drag'); el.setPointerCapture(e.pointerId);
+        window.BNSound?.play('peel');
         sx = e.clientX - dx; sy = e.clientY - dy;
       });
       el.addEventListener('pointermove', (e) => {
@@ -509,7 +518,7 @@
         el.style.setProperty('--dx', `${dx}px`); el.style.setProperty('--dy', `${dy}px`);
         el.style.setProperty('--tilt', `${clamp(e.movementX / 40, -1, 1) * 6}deg`);
       });
-      const end = () => { drag = false; el.classList.remove('is-drag'); el.style.setProperty('--tilt', '0deg'); };
+      const end = () => { if (drag) window.BNSound?.play('stick'); drag = false; el.classList.remove('is-drag'); el.style.setProperty('--tilt', '0deg'); };
       el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     });
   }
@@ -567,6 +576,17 @@
     }
   }
 
+  /* ---------- Sound cues along the unboxing ---------- */
+  const CUES = [[0.05, 'crinkle'], [0.16, 'whoosh'], [0.27, 'chime'], [0.47, 'whoosh'], [0.64, 'chime'], [0.77, 'whoosh'], [0.86, 'chime']];
+  let lastCueP = null;
+  function soundCues() {
+    const p = progressOf(journey);
+    if (lastCueP !== null && Math.abs(p - lastCueP) < 0.2) {
+      CUES.forEach(([at, name]) => { if ((lastCueP < at && p >= at) || (lastCueP > at && p <= at)) window.BNSound?.play(name); });
+    }
+    lastCueP = p;
+  }
+
   /* ---------- Loop ---------- */
   function frame(time = 0) {
     mouse.sx += (mouse.x - mouse.sx) * 0.08;
@@ -575,6 +595,7 @@
     renderWorks();
     renderManifesto();
     renderBackdrop();
+    soundCues();
     renderRibbon();
     renderArchive(time);
     renderContact();

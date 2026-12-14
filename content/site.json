@@ -71,7 +71,7 @@
         "x": 93,
         "y": 17,
         "s": 0.95,
-        "front": false
+        "front": true
       },
       {
         "t": "Interactive web",
@@ -99,7 +99,7 @@
         "x": 24,
         "y": 46,
         "s": 0.56,
-        "front": false
+        "front": true
       },
       {
         "t": "3D & motion",
@@ -146,10 +146,10 @@
         "x": 4,
         "y": 86,
         "s": 0.9,
-        "front": false
+        "front": true
       }
     ],
-    "worksTitle": "Made with attitude.",
+    "worksTitle": "Made with\nattitude.",
     "worksBg": [
       "MOVING",
       "UNTIL",
@@ -276,7 +276,79 @@
           "w": 14
         }
       ],
-      "hint": "Psst — drag the prints around. Make a mess."
+      "hint": "Psst — drag the prints and stickers around. Make a mess.",
+      "stickers": [
+        {
+          "img": "doll-wow",
+          "x": 44,
+          "y": 1,
+          "r": -12,
+          "w": 8.5
+        },
+        {
+          "img": "fly-yellow",
+          "x": 77,
+          "y": 3,
+          "r": 14,
+          "w": 4.6
+        },
+        {
+          "img": "fly-soft",
+          "x": 30,
+          "y": 4,
+          "r": 18,
+          "w": 3.2
+        },
+        {
+          "img": "doll-shrug",
+          "x": 89,
+          "y": 30,
+          "r": 9,
+          "w": 8
+        },
+        {
+          "img": "fly-pink",
+          "x": 38,
+          "y": 36,
+          "r": 10,
+          "w": 3.2
+        },
+        {
+          "img": "fly-blue",
+          "x": 59,
+          "y": 53,
+          "r": -16,
+          "w": 4.2
+        },
+        {
+          "img": "doll-think",
+          "x": 46,
+          "y": 66,
+          "r": 7,
+          "w": 8
+        },
+        {
+          "img": "fly-lime",
+          "x": 92,
+          "y": 74,
+          "r": -6,
+          "w": 4.6
+        },
+        {
+          "img": "box",
+          "x": 30,
+          "y": 82,
+          "r": -8,
+          "w": 5.2
+        },
+        {
+          "img": "fly-green",
+          "x": 68,
+          "y": 90,
+          "r": 8,
+          "w": 4.2
+        }
+      ]
     },
     "contact": {
       "title": [

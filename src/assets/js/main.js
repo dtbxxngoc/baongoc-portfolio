@@ -279,7 +279,7 @@
       let last = null, n;
       while ((n = walker.nextNode())) if (/\S\s+\S/.test(n.nodeValue) || (/\s/.test(n.nodeValue) && n.nodeValue.trim())) last = n;
       if (!last) return;
-      last.nodeValue = last.nodeValue.replace(/\s+(\S+\s*)$/, '\u00A0$1');
+      last.nodeValue = last.nodeValue.replace(/ +([^ ]+)$/, '\u00A0$1'); // spaces only: keeps intended line breaks
     });
   }
 

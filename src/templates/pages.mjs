@@ -184,11 +184,12 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
         path: 'index.html',
         title: site.seo.title,
         pageClass: 'page-home',
-        scripts: ['home.js'],
+        scripts: ['sound.js', 'home.js'],
         styles: ['home.css'],
         body: `
 <!-- DOLL BOX JOURNEY — one pinned viewport, one scroll timeline.
      Stage 0 box → 1 enter + HELLO (back wall) → 2 BASED IN HANOI (right wall) → 3 skills (left wall) -->
+<button class="sound-btn" type="button" aria-pressed="true" aria-label="Sound on"><span class="sound-btn__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-btn__label">Sound</span></button>
 <section class="journey" aria-label="Doll box intro">
   <h1 class="sr-only">Hello, I'm Bao Ngoc — ${esc(site.role)}. ${esc(h.based.join('. '))}.</h1>
   <div class="journey__stage">
@@ -270,24 +271,10 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
 <div class="pb-backdrop" aria-hidden="true">
   <div class="pbb pbb--manifesto"><span class="glow glow--a"></span><span class="glow glow--b"></span><span class="glow glow--c"></span><span class="grain"></span></div>
   <div class="pbb pbb--works">
-    <svg class="orchid" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <pattern id="zebra" width="70" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-          <rect width="70" height="70" fill="#ff8fc8"/>
-          <path d="M0 18 Q17 6 35 18 T70 18 V40 Q52 52 35 40 T0 40Z" fill="#2a0019"/>
-        </pattern>
-        <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff2f8"/><circle cx="8" cy="8" r="4.5" fill="#2a0019"/></pattern>
-        <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#ff3fa6" stop-opacity=".35"/></linearGradient>
-        <path id="petal" d="M0 0 C-70 -90 -55 -270 15 -340 C45 -250 80 -95 0 0Z"/>
-        <g id="flower">
-          ${[-75, -32, 8, 50, 95].map((r) => `<g transform="rotate(${r})"><use href="#petal" fill="url(#zebra)"/><use href="#petal" fill="url(#gloss)"/></g>`).join('')}
-          <circle r="46" fill="url(#dots)"/><circle r="46" fill="url(#gloss)"/>
-        </g>
-      </defs>
-      <path d="M320 780 C520 900 700 940 900 1000" fill="none" stroke="#3d0a26" stroke-width="14" stroke-linecap="round"/>
-      <g class="fl fl--a" transform="translate(300 760)"><use href="#flower"/></g>
-      <g class="fl fl--b" transform="translate(1330 640) scale(.86)"><use href="#flower"/></g>
-      ${[[700, 170], [1265, 215], [930, 520], [455, 260]].map(([x, y], i) => `<path class="spark" style="--d:${i * 0.9}s" transform="translate(${x} ${y})" d="M0 -26 L5 -5 L26 0 L5 5 L0 26 L-5 5 L-26 0 L-5 -5Z" fill="#fff"/>`).join('')}
+    <svg class="neon" viewBox="0 0 1600 900" preserveAspectRatio="none">
+      <rect class="neon__tube neon__tube--pink" x="70" y="300" width="1460" height="560" rx="120" vector-effect="non-scaling-stroke"/>
+      <path class="neon__tube neon__tube--yellow" d="M1060 120 C1140 60 1220 180 1300 120 S1460 60 1530 130" vector-effect="non-scaling-stroke"/>
+      <path class="neon__tube neon__tube--blue" d="M60 880 C 240 820 360 900 520 860" vector-effect="non-scaling-stroke"/>
     </svg>
   </div>
   <div class="pbb pbb--archive"></div>
@@ -309,13 +296,14 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
 <section class="works pb" aria-label="${esc(h.worksSub)}">
   <header class="works__head rv">
     <p class="works__sub">${esc(h.worksSub)}</p>
-    <h2 class="works__title"><span class="works__square"></span>${esc(h.worksTitle)}</h2>
+    <h2 class="works__title"><span class="works__square"></span><span class="works__words">${esc(h.worksTitle)}</span></h2>
     <p class="works__text">${esc(h.worksText)}</p>
   </header>
   <div class="deck" role="region" aria-roledescription="carousel" aria-label="${esc(h.worksSub)}" tabindex="0">
     ${works
       .map(
         (p, i) => `<article class="slide card--${p.color}" data-i="${i}" aria-roledescription="slide" aria-label="${i + 1} of ${works.length}">
+      <span class="slide__wrap" aria-hidden="true"></span>
       <div class="slide__media"><img src="${A(`img/projects/${p.cover}`)}" alt="${esc(p.title)}" loading="eager"></div>
       <div class="slide__body">
         <p class="slide__num">Project ${String(i + 1).padStart(2, '0')}</p>
@@ -340,7 +328,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
 
 <!-- 06 Creative archive — scattered, draggable work-in-progress prints -->
 <section class="archive pb" aria-label="${esc(h.archive.sub)}">
-  <svg class="archive__ribbon" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true">
+  <svg class="archive__ribbon" viewBox="0 0 1600 260" aria-hidden="true">
     <path id="ribbon-path" d="M-80 150 C 160 30, 360 250, 620 140 S 1060 40, 1260 150 S 1560 230, 1700 110" fill="none"/>
     <use href="#ribbon-path" class="ribbon-band"/>
     <use href="#ribbon-path" class="ribbon-edge"/>
@@ -359,6 +347,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
       <img src="${A(`img/projects/${pc.img}`)}" alt="" loading="lazy" draggable="false">
       <figcaption>${esc(pc.cap)}</figcaption>
     </figure>`).join('\n    ')}
+    ${h.archive.stickers.map((st, i) => `<div class="sticker" style="--x:${st.x};--y:${st.y};--r:${st.r}deg;--w:${st.w};--i:${i + 6}"><img src="${A(`img/stickers/${st.img}.webp`)}" alt="" draggable="false"><span class="sticker__foil"></span></div>`).join('\n    ')}
   </div>
 </section>
 
