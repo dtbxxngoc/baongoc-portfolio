@@ -160,9 +160,9 @@
   const [small, sctx] = mk(Math.round(CW / SM), Math.round(CH / SM));
   const [rim, rctx] = mk(CW, CH);
   const LIGHTS = [
-    { dx: 0, dy: 0.016, color: '#ffd889', a: 0.8 },     // ceiling light (yellow → pink gradient) from above
-    { dx: 0.013, dy: 0.004, color: '#ff3fa6', a: 0.75 }, // hot pink from the left wall
-    { dx: -0.013, dy: 0.004, color: '#ff8fd0', a: 0.6 }, // softer pink from the right wall
+    { dx: 0, dy: 0.029, color: '#ffd889', a: 0.95 },     // ceiling light (yellow → pink gradient) from above
+    { dx: 0.024, dy: 0.007, color: '#ff3fa6', a: 0.9 },  // hot pink from the left wall
+    { dx: -0.024, dy: 0.007, color: '#ff8fd0', a: 0.75 }, // softer pink from the right wall
   ];
   function relight(img) { relightTo(ctx, img); }
   function relightTo(ctx, img) {
@@ -172,8 +172,8 @@
     // halo behind the figure
     sctx.globalCompositeOperation = 'source-in';
     sctx.fillStyle = '#ff5cb6'; sctx.fillRect(0, 0, small.width, small.height);
-    ctx.globalAlpha = 0.32;
-    ctx.drawImage(small, -CW * 0.02, -CH * 0.02, CW * 1.04, CH * 1.04);
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(small, -CW * 0.03, -CH * 0.03, CW * 1.06, CH * 1.06);
     ctx.globalAlpha = 1;
     ctx.drawImage(img, 0, 0, CW, CH);
     // rims: the silhouette minus a blurred, shifted copy of itself = a soft band on the lit side
@@ -190,7 +190,7 @@
       ctx.drawImage(rim, 0, 0);
     });
     // colour wash so the skin and hair pick up the room's pink
-    ctx.globalAlpha = 0; ctx.globalCompositeOperation = 'source-atop';
+    ctx.globalAlpha = 0.09; ctx.globalCompositeOperation = 'source-atop';
     ctx.fillStyle = '#ff2f9a'; ctx.fillRect(0, 0, CW, CH);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
