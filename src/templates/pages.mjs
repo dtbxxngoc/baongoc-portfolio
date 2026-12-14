@@ -385,51 +385,27 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
         styles: ['work.css'],
         scripts: ['work.js'],
         body: `
-<!-- POSTCARD JOURNEY: every project is a stamp. Scroll (or arrows) slides the stamps along a dotted
-     butterfly route, the page takes each project's colour, new stamps drop in at a tilt, and clicking the
-     centre stamp dives into it before opening the case study. -->
-<section class="pj" aria-label="Selected projects">
-  <div class="pj__stage">
-    <div class="pj__top">
-      <div>
-        <h1 class="pj__h1">Work <span>· Selected projects ${String(projects.length).padStart(2, '0')}</span></h1>
-        <p class="pj__hint">Scroll to travel · click the stamp to open</p>
-      </div>
-    </div>
-    <svg class="pj__route" aria-hidden="true" preserveAspectRatio="none"><path class="pj__route-ghost"/><path class="pj__route-line"/></svg>
-    <div class="pj__titles" aria-hidden="true">
-      ${projects.map((p, i) => `<div class="pj__title" data-i="${i}"><span class="pj__name">${esc(p.title)}</span></div>`).join('\n      ')}
-    </div>
-    <ol class="pj__track">
-      ${projects
-        .map(
-          (p, i) => `<li class="stamp-wrap" data-i="${i}" data-color="${p.color}" data-category="${esc(p.category)}">
-        <a class="stamp" href="${L(`work/${p.slug}`)}" data-cursor="Open" aria-label="${esc(p.title)} — ${esc(p.subtitle || p.category)}">
-          <span class="stamp__img"><img src="${A(`img/projects/${p.cover}`)}" alt="" loading="${i < 3 ? 'eager' : 'lazy'}"></span>
-          <span class="stamp__meta"><span>No. ${String(i + 1).padStart(2, '0')}</span><span>${esc(p.category)}</span><span>${esc(String(p.year || ''))}</span></span>
-          <svg class="stamp__postmark" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="pm${i}" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="54"/><circle cx="60" cy="60" r="34"/><text><textPath href="#pm${i}">BAO NGOC POST · DESIGNED TO DOMINATE ·</textPath></text><path d="M34 60 h52 M38 52 h44 M38 68 h44"/></svg>
-        </a>
-      </li>`
-        )
+<!-- WORK — the bento cards laid out on a wide doll-box "shelf" you can drag around.
+     Click a card: the camera zooms into it, then the case study opens. -->
+<section class="wk" aria-label="Selected projects">
+  <div class="wk__view">
+    <div class="wk__world">
+      <h1 class="wk__title">Work<span>${String(projects.length).padStart(2, '0')} projects</span></h1>
+      ${projects.map((p, i) => card(p, depth, i, `wk__card wk__card--${i}`)).join('\n      ')}
+      ${[['doll-wow', 1], ['fly-yellow', 2], ['doll-think', 3], ['fly-blue', 4], ['doll-shrug', 5], ['fly-pink', 6]]
+        .map(([s, k]) => `<img class="wk__sticker wk__sticker--${k}" src="${A(`img/stickers/${s}.webp`)}" alt="" draggable="false">`)
         .join('\n      ')}
-    </ol>
-    <div class="pj__subs" aria-hidden="true">
-      ${projects.map((p, i) => `<p class="pj__sub" data-i="${i}">${esc(p.subtitle || p.category)}</p>`).join('\n      ')}
-    </div>
-    <div class="pj__bottom">
-      <p class="pj__count"><b class="pj__now">01</b> / <span class="pj__total">${String(projects.length).padStart(2, '0')}</span></p>
-      <div class="filters pj__filters" role="group" aria-label="Filter projects">
-        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
-        ${cats.map((c) => `<button class="chip" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('\n        ')}
-      </div>
-      <div class="pj__nav">
-        <button class="pj__btn pj__btn--prev" type="button" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
-        <button class="pj__btn pj__btn--next" type="button" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-      </div>
     </div>
   </div>
+  <div class="wk__ui">
+    <p class="wk__hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5v-1a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v1m0 0a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L4.6 15a1.5 1.5 0 0 1 2.4-1.8L8 14.5"/></svg>Drag to explore · click a box to open</p>
+    <div class="filters wk__filters" role="group" aria-label="Filter projects">
+      <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+      ${cats.map((c) => `<button class="chip" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('\n      ')}
+    </div>
+    <button class="wk__home" type="button" aria-label="Back to the overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
 </section>
-<div class="pj__dive" aria-hidden="true"><img alt=""></div>
 `,
       })
     );
