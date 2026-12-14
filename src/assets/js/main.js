@@ -121,7 +121,8 @@
       const a = $('a', li);
       const on = () => m.setAttribute('data-hover', li.dataset.color);
       a.addEventListener('pointerenter', on);
-      a.addEventListener('focus', on);
+      // keyboard focus recolours the menu; the automatic focus when the menu opens by mouse does not
+      a.addEventListener('focus', () => { if (a.matches(':focus-visible')) on(); });
     });
     $('.menu__list', m).addEventListener('pointerleave', () => m.removeAttribute('data-hover'));
   }

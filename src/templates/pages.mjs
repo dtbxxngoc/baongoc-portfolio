@@ -29,13 +29,13 @@ export function pages({ site, projects, clean, svg }) {
   const layout = ({ depth, path, title, description, body, pageClass, scripts = [], styles = [] }) => {
     const L = link(depth);
     const A = asset(depth);
+    // Home is reached from the BN logo, so the menu lists the three other pages only
     const nav = [
-      ['index', 'Home', 'sticker_pink'],
       ['work', 'Work', 'sticker_green'],
       ['about', 'About', 'sticker_yellow'],
       ['contact', 'Contact', 'sticker_pink'],
     ];
-    const navColors = ['lime', 'blue', 'yellow', 'pink'];
+    const navColors = ['blue', 'yellow', 'pink'];
     return {
       path,
       html: `<!DOCTYPE html>
