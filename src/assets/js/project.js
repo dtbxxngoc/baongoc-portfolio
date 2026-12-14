@@ -19,8 +19,7 @@
     const wrap = $('.focus__frames', hero);
     const src = wrap.dataset.src;
     const mob = () => innerWidth < 900;
-    // fixed frames: [x, y, w, h] as fractions of the hero (kept clear of the title, bottom-left)
-    const FIXED = [[0.56, 0.16, 0.15, 0.24], [0.79, 0.4, 0.13, 0.27], [0.33, 0.13, 0.11, 0.17]];
+    const FIXED = []; // only the frame that follows the cursor; everything else stays behind the glass
     const make = (cls = '') => {
       const d = document.createElement('div');
       d.className = `fr ${cls}`;

@@ -6,9 +6,10 @@
 
 /* FOCUS: the cover behind frosted glass; sharp selection frames let you look closer */
 .focus { position: relative; height: 100vh; min-height: 560px; overflow: hidden; isolation: isolate; background: var(--accent); color: #fff; }
-.focus__blur { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(26px) saturate(1.15); opacity: .95; }
+.focus__defs { position: absolute; }
+.focus__blur { position: absolute; inset: -3%; background-size: cover; background-position: center; filter: url(#frost) saturate(1.1); }  /* frosted, pebbled glass in front of the cover */
 .focus::before { /* frosted glass: fine grain + a soft milky tint */
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: overlay; opacity: .55;
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: overlay; opacity: .25;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px;
 }
 .focus::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .1), transparent 40%, rgba(29, 15, 23, .45)); }
