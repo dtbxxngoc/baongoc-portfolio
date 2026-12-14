@@ -417,6 +417,8 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
     const A = asset(depth);
     const prev = projects[(i - 1 + projects.length) % projects.length];
     const next = projects[(i + 1) % projects.length];
+    // looks: an optional list in projects.json ({ img, label, text }); otherwise every image is a look
+    const looks = (p.looks && p.looks.length ? p.looks : p.images.slice(0, 5).map((img, k) => ({ img, label: `Look ${String(k + 1).padStart(2, '0')}`, text: k === 0 ? p.summary : '' })));
     const meta = [
       ['Category', p.category],
       ['Role', p.role],
@@ -430,15 +432,32 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
         title: `${p.title} — ${site.name}`,
         description: p.summary,
         pageClass: `page-project theme-${p.color}`,
+        styles: ['project.css'],
+        scripts: ['project.js'],
         body: `
 <article class="project">
-  <header class="project__hero">
-    <a class="back" href="${L('work')}">← All work</a>
-    <p class="eyebrow">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')} · ${esc(p.category)}</p>
-    <h1 class="project__title">${esc(p.title)}</h1>
-    <p class="project__sub">${esc(p.subtitle || '')}</p>
-  </header>
-  <div class="project__cover"><img src="${A(`img/projects/${p.cover}`)}" alt="${esc(p.title)} cover"></div>
+  <!-- LOOKS — the project opens as a row of narrow display windows (one per image).
+       Hover a window: its image wipes in from the side you came from. Click it: the image
+       opens to the full screen with its caption; a round preview of the next look follows the
+       cursor (click to move on). Close or Esc folds it back into its window. -->
+  <section class="looks card--${p.color}" style="--n:${looks.length};--hs:${Math.floor(looks.length / 2)}" aria-label="${esc(p.title)} — looks">
+    <div class="looks__lines" aria-hidden="true">${looks.map(() => '<span></span>').join('')}</div>
+    <header class="looks__head">
+      <p class="looks__eyebrow">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')} · ${esc(p.category)}</p>
+      <h1 class="looks__title">${esc(p.title)}</h1>
+      <p class="looks__sub">${esc(p.subtitle || '')}</p>
+      <a class="looks__back" href="${L('work')}">All work</a>
+    </header>
+    ${looks.map((lk, k) => `<figure class="look" data-k="${k}" style="--k:${k}">
+      <img src="${A(`img/projects/${lk.img}`)}" alt="${esc(p.title)} — ${esc(lk.label)}"${k ? ' loading="lazy"' : ''}>
+      <figcaption class="look__cap"><span class="look__num">${String(k + 1).padStart(2, '0')}</span><span class="look__label">${esc(lk.label)}</span></figcaption>
+      ${lk.text ? `<p class="look__text">${esc(lk.text)}</p>` : ''}
+    </figure>`).join('\n    ')}
+    <div class="looks__hits">${looks.map((lk, k) => `<button class="look__hit" type="button" data-k="${k}" aria-label="Open ${esc(lk.label)}"><span class="look__tag"><span class="look__num">${String(k + 1).padStart(2, '0')}</span>${esc(lk.label)}</span></button>`).join('')}</div>
+    <button class="looks__close" type="button" aria-label="Close">Close <span aria-hidden="true">✕</span></button>
+    <p class="looks__scroll" aria-hidden="true">Scroll down to explore ↓</p>
+    <div class="looks__peek" aria-hidden="true"><img alt=""><span>↘</span></div>
+  </section>
   <div class="project__body">
     <dl class="project__meta">
       ${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}
