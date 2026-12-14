@@ -146,10 +146,21 @@
     const q = list.slice();
     await Promise.all(Array.from({ length: n }, async () => { while (q.length) { await load(q.shift()); each?.(); } }));
   };
-  pool(first, 8, () => { done++; if (pct) pct.textContent = `${Math.round((done / first.length) * 100)}%`; })
-    // keep the stop-motion unboxing on screen for at least one open/close cycle
-    .then(() => new Promise((r) => setTimeout(r, Math.max(0, 1700 - performance.now()))))
-    .then(() => { document.body.classList.add('is-loaded'); return pool(rest, 4); });
+  // The unboxing screen stays up for at least MIN_LOADER ms so the stop-motion box can be enjoyed:
+  // the % shown is the slower of the real download and an eased "pretend" timer.
+  const MIN_LOADER = 3400;
+  const t0 = performance.now();
+  let real = 0, shown = 0;
+  const tick = () => {
+    const fake = 1 - Math.pow(1 - Math.min(1, (performance.now() - t0) / MIN_LOADER), 2);
+    shown = Math.max(shown, Math.min(real, fake));
+    if (pct) pct.textContent = `${Math.round(shown * 100)}%`;
+    if (shown < 1) requestAnimationFrame(tick);
+    else setTimeout(() => document.body.classList.add('is-loaded'), 250);
+  };
+  requestAnimationFrame(tick);
+  pool(first, 8, () => { done++; real = done / first.length; })
+    .then(() => pool(rest, 4));
   const nearest = (i) => {
     for (let d = 0; d < FRAMES.count; d++) { if (frames[i - d]) return frames[i - d]; if (frames[i + d]) return frames[i + d]; }
     return null;

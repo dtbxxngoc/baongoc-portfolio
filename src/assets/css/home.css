@@ -230,7 +230,7 @@
 .scroll-dot::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 6px; margin-left: -2px; border-radius: 2px; background: currentColor; animation: dot 1.4s ease-in-out infinite; }
 @keyframes dot { 50% { transform: translateY(8px); opacity: .3; } }
 .loader {
-  position: fixed; inset: 0; z-index: 900;
+  position: fixed; inset: 0; z-index: 2000;
   display: grid; place-content: center; justify-items: center; gap: 6px;
   background: #aee3f9 url('../img/home/loader-bg.webp') center / cover no-repeat;
   transition: opacity .6s, visibility .6s;
