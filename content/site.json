@@ -275,6 +275,44 @@
           "r": 7,
           "w": 14
         }
+      ],
+      "hint": "Psst — drag the prints and stickers around. Make a mess.",
+      "stickers": [
+        {
+          "svg": "butterfly-yellow",
+          "x": 52,
+          "y": 4,
+          "r": -14,
+          "w": 5.2
+        },
+        {
+          "svg": "butterfly-blue",
+          "x": 93,
+          "y": 42,
+          "r": 12,
+          "w": 4.6
+        },
+        {
+          "svg": "butterfly-pink",
+          "x": 57,
+          "y": 62,
+          "r": -8,
+          "w": 5.8
+        },
+        {
+          "svg": "butterfly-soft",
+          "x": 90,
+          "y": 82,
+          "r": 18,
+          "w": 4.2
+        },
+        {
+          "svg": "butterfly-yellow",
+          "x": 41,
+          "y": 88,
+          "r": 10,
+          "w": 3.6
+        }
       ]
     },
     "contact": {

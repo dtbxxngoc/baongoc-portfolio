@@ -465,37 +465,39 @@
     works.style.setProperty('--my', mouse.sy.toFixed(3));
   }
 
-  /* ---------- Phase B: stacked sheets ---------- */
-  const sheets = $$('.sheet');
-  function measureSheets() {
-    sheets.forEach((el, i) => {
-      el.style.setProperty('--z', 10 + i);
-      el.style.setProperty('--stick', `${Math.min(0, innerHeight - el.offsetHeight)}px`);
+  const archive = $('.archive');
+  /* ---------- Phase B: cross-fading backdrop + soft reveals ---------- */
+  const pbSections = $$('.pb');
+  const pbLayers = $$('.pbb');
+  function renderBackdrop() {
+    const enter = pbSections.map((el) => clamp((innerHeight * 0.75 - el.getBoundingClientRect().top) / (innerHeight * 0.55)));
+    pbLayers.forEach((layer, i) => {
+      const o = enter[i] * (1 - (enter[i + 1] || 0));
+      layer.style.setProperty('--o', o.toFixed(3));
+      layer.style.visibility = o < 0.002 ? 'hidden' : 'visible';
     });
   }
-  addEventListener('resize', measureSheets);
-  addEventListener('load', measureSheets);
-  measureSheets();
-  function renderSheets() {
-    if (reduce) return;
-    sheets.forEach((el, i) => {
-      const next = sheets[i + 1];
-      const t = next ? clamp(1 - next.getBoundingClientRect().top / innerHeight) : 0;
-      el.style.setProperty('--cover', t.toFixed(3));
-    });
-    const mf = $('.manifesto');
-    if (mf) {
-      const r = mf.getBoundingClientRect();
-      mf.style.setProperty('--mfp', ((r.top / innerHeight) * -6).toFixed(2));
-    }
+  const rvObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); rvObs.unobserve(e.target); } }), { threshold: 0.2 });
+  $$('.rv').forEach((el) => rvObs.observe(el));
+
+  /* Archive ribbon: the text runs along the wavy band */
+  const ribbonText = $('.ribbon-text textPath');
+  let ribbonOff = 0;
+  function renderRibbon() {
+    if (!ribbonText || reduce) return;
+    const r = archive.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    ribbonOff -= 0.6;
+    const len = ribbonText.getComputedTextLength ? ribbonText.getComputedTextLength() / 6 : 1000;
+    if (-ribbonOff > len) ribbonOff += len;
+    ribbonText.setAttribute('startOffset', ribbonOff.toFixed(1));
   }
 
   /* ---------- 06 Archive: words rise in, prints float and can be dragged around ---------- */
-  const archive = $('.archive');
   if (archive) {
     $$('.aw > span', archive).forEach((w, i) => w.style.setProperty('--wi', i));
     new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && archive.classList.add('is-in')), { threshold: 0.25 }).observe(archive);
-    $$('.polaroid', archive).forEach((el) => {
+    $$('.polaroid, .sticker', archive).forEach((el) => {
       let sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
       el.addEventListener('pointerdown', (e) => {
         drag = true; el.classList.add('is-drag'); el.setPointerCapture(e.pointerId);
@@ -515,7 +517,7 @@
     if (!archive || reduce) return;
     const r = archive.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
-    $$('.polaroid', archive).forEach((el, i) => {
+    $$('.polaroid, .sticker', archive).forEach((el, i) => {
       const f = Math.sin(time / 1400 + i * 1.3) * 6 + (r.top / innerHeight) * (i % 2 ? -40 : -70);
       el.style.setProperty('--float', `${f.toFixed(1)}px`);
     });
@@ -552,9 +554,9 @@
       const b = charBoxes[i]; if (!b) return;
       const dx = pointer.x - b[0], dy = pointer.y - (b[1] - scrollY);
       const d = Math.hypot(dx, dy), k = inside ? Math.max(0, 1 - d / 220) : 0;
-      c.style.setProperty('--px', `${(dx * k * 0.12).toFixed(1)}px`);
-      c.style.setProperty('--py', `${(dy * k * 0.12 - k * 10).toFixed(1)}px`);
-      c.style.setProperty("--ps", (1 + k * 0.1).toFixed(3));
+      c.style.setProperty('--px', `${(dx * k * 0.03).toFixed(1)}px`);
+      c.style.setProperty('--py', `${(-k * 14).toFixed(1)}px`);
+      c.style.setProperty("--ps", (1 + k * 0.06).toFixed(3));
     });
     if (cta) {
       const b = cta.getBoundingClientRect();
@@ -572,7 +574,8 @@
     renderJourney();
     renderWorks();
     renderManifesto();
-    renderSheets();
+    renderBackdrop();
+    renderRibbon();
     renderArchive(time);
     renderContact();
     requestAnimationFrame(frame);

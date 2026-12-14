@@ -265,12 +265,39 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
   </div>
 </section>
 
-<!-- PHASE B — beyond the doll box. 04 Manifesto -->
-<section class="manifesto sheet" aria-label="${esc(h.manifesto.label)}">
-  <div class="manifesto__bg" aria-hidden="true"></div>
-  <p class="manifesto__label">${esc(h.manifesto.label)}</p>
+<!-- PHASE B — one fixed backdrop that cross-fades from section to section (no hard edges) -->
+<div class="pb-backdrop" aria-hidden="true">
+  <div class="pbb pbb--manifesto"><span class="glow glow--a"></span><span class="glow glow--b"></span><span class="glow glow--c"></span><span class="grain"></span></div>
+  <div class="pbb pbb--works">
+    <svg class="orchid" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="zebra" width="70" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+          <rect width="70" height="70" fill="#ff8fc8"/>
+          <path d="M0 18 Q17 6 35 18 T70 18 V40 Q52 52 35 40 T0 40Z" fill="#2a0019"/>
+        </pattern>
+        <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fff2f8"/><circle cx="8" cy="8" r="4.5" fill="#2a0019"/></pattern>
+        <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#ff3fa6" stop-opacity=".35"/></linearGradient>
+        <path id="petal" d="M0 0 C-70 -90 -55 -270 15 -340 C45 -250 80 -95 0 0Z"/>
+        <g id="flower">
+          ${[-75, -32, 8, 50, 95].map((r) => `<g transform="rotate(${r})"><use href="#petal" fill="url(#zebra)"/><use href="#petal" fill="url(#gloss)"/></g>`).join('')}
+          <circle r="46" fill="url(#dots)"/><circle r="46" fill="url(#gloss)"/>
+        </g>
+      </defs>
+      <path d="M320 780 C520 900 700 940 900 1000" fill="none" stroke="#3d0a26" stroke-width="14" stroke-linecap="round"/>
+      <g class="fl fl--a" transform="translate(300 760)"><use href="#flower"/></g>
+      <g class="fl fl--b" transform="translate(1330 640) scale(.86)"><use href="#flower"/></g>
+      ${[[700, 170], [1265, 215], [930, 520], [455, 260]].map(([x, y], i) => `<path class="spark" style="--d:${i * 0.9}s" transform="translate(${x} ${y})" d="M0 -26 L5 -5 L26 0 L5 5 L0 26 L-5 5 L-26 0 L-5 -5Z" fill="#fff"/>`).join('')}
+    </svg>
+  </div>
+  <div class="pbb pbb--archive"></div>
+  <div class="pbb pbb--contact"></div>
+</div>
+
+<!-- 04 Manifesto -->
+<section class="manifesto pb" aria-label="${esc(h.manifesto.label)}">
+  <p class="manifesto__label rv">${esc(h.manifesto.label)}</p>
   <h2 class="manifesto__lines">${h.manifesto.lines.map((pair, i) => `<span class="mf-line mf-line--${i}">${pair.map((t) => `<span>${esc(t)}</span>`).join(' ')}</span>`).join('')}</h2>
-  <div class="manifesto__foot">
+  <div class="manifesto__foot rv">
     <p class="manifesto__support">${esc(h.manifesto.support)}</p>
     <p class="manifesto__body">${esc(h.manifesto.body)}</p>
   </div>
@@ -278,11 +305,8 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
 </section>
 
 <!-- 05 Selected works — 3D card carousel -->
-<section class="works sheet" aria-label="${esc(h.worksSub)}">
-  <div class="works__bg" aria-hidden="true">
-    ${h.worksBg.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join('')}
-  </div>
-  <header class="works__head">
+<section class="works pb" aria-label="${esc(h.worksSub)}">
+  <header class="works__head rv">
     <p class="works__sub">${esc(h.worksSub)}</p>
     <h2 class="works__title"><span class="works__square"></span>${esc(h.worksTitle)}</h2>
     <p class="works__text">${esc(h.worksText)}</p>
@@ -314,12 +338,18 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
 </section>
 
 <!-- 06 Creative archive — scattered, draggable work-in-progress prints -->
-<section class="archive sheet" aria-label="${esc(h.archive.sub)}">
-  <div class="archive__tape" aria-hidden="true"><div class="archive__tape-track"><span>${esc(h.archive.tape.repeat(4))}</span><span>${esc(h.archive.tape.repeat(4))}</span></div></div>
+<section class="archive pb" aria-label="${esc(h.archive.sub)}">
+  <svg class="archive__ribbon" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true">
+    <path id="ribbon-path" d="M-80 150 C 160 30, 360 250, 620 140 S 1060 40, 1260 150 S 1560 230, 1700 110" fill="none"/>
+    <use href="#ribbon-path" class="ribbon-band"/>
+    <use href="#ribbon-path" class="ribbon-edge"/>
+    <text class="ribbon-text" dy="6"><textPath href="#ribbon-path" startOffset="0">${esc(h.archive.tape.repeat(6))}</textPath></text>
+  </svg>
   <div class="archive__copy">
     <p class="archive__sub">${esc(h.archive.sub)}</p>
     <h2 class="archive__title">${esc(h.archive.title).split(' ').map((w) => `<span class="aw"><span>${w}</span></span>`).join(' ')}</h2>
     <p class="archive__text">${esc(h.archive.text)}</p>
+    <p class="archive__hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5v-1a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v1m0 0a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L4.6 15a1.5 1.5 0 0 1 2.4-1.8L8 14.5"/></svg>${esc(h.archive.hint)}</p>
     <a class="archive__cta" href="${L(h.archive.ctaLink)}">${esc(h.archive.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
   </div>
   <div class="archive__board" aria-hidden="true">
@@ -328,19 +358,20 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
       <img src="${A(`img/projects/${pc.img}`)}" alt="" loading="lazy" draggable="false">
       <figcaption>${esc(pc.cap)}</figcaption>
     </figure>`).join('\n    ')}
+    ${h.archive.stickers.map((st, i) => `<img class="sticker" src="${A(`svg/${st.svg}.svg`)}" alt="" draggable="false" style="--x:${st.x};--y:${st.y};--r:${st.r}deg;--w:${st.w};--i:${i + 6}">`).join('\n    ')}
   </div>
 </section>
 
 <!-- 07 Contact — wing lit by the cursor, letters lean towards it -->
-<section class="hcontact sheet" aria-label="Contact">
+<section class="hcontact pb" aria-label="Contact">
   <div class="hcontact__bg" aria-hidden="true"></div>
   <div class="hcontact__glow" aria-hidden="true"></div>
   <h2 class="hcontact__title" aria-label="${esc(h.contact.title.join(' '))}">${h.contact.title
     .map((line) => `<span class="hl" aria-hidden="true">${line.split(' ').map((w) => `<span class="hw${w.toLowerCase() === h.contact.accent.toLowerCase() ? ' is-accent' : ''}">${[...w].map((ch) => `<span class="ch">${esc(ch)}</span>`).join('')}</span>`).join(' ')}</span>`)
     .join('')}</h2>
-  <p class="hcontact__text">${esc(h.contact.text)}</p>
+  <p class="hcontact__text rv">${esc(h.contact.text)}</p>
   <a class="hcontact__cta" href="${L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
-  <div class="hcontact__row">
+  <div class="hcontact__row rv">
     <ul class="hcontact__links">
       ${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}
       <li><a href="mailto:${esc(site.email)}">Email</a></li>
