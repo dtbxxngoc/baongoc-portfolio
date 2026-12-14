@@ -385,17 +385,19 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
         styles: ['work.css'],
         scripts: ['work.js'],
         body: `
-<!-- WORK — the bento cards laid out on a wide doll-box "shelf" you can drag around.
+<!-- WORK — the cards in a Pinterest-style masonry on a wide shelf you can drag around.
      Click a card: the camera zooms into it, then the case study opens. -->
 <section class="wk" aria-label="Selected projects">
   <div class="wk__view">
     <div class="wk__world">
-      <h1 class="wk__title">Work<span>${String(projects.length).padStart(2, '0')} projects</span></h1>
-      ${projects.map((p, i) => card(p, depth, i, `wk__card wk__card--${i}`)).join('\n      ')}
+      <div class="wk__intro wk__item">
+        <h1 class="wk__title">Work<span>${String(projects.length).padStart(2, '0')} projects</span></h1>
+        <p class="wk__hint"><span>Drag to explore</span><span>Click a box to open</span></p>
+      </div>
+      ${projects.map((p, i) => card(p, depth, i, 'wk__card wk__item')).join('\n      ')}
     </div>
   </div>
   <div class="wk__ui">
-    <p class="wk__hint"><span>Drag to explore</span><span>Click a box to open</span></p>
     <div class="filters wk__filters" role="group" aria-label="Filter projects">
       <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
       ${cats.map((c) => `<button class="chip" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('\n      ')}
