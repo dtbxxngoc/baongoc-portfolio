@@ -71,7 +71,8 @@
         "x": 95,
         "y": 17,
         "s": 0.95,
-        "front": true
+        "front": true,
+        "pin": 1
       },
       {
         "t": "Interactive web",
@@ -80,7 +81,8 @@
         "x": 95,
         "y": 27,
         "s": 0.6,
-        "front": true
+        "front": true,
+        "pin": 2
       },
       {
         "t": "Brand identity",
@@ -231,7 +233,7 @@
           "img": "golden-grain/36.webp",
           "cap": "Golden Grain — colour test",
           "x": 58,
-          "y": 8,
+          "y": 11,
           "r": -6,
           "w": 19
         },
@@ -281,21 +283,21 @@
         {
           "img": "doll-wow",
           "x": 44,
-          "y": 1,
+          "y": 14,
           "r": -12,
           "w": 8.5
         },
         {
           "img": "fly-yellow",
-          "x": 77,
-          "y": 3,
+          "x": 76,
+          "y": 14,
           "r": 14,
           "w": 4.6
         },
         {
           "img": "fly-soft",
-          "x": 30,
-          "y": 4,
+          "x": 51,
+          "y": 33,
           "r": 18,
           "w": 3.2
         },

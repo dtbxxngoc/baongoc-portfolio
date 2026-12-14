@@ -238,7 +238,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
       </div>
     </div>
     <ul class="skills-front" aria-hidden="true">
-      ${h.skills.filter((k) => k.front).map((k) => `<li class="sk sk--front sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${skDesc(k)}${esc(k.t)}</li>`).join('\n      ')}
+      ${h.skills.filter((k) => k.front).map((k) => `<li class="sk sk--front sk--${k.a}${k.pin ? ` sk--pin${k.pin}` : ''}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${skDesc(k)}${esc(k.t)}</li>`).join('\n      ')}
     </ul>
     <div class="j-flat" aria-hidden="true">
       <p class="jf-based"><small>${esc(h.presence.label)}</small>${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>

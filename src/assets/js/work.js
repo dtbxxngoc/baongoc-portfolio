@@ -1,7 +1,7 @@
 /* =====================================================
    WORK — the doll-box shelf
-   Drag / wheel / arrow keys move a camera over a world wider than the screen (with a
-   little inertia). Clicking a card zooms the camera into it, then opens the case study.
+   Drag / wheel / arrow keys move a camera over a shelf wider than the screen (with a
+   little inertia and soft edges). Clicking a card zooms the camera into it, then opens the case study.
    ===================================================== */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -17,121 +17,95 @@
   let vel = { x: 0, y: 0 };
   let zooming = false;
 
-  /* Pinterest masonry on an endless shelf.
-     One "tile" = the intro + all cards in equal columns (each item drops into the shortest
-     column; the pictures then grow so every column ends on one line — no holes). The tile is
-     repeated 3 × 3 and the camera wraps around, so you can drag forever in any direction. */
+  /* Pinterest-style masonry on one bounded shelf (it has edges you can feel).
+     Columns of different widths; each card drops into the shortest column; picture shapes
+     alternate square / landscape / portrait; some columns start lower (a colour block fills
+     the space above), and every column ends on one line — no holes. More projects later simply
+     add columns, so the shelf grows sideways. */
   const base = $$('.wk__item', world);
-  let tiles = [], tileW = 0, tileH = 0;
+  let W = 0, H = 0;
   $$('.wk__card img', world).forEach((img) => {
     img.loading = 'eager';
     if (!img.complete) img.addEventListener('load', () => layout(), { once: true });
   });
-  // the shelf's rhythm: columns of different widths, picture shapes that alternate between
-  // square, landscape and portrait, and columns that start at different heights (staggered)
   const COLS = [1.22, 0.84, 1.08, 0.78, 1.16];
   const SHAPES = [1, 0.62, 1.32, 0.74, 1, 0.56, 1.22, 0.8, 0.66, 1.1];
-  const FILLS = [['yellow', 'Handle with care'], ['magenta', 'New in'], ['blue', 'Collect them all'], ['candy', 'Limited edition'], ['tangerine', 'Doll box no.08'], ['baby', 'This side up']];
-  const STAGGER = [0, 0.3, 0.12, 0.42, 0.2];
+  const STAGGER = [0, 0.55, 0, 0.42, 0];
+  const FILLS = [['yellow', 'Handle with care'], ['magenta', 'New in'], ['baby', 'Collect them all'], ['candy', 'Limited edition'], ['tangerine', 'Doll box no.08'], ['lime', 'This side up']];
   function layout() {
     const mob = innerWidth < 900;
     const gap = mob ? 14 : 26;
-    const widths = mob ? [1.1, 0.9] : COLS;
-    const n = widths.length;
-    const unit = mob ? (innerWidth - gap * 2) / 2 : clamp(innerWidth * 0.2, 240, 420);
-    const colW = widths.map((w) => Math.round(unit * w));
-    const colX = colW.map((_, c) => gap / 2 + colW.slice(0, c).reduce((t, w) => t + w + gap, 0));
-    const h = Array(n).fill(gap), pics = Array.from({ length: n }, () => []);
-    const pos = new Map();
+    const cards = base.length - 1;
+    const n = mob ? 2 : clamp(Math.round(Math.sqrt(cards * 1.8)), 4, 12);
+    const unit = mob ? (innerWidth - gap * 3) / 2 : clamp(innerWidth * 0.3, 280, 520);
+    const colW = Array.from({ length: n }, (_, c) => Math.round(unit * (mob ? 1 : COLS[c % COLS.length])));
+    const M = mob ? gap : innerWidth * 0.05, T = innerHeight * (mob ? 0.13 : 0.15), B = innerHeight * (mob ? 0.24 : 0.16);
+    const colX = colW.map((_, c) => M + colW.slice(0, c).reduce((t, w) => t + w + gap, 0));
+    const fills = [];
+    const h = colW.map((w, c) => {
+      const off = mob ? 0 : Math.round(STAGGER[c % STAGGER.length] * unit);
+      if (off - gap < 130) return T;
+      fills.push({ c, y: T, h: off - gap });
+      return T + off;
+    });
+    const pics = colW.map(() => []), pos = new Map();
     let k = 0;
     for (const el of base) {
       const img = $('img', el);
-      // the intro always opens the first column; cards go to the shortest column
-      let c = 0;
+      let c = 0; // the intro always opens the first column
       if (img) for (let i = 1; i < n; i++) if (h[i] < h[c] - 1) c = i;
       el.style.width = colW[c] + 'px';
       if (img) el.style.setProperty('--mh', Math.round(colW[c] * SHAPES[k++ % SHAPES.length]) + 'px');
-      pos.set(el, { c, x: colX[c], y: h[c] });
+      pos.set(el, { x: colX[c], y: h[c] });
       h[c] += el.offsetHeight + gap;
       if (img) pics[c].push(el);
     }
     const end = Math.max(...h);
-    // even out the columns: pictures may grow a little (keeps their shape); a bigger leftover
-    // becomes a solid colour "packaging" block, so squares and bars mix in and nothing stretches
-    const fills = [];
     h.forEach((y, c) => {
       const list = pics[c];
       let extra = end - y;
       if (extra < 1) return;
-      const room = list.reduce((t, el) => t + parseFloat(el.style.getPropertyValue('--mh')), 0) * 0.18;
+      const room = list.reduce((t, el) => t + parseFloat(el.style.getPropertyValue('--mh')), 0) * 0.3;
       let grow = Math.min(extra, room);
-      if (extra - grow - gap < 130) grow = extra; // too thin for a block (text would spill): let the pictures take it
+      if (extra - grow - gap < 130) grow = extra; // too thin for a block: the pictures take it
       if (list.length) list.forEach((el, i) => {
         el.style.setProperty('--mh', parseFloat(el.style.getPropertyValue('--mh')) + grow / list.length + 'px');
         pos.get(el).y += (grow / list.length) * i;
       });
       extra -= list.length ? grow : 0;
-      if (extra - gap >= 1) fills.push({ c, x: colX[c], y: end - extra, w: colW[c], h: extra - gap });
+      if (extra - gap >= 1) fills.push({ c, y: end - extra, h: extra - gap });
     });
-    tileW = Math.max(colW.reduce((t, w) => t + w + gap, 0), innerWidth + gap);
-    tileH = Math.max(end, innerHeight + gap);
-    // stagger: shift whole columns down; what spills over the tile's bottom simply fills the
-    // gap at the top of the next tile down, so the pattern stays seamless
-    const st = mob ? [0, 0.25] : STAGGER;
-    for (const p of pos.values()) p.y += Math.round(st[p.c] * tileH);
-    for (const f of fills) f.y += Math.round(st[f.c] * tileH);
-    // build the 3 × 3 copies once; the middle one holds the real (focusable) cards
-    if (!tiles.length) {
-      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
-        const mid = i === 1 && j === 1;
-        const els = base.map((el) => {
-          if (mid) return el;
-          const c = el.cloneNode(true);
-          c.setAttribute('aria-hidden', 'true');
-          c.removeAttribute('data-reveal'); c.classList.add('is-in'); // copies skip the scroll reveal
-          if (c.matches('a')) c.tabIndex = -1;
-          world.appendChild(c);
-          return c;
-        });
-        tiles.push({ i, j, els });
-      }
-    }
-    for (const t of tiles) t.els.forEach((el, k) => {
-      const p = pos.get(base[k]);
-      el.style.width = base[k].style.width;
-      el.style.setProperty('--mh', base[k].style.getPropertyValue('--mh'));
-      el.style.left = t.i * tileW + p.x + 'px';
-      el.style.top = t.j * tileH + p.y + 'px';
-    });
+    for (const [el, p] of pos) { el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; }
     $$('.wk__fill', world).forEach((f) => f.remove());
-    let fi = 0;
-    for (const t of tiles) for (const f of fills) {
+    fills.forEach((f, i) => {
       const d = document.createElement('div');
-      const w = FILLS[fi++ % FILLS.length];
+      const w = FILLS[i % FILLS.length];
       d.className = `wk__fill wk__fill--${w[0]}`;
       d.setAttribute('aria-hidden', 'true');
       d.innerHTML = `<span>${w[1]}</span>`;
-      Object.assign(d.style, { left: t.i * tileW + f.x + 'px', top: t.j * tileH + f.y + 'px', width: f.w + 'px', height: f.h + 'px' });
+      Object.assign(d.style, { left: colX[f.c] + 'px', top: f.y + 'px', width: colW[f.c] + 'px', height: f.h + 'px' });
       world.appendChild(d);
-    }
-    world.style.width = tileW * 3 + 'px';
-    world.style.height = tileH * 3.5 + 'px';
-    keepIn();
+    });
+    W = colX[n - 1] + colW[n - 1] + M;
+    H = end - gap + B;
+    world.style.width = W + 'px';
+    world.style.height = H + 'px';
+    keepIn(true);
   }
 
   const itemPos = (el) => [el.offsetLeft, el.offsetTop];
-  // endless: when the camera leaves the middle tile, jump it by one tile (invisible)
-  function keepIn() {
-    if (zooming || !tileW) return;
-    const shift = (dx, dy) => { goal.x += dx; cam.x += dx; goal.y += dy; cam.y += dy; if (down) { down.gx += dx; down.gy += dy; } };
-    while (goal.x > -tileW * 0.5) shift(-tileW, 0);
-    while (goal.x < -tileW * 1.5) shift(tileW, 0);
-    while (goal.y > -tileH * 0.5) shift(0, -tileH);
-    while (goal.y < -tileH * 1.5) shift(0, tileH);
+  // the shelf's edges: hard stop normally; while dragging you can pull a little past (rubber band)
+  const span = (size, view) => (size <= view ? [(view - size) / 2, (view - size) / 2] : [view - size, 0]);
+  function keepIn(hard = !(down && moved)) {
+    if (zooming || !W) return;
+    const [x0, x1] = span(W, innerWidth), [y0, y1] = span(H, innerHeight);
+    const band = (v, lo, hi) => (v < lo ? lo + (v - lo) * 0.3 : v > hi ? hi + (v - hi) * 0.3 : v);
+    goal.x = hard ? clamp(goal.x, x0, x1) : band(goal.x, x0, x1);
+    goal.y = hard ? clamp(goal.y, y0, y1) : band(goal.y, y0, y1);
   }
   function overview(instant) {
-    goal.z = 1; goal.x = -tileW; goal.y = -tileH + innerHeight * 0.1;
-    keepIn();
+    goal.z = 1; goal.x = 0; goal.y = 0;
+    keepIn(true);
     if (instant) Object.assign(cam, goal);
   }
 
@@ -150,13 +124,14 @@
     if (!moved) return;
     vel = { x: e.movementX, y: e.movementY };
     goal.x = down.gx + dx; goal.y = down.gy + dy;
-    keepIn();
+    keepIn(false);
   });
   addEventListener('pointerup', () => {
     if (!down) return;
-    if (moved) { goal.x += vel.x * 14; goal.y += vel.y * 14; keepIn(); }
     view.classList.remove('is-drag');
+    const was = moved;
     down = null;
+    if (was) { goal.x += vel.x * 14; goal.y += vel.y * 14; keepIn(true); }
     setTimeout(() => { moved = false; }, 0);
   });
   view.addEventListener('wheel', (e) => {
@@ -217,7 +192,7 @@
   // gentle intro: the shelf drifts into place
   layout();
   overview(true);
-  if (!reduce) { cam.z = 0.9; cam.x = goal.x + innerWidth * 0.05; cam.y = goal.y + innerHeight * 0.06; }
+  if (!reduce) { cam.z = 0.94; cam.x = goal.x + innerWidth * 0.03; cam.y = goal.y + innerHeight * 0.04; }
 
   function frame() {
     const k = zooming ? 0.09 : 0.14;

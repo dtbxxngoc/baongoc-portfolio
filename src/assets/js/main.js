@@ -282,6 +282,13 @@
       if (!last) return;
       last.nodeValue = last.nodeValue.replace(/ +([^ ]+)$/, '\u00A0$1'); // spaces only: keeps intended line breaks
     });
+    // words of one or two letters ("a", "of", "to", "&") never end a line: they move down with the next word
+    document.querySelectorAll('main p, main li, main h1, main h2, main h3, main figcaption, .menu p').forEach((el) => {
+      if (el.closest('.sk, .hw-ticker, .archive__tape, .j-echo, .works__bg')) return;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())) n.nodeValue = n.nodeValue.replace(/(^|[\s\u00A0])([\p{L}\d&]{1,2}) +(?=\S)/gu, '$1$2\u00A0');
+    });
   }
 
   function init() {
