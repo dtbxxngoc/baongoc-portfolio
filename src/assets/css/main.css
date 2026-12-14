@@ -206,7 +206,7 @@ p { margin: 0 0 1em; }
 .menu.is-open { clip-path: circle(150vmax at 110px 36px); visibility: visible; }
 /* Black-and-white wing photo; hovering an item floods the page with that item's colour */
 .menu__bg { position: absolute; inset: 0; z-index: -1; background: #111 url('../img/ui/menu-wing.webp') center / cover; }
-.menu__bg::after { content: ""; position: absolute; inset: 0; background: var(--menu-bg, transparent); opacity: 0; transition: opacity .35s, background-color .35s; }
+.menu__bg::after { content: ""; position: absolute; inset: 0; background: var(--menu-bg, transparent); mix-blend-mode: multiply; opacity: 0; transition: opacity .35s, background-color .35s; }  /* colour over the B/W wing: the pattern stays visible */
 .menu[data-hover] .menu__bg::after { opacity: 1; }
 .menu[data-hover="green"] { --menu-bg: var(--c-pink); --menu-ink: var(--c-green); }
 .menu[data-hover="yellow"] { --menu-bg: var(--c-green); --menu-ink: var(--c-yellow); }
@@ -220,11 +220,11 @@ p { margin: 0 0 1em; }
   padding: .8vh 0;
   font: 800 clamp(3rem, 7.6vw, 8rem)/1 var(--display); text-transform: uppercase; letter-spacing: .03em;
   color: #fff;
-  text-shadow: 0 0 .12em var(--glow), 0 0 .35em var(--glow), 0 0 .8em color-mix(in srgb, var(--glow) 60%, transparent);
+  text-shadow: .05em .06em 0 var(--glow);   /* solid offset shadow in the sticker's colour, like the Works title */
   transition: color .3s, text-shadow .3s, transform .5s var(--out);
 }
-.menu[data-hover] .menu__item a { color: rgba(255, 255, 255, .5); text-shadow: none; }
-.menu[data-hover] .menu__item a:hover, .menu[data-hover] .menu__item a:focus-visible { color: var(--menu-ink); text-shadow: none; transform: translateX(1.5vw); }
+.menu[data-hover] .menu__item a { color: rgba(255, 255, 255, .75); text-shadow: .05em .06em 0 rgba(29, 15, 23, .35); }
+.menu[data-hover] .menu__item a:hover, .menu[data-hover] .menu__item a:focus-visible { color: var(--menu-ink); text-shadow: .05em .06em 0 #1D0F17; transform: translateX(1.5vw); }
 .menu__sticker { width: clamp(70px, 6.6vw, 112px); height: auto; transform: rotate(-8deg); transition: transform .5s var(--spring); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
 .menu__item a:hover .menu__sticker, .menu__item a:focus-visible .menu__sticker { animation: wiggle .7s var(--spring); transform: rotate(6deg) scale(1.12); }
 .menu__num { font-size: 14px; letter-spacing: .04em; align-self: flex-start; margin-top: 1.4vw; opacity: .8; text-shadow: none; }
