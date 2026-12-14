@@ -500,7 +500,8 @@
   const pbSections = $$('.pb');
   const pbLayers = $$('.pbb');
   function renderBackdrop() {
-    const enter = pbSections.map((el) => clamp((innerHeight * 0.75 - el.getBoundingClientRect().top) / (innerHeight * 0.55)));
+    // quick hand-over: the next section's backdrop takes over within ~30% of a screen of scrolling
+    const enter = pbSections.map((el) => clamp((innerHeight * 0.95 - el.getBoundingClientRect().top) / (innerHeight * 0.3)));
     pbLayers.forEach((layer, i) => {
       const o = enter[i] * (1 - (enter[i + 1] || 0));
       layer.style.setProperty('--o', o.toFixed(3));

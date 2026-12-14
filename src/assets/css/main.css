@@ -219,14 +219,20 @@ p { margin: 0 0 1em; }
    Hovering an item swaps the colour underneath; the pattern stays. */
 .menu__bg {
   position: absolute; inset: 0; z-index: -1; overflow: hidden;
-  background-color: var(--menu-bg, #E63D85);
-  background-image:
-    linear-gradient(180deg, var(--menu-top, rgba(245, 166, 35, .55)), transparent 32%),
-    radial-gradient(70% 60% at 50% 45%, rgba(255, 255, 255, .2), transparent 70%);
+  background-color: var(--menu-bg, #111);
   transition: background-color .35s;
 }
-.menu__bg::before { content: ""; position: absolute; inset: 0; background: url('../img/ui/menu-wing.webp') center / cover; mix-blend-mode: multiply; opacity: .22; }
-.menu[data-hover="green"] { --menu-bg: #F7D2E5; --menu-top: rgba(230, 61, 133, .35); --menu-ink: var(--c-green); }
+/* resting: the original black-and-white wing photo */
+.menu__bg::before { content: ""; position: absolute; inset: 0; background: url('../img/ui/menu-wing.webp') center / cover; transition: opacity .35s; }
+/* hovering an item: the palette colour with a warm glow from the top and a soft spotlight,
+   the wing printed tone-on-tone over it (same treatment as the home box and the Work page) */
+.menu__bg::after {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .35s;
+  background: linear-gradient(180deg, var(--menu-top, transparent), transparent 32%), radial-gradient(70% 60% at 50% 45%, rgba(255, 255, 255, .2), transparent 70%);
+}
+.menu[data-hover] .menu__bg::before { mix-blend-mode: multiply; opacity: .22; }
+.menu[data-hover] .menu__bg::after { opacity: 1; }
+.menu[data-hover="green"] { --menu-bg: #E63D85; --menu-top: rgba(245, 166, 35, .6); --menu-ink: var(--c-green); }
 .menu[data-hover="yellow"] { --menu-bg: #45A148; --menu-top: rgba(130, 200, 65, .55); --menu-ink: var(--c-yellow); }
 .menu[data-hover="blue"] { --menu-bg: #F8E74B; --menu-top: rgba(245, 166, 35, .5); --menu-ink: var(--c-blue); }
 .menu__list { list-style: none; margin: 0; padding: 0 0 2vh; align-self: end; }
@@ -243,14 +249,14 @@ p { margin: 0 0 1em; }
 }
 .menu[data-hover] .menu__item a { color: rgba(255, 255, 255, .75); text-shadow: .05em .06em 0 rgba(29, 15, 23, .35); }
 /* light backgrounds (candy, yellow): the resting items and footer turn ink so they stay readable */
-.menu[data-hover="green"] .menu__item a, .menu[data-hover="blue"] .menu__item a { color: rgba(29, 15, 23, .28); text-shadow: none; }
-.menu[data-hover="green"] .menu__foot, .menu[data-hover="blue"] .menu__foot, .menu[data-hover="green"] .menu__num, .menu[data-hover="blue"] .menu__num { color: #1D0F17; }
+.menu[data-hover="blue"] .menu__item a { color: rgba(29, 15, 23, .28); text-shadow: none; }
+.menu[data-hover="blue"] .menu__foot, .menu[data-hover="blue"] .menu__num { color: #1D0F17; }
 .menu[data-hover] .menu__item a:hover, .menu[data-hover] .menu__item a:focus-visible { color: var(--menu-ink); text-shadow: .05em .06em 0 #1D0F17; transform: translateX(1.5vw); }
 .menu__sticker { width: clamp(70px, 6.6vw, 112px); height: auto; transform: rotate(-8deg); transition: transform .5s var(--spring); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
 .menu__item a:hover .menu__sticker, .menu__item a:focus-visible .menu__sticker { animation: wiggle .7s var(--spring); transform: rotate(6deg) scale(1.12); }
 .menu__num { font-size: 14px; letter-spacing: .04em; align-self: flex-start; margin-top: 1.4vw; opacity: .8; text-shadow: none; }
 .menu__foot { display: flex; justify-content: space-between; font: 700 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #fff; }
-.menu[data-hover] .menu__foot { color: #fff; }
+.menu[data-hover]:not([data-hover="blue"]) .menu__foot { color: #fff; }
 .menu__close {
   position: absolute; top: 28px; right: var(--pad);
   padding: 14px 20px; border-radius: 999px; background: var(--ink); color: var(--paper);
@@ -505,5 +511,4 @@ body.menu-open { overflow: hidden; }
 p, li, figcaption, blockquote, dd { text-wrap: pretty; }
 h1, h2, h3, h4 { text-wrap: balance; }
 /* lighter print on the light hover colours, so yellow and candy stay clean (no olive cast) */
-.menu[data-hover="green"] .menu__bg::before, .menu[data-hover="blue"] .menu__bg::before { opacity: .12; }
-.menu__bg::before { transition: opacity .35s; }
+.menu[data-hover="blue"] .menu__bg::before { opacity: .12; }
