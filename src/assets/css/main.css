@@ -197,40 +197,39 @@ p { margin: 0 0 1em; }
 .menu {
   position: fixed; inset: 0; z-index: 200;
   display: grid; grid-template-rows: 1fr auto; padding: 120px var(--pad) 40px;
-  color: var(--ink);
+  color: #fff;
   clip-path: circle(0 at 110px 36px);
   transition: clip-path .7s var(--out);
+  --c-pink: #E8519D; --c-green: #459D46; --c-yellow: #FDB716; --c-blue: #58A2D8;
 }
 .menu[hidden] { display: grid !important; visibility: hidden; }
 .menu.is-open { clip-path: circle(150vmax at 110px 36px); visibility: visible; }
-.menu__bg {
-  position: absolute; inset: 0; z-index: -1;
-  background: var(--menu-bg, var(--magenta));
-  transition: background-color .45s;
-}
-.menu__bg::after {
-  content: ""; position: absolute; inset: 0;
-  background: url('../img/ui/wing-bw.webp') center/cover; mix-blend-mode: multiply; opacity: .12;
-}
-.menu[data-hover="lime"] { --menu-bg: var(--lime); }
-.menu[data-hover="blue"] { --menu-bg: var(--baby); }
-.menu[data-hover="yellow"] { --menu-bg: var(--yellow); }
-.menu[data-hover="pink"] { --menu-bg: var(--candy); }
-.menu__list { list-style: none; margin: 0; padding: 0; align-self: center; }
+/* Black-and-white wing photo; hovering an item floods the page with that item's colour */
+.menu__bg { position: absolute; inset: 0; z-index: -1; background: #111 url('../img/ui/menu-wing.webp') center / cover; }
+.menu__bg::after { content: ""; position: absolute; inset: 0; background: var(--menu-bg, transparent); opacity: 0; transition: opacity .35s, background-color .35s; }
+.menu[data-hover] .menu__bg::after { opacity: 1; }
+.menu[data-hover="green"] { --menu-bg: var(--c-pink); --menu-ink: var(--c-green); }
+.menu[data-hover="yellow"] { --menu-bg: var(--c-green); --menu-ink: var(--c-yellow); }
+.menu[data-hover="blue"] { --menu-bg: var(--c-yellow); --menu-ink: var(--c-blue); }
+.menu__list { list-style: none; margin: 0; padding: 0 0 2vh; align-self: end; }
+.menu__item[data-color="green"] { --glow: var(--c-green); }
+.menu__item[data-color="yellow"] { --glow: var(--c-yellow); }
+.menu__item[data-color="blue"] { --glow: var(--c-blue); }
 .menu__item a {
   display: flex; align-items: center; gap: 2vw;
-  padding: .6vh 0;
-  font: 800 clamp(3rem, 8.2vw, 8.5rem)/1 var(--display); text-transform: uppercase; letter-spacing: -.03em;
-  color: var(--paper);
-  transition: color .3s, transform .5s var(--spring);
+  padding: .8vh 0;
+  font: 800 clamp(3rem, 7.6vw, 8rem)/1 var(--display); text-transform: uppercase; letter-spacing: .03em;
+  color: #fff;
+  text-shadow: 0 0 .12em var(--glow), 0 0 .35em var(--glow), 0 0 .8em color-mix(in srgb, var(--glow) 60%, transparent);
+  transition: color .3s, text-shadow .3s, transform .5s var(--out);
 }
-.menu[data-hover] .menu__item a { color: rgba(29,15,23,.25); }
-.menu[data-hover] .menu__item a:hover, .menu[data-hover] .menu__item a:focus-visible { color: var(--ink); transform: translateX(2vw); }
-.menu__sticker { width: clamp(70px, 7vw, 120px); height: auto; transform: rotate(-8deg); transition: transform .5s var(--spring); }
+.menu[data-hover] .menu__item a { color: rgba(255, 255, 255, .5); text-shadow: none; }
+.menu[data-hover] .menu__item a:hover, .menu[data-hover] .menu__item a:focus-visible { color: var(--menu-ink); text-shadow: none; transform: translateX(1.5vw); }
+.menu__sticker { width: clamp(70px, 6.6vw, 112px); height: auto; transform: rotate(-8deg); transition: transform .5s var(--spring); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
 .menu__item a:hover .menu__sticker, .menu__item a:focus-visible .menu__sticker { animation: wiggle .7s var(--spring); transform: rotate(6deg) scale(1.12); }
-.menu__num { font-size: 14px; letter-spacing: 0; align-self: flex-start; margin-top: 1.4vw; opacity: .7; }
-.menu__foot { display: flex; justify-content: space-between; font: 700 13px/1 var(--display); text-transform: uppercase; color: var(--paper); }
-.menu[data-hover] .menu__foot { color: var(--ink); }
+.menu__num { font-size: 14px; letter-spacing: .04em; align-self: flex-start; margin-top: 1.4vw; opacity: .8; text-shadow: none; }
+.menu__foot { display: flex; justify-content: space-between; font: 700 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.menu[data-hover] .menu__foot { color: #fff; }
 .menu__close {
   position: absolute; top: 28px; right: var(--pad);
   padding: 14px 20px; border-radius: 999px; background: var(--ink); color: var(--paper);

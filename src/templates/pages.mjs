@@ -31,11 +31,12 @@ export function pages({ site, projects, clean, svg }) {
     const A = asset(depth);
     // Home is reached from the BN logo, so the menu lists the three other pages only
     const nav = [
-      ['work', 'Work', 'sticker_green'],
-      ['about', 'About', 'sticker_yellow'],
-      ['contact', 'Contact', 'sticker_pink'],
+      ['work', 'Work', 'sticker_wow_green'],
+      ['about', 'About', 'sticker_think_yellow'],
+      ['contact', 'Contact', 'sticker_shrug_blue'],
     ];
-    const navColors = ['blue', 'yellow', 'pink'];
+    // each item glows in its sticker's colour; on hover the page turns to the next colour in the set
+    const navColors = ['green', 'yellow', 'blue'];
     return {
       path,
       html: `<!DOCTYPE html>
