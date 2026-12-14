@@ -229,12 +229,10 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
         <div class="j-frame j-frame--t"></div><div class="j-frame j-frame--b"></div><div class="j-frame j-frame--l"></div><div class="j-frame j-frame--r"></div>
       </div>
     </div>
-    <canvas class="j-mascot" width="900" height="934" role="img" aria-label="3D mascot of Bao Ngoc"></canvas>
+    <canvas class="j-mascot" width="1040" height="1080" role="img" aria-label="3D mascot of Bao Ngoc"></canvas>
     <div class="j-scene j-scene--front" aria-hidden="true">
       <div class="j-world">
         <div class="j-plastic"><span></span></div>
-        <div class="j-label j-label--top"><span>${esc(h.box.label)}</span><span>${esc(h.box.micro)}</span></div>
-        <div class="j-label j-label--side"><span>${esc(h.box.subtitle)}</span></div>
         <div class="j-plate">${inlineSvg(svg('plate-white'), 'pw', 'role="img" aria-label="Bao Ngoc — Designed to dominate"')}</div>
       </div>
     </div>
@@ -270,13 +268,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
 <!-- PHASE B — one fixed backdrop that cross-fades from section to section (no hard edges) -->
 <div class="pb-backdrop" aria-hidden="true">
   <div class="pbb pbb--manifesto"><span class="glow glow--a"></span><span class="glow glow--b"></span><span class="glow glow--c"></span><span class="grain"></span></div>
-  <div class="pbb pbb--works">
-    <svg class="neon" viewBox="0 0 1600 900" preserveAspectRatio="none">
-      <rect class="neon__tube neon__tube--pink" x="70" y="300" width="1460" height="560" rx="120" vector-effect="non-scaling-stroke"/>
-      <path class="neon__tube neon__tube--yellow" d="M1060 120 C1140 60 1220 180 1300 120 S1460 60 1530 130" vector-effect="non-scaling-stroke"/>
-      <path class="neon__tube neon__tube--blue" d="M60 880 C 240 820 360 900 520 860" vector-effect="non-scaling-stroke"/>
-    </svg>
-  </div>
+  <div class="pbb pbb--works"><span class="glow glow--a"></span><span class="glow glow--b"></span><span class="glow glow--c"></span><span class="grain"></span></div>
   <div class="pbb pbb--archive"></div>
   <div class="pbb pbb--contact"></div>
 </div>

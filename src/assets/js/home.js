@@ -90,8 +90,9 @@
     G.mascot = { a, b, c, d, e };
 
     const dpr = Math.min(2, devicePixelRatio || 1);
-    canvas.width = Math.round(Math.min(900, e.hc * 0.964 * dpr));
-    canvas.height = Math.round(canvas.width * 934 / 900);
+    // draw at the size it is shown (up to the video's native 1040 px), so the mascot is never stretched
+    canvas.width = Math.round(Math.min(1040, e.hc * 0.963 * dpr));
+    canvas.height = Math.round(canvas.width * 1080 / 1040);
   }
 
   // Map a point given in screen fractions (as drawn in the prototype) onto a wall, for the pose that faces it.
@@ -154,14 +155,14 @@
   /* Mascot lighting: the video is soft and was shot on a flat green screen, so each frame is relit to sit
      in the room: a pink halo that bleeds into the walls, a warm rim from the ceiling light, pink rims on
      the sides, and a light colour wash. Masks are blurred by drawing them small and scaling up. */
-  const CW = canvas.width, CH = canvas.height, SM = 6;
+  let CW = canvas.width, CH = canvas.height; const SM = 6;
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
   const [small, sctx] = mk(Math.round(CW / SM), Math.round(CH / SM));
   const [rim, rctx] = mk(CW, CH);
   const LIGHTS = [
-    { dx: 0, dy: 26, color: '#ffd889', a: 0.95 },   // ceiling light (yellow → pink gradient) from above
-    { dx: 22, dy: 6, color: '#ff3fa6', a: 0.9 },    // hot pink from the left wall
-    { dx: -22, dy: 6, color: '#ff8fd0', a: 0.75 },  // softer pink from the right wall
+    { dx: 0, dy: 0.016, color: '#ffd889', a: 0.8 },     // ceiling light (yellow → pink gradient) from above
+    { dx: 0.013, dy: 0.004, color: '#ff3fa6', a: 0.75 }, // hot pink from the left wall
+    { dx: -0.013, dy: 0.004, color: '#ff8fd0', a: 0.6 }, // softer pink from the right wall
   ];
   function relight(img) { relightTo(ctx, img); }
   function relightTo(ctx, img) {
@@ -171,8 +172,8 @@
     // halo behind the figure
     sctx.globalCompositeOperation = 'source-in';
     sctx.fillStyle = '#ff5cb6'; sctx.fillRect(0, 0, small.width, small.height);
-    ctx.globalAlpha = 0.55;
-    ctx.drawImage(small, -CW * 0.03, -CH * 0.03, CW * 1.06, CH * 1.06);
+    ctx.globalAlpha = 0.32;
+    ctx.drawImage(small, -CW * 0.02, -CH * 0.02, CW * 1.04, CH * 1.04);
     ctx.globalAlpha = 1;
     ctx.drawImage(img, 0, 0, CW, CH);
     // rims: the silhouette minus a blurred, shifted copy of itself = a soft band on the lit side
@@ -183,13 +184,13 @@
       rctx.globalCompositeOperation = 'source-in';
       rctx.fillStyle = L.color; rctx.fillRect(0, 0, CW, CH);
       rctx.globalCompositeOperation = 'destination-out';
-      rctx.drawImage(small, L.dx, L.dy, CW, CH);
+      rctx.drawImage(small, L.dx * CW, L.dy * CH, CW, CH);
       ctx.globalCompositeOperation = 'screen';
       ctx.globalAlpha = L.a;
       ctx.drawImage(rim, 0, 0);
     });
     // colour wash so the skin and hair pick up the room's pink
-    ctx.globalAlpha = 0.09; ctx.globalCompositeOperation = 'source-atop';
+    ctx.globalAlpha = 0; ctx.globalCompositeOperation = 'source-atop';
     ctx.fillStyle = '#ff2f9a'; ctx.fillRect(0, 0, CW, CH);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
@@ -260,7 +261,15 @@
     ctx.drawImage(blurC, 0, 0);
   }
   let lastKey = '';
+  function fitBuffers() {
+    if (CW === canvas.width && CH === canvas.height) return;
+    CW = canvas.width; CH = canvas.height;
+    small.width = Math.round(CW / SM); small.height = Math.round(CH / SM);
+    [rim, lit, blurC, tiny, mid].forEach((c) => { c.width = CW; c.height = CH; });
+    lastKey = '';
+  }
   function drawMascot(i, v = 0) {
+    fitBuffers();
     const img = nearest(i);
     const key = `${img ? img.src : ''}|${i}|${v.toFixed(2)}`;
     if (key === lastKey) return;
