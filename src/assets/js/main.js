@@ -269,7 +269,22 @@
     }
   }
 
+  /* Typesetting rule: never leave one word alone on the last line of a paragraph or heading.
+     The last space of each text block becomes a no-break space (CSS text-wrap: pretty does the rest). */
+  function noOrphans() {
+    document.querySelectorAll('main p, main li, main h1, main h2, main h3, main figcaption, .menu p').forEach((el) => {
+      if (el.closest('.sk, .hw-ticker, .archive__tape, .j-echo, .works__bg')) return;
+      if (el.textContent.trim().split(/\s+/).length < 3) return;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let last = null, n;
+      while ((n = walker.nextNode())) if (/\S\s+\S/.test(n.nodeValue) || (/\s/.test(n.nodeValue) && n.nodeValue.trim())) last = n;
+      if (!last) return;
+      last.nodeValue = last.nodeValue.replace(/\s+(\S+\s*)$/, '\u00A0$1');
+    });
+  }
+
   function init() {
+    noOrphans();
     cursor();
     menu();
     transitions();

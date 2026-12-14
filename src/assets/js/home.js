@@ -17,9 +17,11 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   const range = (p, [a, b]) => clamp((p - a) / (b - a));
+  // The journey is one screen taller than its timeline: during that last screen the manifesto
+  // slides up over the final frame (see .journey margin-bottom in home.css).
   const progressOf = (el) => {
     const r = el.getBoundingClientRect();
-    return clamp(-r.top / Math.max(1, r.height - innerHeight));
+    return clamp(-r.top / Math.max(1, r.height - innerHeight * 2));
   };
 
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -34,7 +36,6 @@
   const canvas = $('.j-mascot');
   const ctx = canvas.getContext('2d');
   const based = $('.based-wall');
-  const echo = $('.based-echo');
   const presLabel = $('.pres-label');
   const presSupport = $('.pres-support');
   const idCopy = $('.j-copy--id');
@@ -110,15 +111,12 @@
     const b = wallPoint(p2, 'right', 0.95, 0.115);
     based.style.left = `${b.u - G.D + 1}px`; based.style.top = `${b.v}px`;
     based.style.setProperty('--based-size', `${Math.min(G.vh * 0.07, G.vw * 0.052) * b.k}px`);
-    const e = wallPoint(p2, 'right', 0.09, 0.885);
-    echo.style.left = `${e.u - G.D + 1}px`; echo.style.top = `${e.v}px`;
     const pl = wallPoint(p2, 'right', 0.95, 0.08);
     presLabel.style.left = `${pl.u - G.D + 1}px`; presLabel.style.top = `${pl.v}px`;
     presLabel.style.setProperty('--pres-size', `${Math.min(G.vh * 0.016, G.vw * 0.011) * pl.k}px`);
     const ps = wallPoint(p2, 'right', 0.05, 0.5);
     presSupport.style.left = `${ps.u - G.D + 1}px`; presSupport.style.top = `${ps.v}px`;
     presSupport.style.setProperty('--pres-size', `${Math.min(G.vh * 0.02, G.vw * 0.013) * ps.k}px`);
-    echo.style.setProperty('--echo-size', `${Math.min(G.vh * 0.05, G.vw * 0.032) * e.k}px`);
     // Prototype 05: skills around the face, positions in % of the screen.
     wallSkills.forEach((el) => {
       const w = wallPoint(p3, 'left', el.dataset.x / 100, el.dataset.y / 100);
@@ -346,7 +344,6 @@
 
     const s = stage.style;
     s.setProperty('--bg-s', (1 + enter * 0.6).toFixed(3));
-    s.setProperty('--mf', `${(range(p, [0.5, 0.66]) * 22).toFixed(1)}%`);
     const c1 = ease(range(p, [0.3, 0.38])) * (1 - range(p, [0.44, 0.49]));
     s.setProperty('--c1', c1.toFixed(3));
     idCopy.style.visibility = c1 > 0.02 ? 'visible' : 'hidden';
@@ -372,6 +369,12 @@
 
     // Mascot
     const m = mascotAt(p);
+    // From area 2 on, the video is cropped at the chest: keep that crop below the bottom edge of the
+    // screen so the figure always stands on the frame instead of floating.
+    {
+      const bottom = m.box.top + m.box.hc, need = G.vh + 2;
+      if (bottom < need) m.box = { ...m.box, top: m.box.top + (need - bottom) * range(p, [0.42, 0.5]) };
+    }
     const fk = pa[2] / pb[2];
     s.setProperty('--mh', `${(m.box.hc * lerp(1, fk, follow)).toFixed(1)}px`);
     s.setProperty('--mx', `${(-0.008 * m.box.hc + (pa[0] - pb[0]) * follow).toFixed(1)}px`);
@@ -462,13 +465,116 @@
     works.style.setProperty('--my', mouse.sy.toFixed(3));
   }
 
+  /* ---------- Phase B: stacked sheets ---------- */
+  const sheets = $$('.sheet');
+  function measureSheets() {
+    sheets.forEach((el, i) => {
+      el.style.setProperty('--z', 10 + i);
+      el.style.setProperty('--stick', `${Math.min(0, innerHeight - el.offsetHeight)}px`);
+    });
+  }
+  addEventListener('resize', measureSheets);
+  addEventListener('load', measureSheets);
+  measureSheets();
+  function renderSheets() {
+    if (reduce) return;
+    sheets.forEach((el, i) => {
+      const next = sheets[i + 1];
+      const t = next ? clamp(1 - next.getBoundingClientRect().top / innerHeight) : 0;
+      el.style.setProperty('--cover', t.toFixed(3));
+    });
+    const mf = $('.manifesto');
+    if (mf) {
+      const r = mf.getBoundingClientRect();
+      mf.style.setProperty('--mfp', ((r.top / innerHeight) * -6).toFixed(2));
+    }
+  }
+
+  /* ---------- 06 Archive: words rise in, prints float and can be dragged around ---------- */
+  const archive = $('.archive');
+  if (archive) {
+    $$('.aw > span', archive).forEach((w, i) => w.style.setProperty('--wi', i));
+    new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && archive.classList.add('is-in')), { threshold: 0.25 }).observe(archive);
+    $$('.polaroid', archive).forEach((el) => {
+      let sx = 0, sy = 0, dx = 0, dy = 0, drag = false;
+      el.addEventListener('pointerdown', (e) => {
+        drag = true; el.classList.add('is-drag'); el.setPointerCapture(e.pointerId);
+        sx = e.clientX - dx; sy = e.clientY - dy;
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        dx = e.clientX - sx; dy = e.clientY - sy;
+        el.style.setProperty('--dx', `${dx}px`); el.style.setProperty('--dy', `${dy}px`);
+        el.style.setProperty('--tilt', `${clamp(e.movementX / 40, -1, 1) * 6}deg`);
+      });
+      const end = () => { drag = false; el.classList.remove('is-drag'); el.style.setProperty('--tilt', '0deg'); };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    });
+  }
+  function renderArchive(time) {
+    if (!archive || reduce) return;
+    const r = archive.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    $$('.polaroid', archive).forEach((el, i) => {
+      const f = Math.sin(time / 1400 + i * 1.3) * 6 + (r.top / innerHeight) * (i % 2 ? -40 : -70);
+      el.style.setProperty('--float', `${f.toFixed(1)}px`);
+    });
+  }
+
+  /* ---------- 07 Contact: cursor light on the wing, letters lean towards the cursor ---------- */
+  const contact = $('.hcontact');
+  const chars = contact ? $$('.ch', contact) : [];
+  const cta = contact ? $('.hcontact__cta', contact) : null;
+  const pointer = { x: -9999, y: -9999, lx: 0.7, ly: 0.4 };
+  addEventListener('pointermove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+  if (contact) {
+    chars.forEach((c) => c.style.setProperty('--in', 0));
+    new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      chars.forEach((c, i) => setTimeout(() => { c.style.transition = 'opacity .5s, transform .7s cubic-bezier(.2,.9,.2,1.2)'; c.style.setProperty('--in', 1); }, 20 * i));
+    }), { threshold: 0.3 }).observe(contact);
+  }
+  let charBoxes = [];
+  const measureChars = () => { charBoxes = chars.map((c) => { const b = c.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2 + scrollY]; }); };
+  addEventListener('resize', measureChars); addEventListener('load', measureChars); setTimeout(measureChars, 800);
+  function renderContact() {
+    if (!contact) return;
+    const r = contact.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const inside = pointer.y > r.top && pointer.y < r.bottom;
+    const tx = inside ? (pointer.x - r.left) / r.width : 0.7 + Math.sin(performance.now() / 2600) * 0.15;
+    const ty = inside ? (pointer.y - r.top) / r.height : 0.35 + Math.cos(performance.now() / 3100) * 0.1;
+    pointer.lx += (tx - pointer.lx) * 0.12; pointer.ly += (ty - pointer.ly) * 0.12;
+    contact.style.setProperty('--lx', `${(pointer.lx * 100).toFixed(2)}%`);
+    contact.style.setProperty('--ly', `${(pointer.ly * 100).toFixed(2)}%`);
+    if (reduce) return;
+    chars.forEach((c, i) => {
+      const b = charBoxes[i]; if (!b) return;
+      const dx = pointer.x - b[0], dy = pointer.y - (b[1] - scrollY);
+      const d = Math.hypot(dx, dy), k = inside ? Math.max(0, 1 - d / 220) : 0;
+      c.style.setProperty('--px', `${(dx * k * 0.12).toFixed(1)}px`);
+      c.style.setProperty('--py', `${(dy * k * 0.12 - k * 10).toFixed(1)}px`);
+      c.style.setProperty("--ps", (1 + k * 0.1).toFixed(3));
+    });
+    if (cta) {
+      const b = cta.getBoundingClientRect();
+      const dx = pointer.x - (b.left + b.width / 2), dy = pointer.y - (b.top + b.height / 2);
+      const k = Math.max(0, 1 - Math.hypot(dx, dy) / 180);
+      cta.style.setProperty('--bx', `${(dx * k * 0.3).toFixed(1)}px`);
+      cta.style.setProperty('--by', `${(dy * k * 0.3).toFixed(1)}px`);
+    }
+  }
+
   /* ---------- Loop ---------- */
-  function frame() {
+  function frame(time = 0) {
     mouse.sx += (mouse.x - mouse.sx) * 0.08;
     mouse.sy += (mouse.y - mouse.sy) * 0.08;
     renderJourney();
     renderWorks();
     renderManifesto();
+    renderSheets();
+    renderArchive(time);
+    renderContact();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

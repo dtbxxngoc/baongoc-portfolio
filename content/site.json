@@ -69,8 +69,8 @@
         "dv": true,
         "a": "r",
         "x": 93,
-        "y": 19,
-        "s": 1.15,
+        "y": 17,
+        "s": 0.95,
         "front": false
       },
       {
@@ -78,8 +78,8 @@
         "d": "Creating digital experiences beyond static screens.",
         "a": "r",
         "x": 93,
-        "y": 25.5,
-        "s": 0.68,
+        "y": 27,
+        "s": 0.6,
         "front": true
       },
       {
@@ -88,25 +88,25 @@
         "dv": true,
         "a": "l",
         "x": 5,
-        "y": 29,
-        "s": 1.0,
+        "y": 32,
+        "s": 0.9,
         "front": true
       },
       {
         "t": "Character\ndesign",
         "d": "Creating characters with unmistakable attitudes.",
         "a": "r",
-        "x": 22,
-        "y": 40,
-        "s": 0.62,
+        "x": 24,
+        "y": 46,
+        "s": 0.56,
         "front": false
       },
       {
         "t": "3D & motion",
         "d": "Exploring dimension, movement, and digital expression.",
         "a": "l",
-        "x": 70,
-        "y": 40,
+        "x": 68,
+        "y": 46,
         "s": 0.5,
         "front": true
       },
@@ -114,8 +114,8 @@
         "t": "Typography",
         "d": "Giving letters a personality of their own.",
         "a": "l",
-        "x": 19,
-        "y": 63,
+        "x": 18,
+        "y": 62,
         "s": 0.55,
         "front": true
       },
@@ -125,8 +125,8 @@
         "dv": true,
         "a": "r",
         "x": 95,
-        "y": 76,
-        "s": 1.15,
+        "y": 72,
+        "s": 0.95,
         "front": true
       },
       {
@@ -135,7 +135,7 @@
         "a": "r",
         "x": 95,
         "y": 82,
-        "s": 0.6,
+        "s": 0.56,
         "front": true
       },
       {
@@ -143,9 +143,9 @@
         "d": "Transforming concepts into immersive experiences.",
         "dv": true,
         "a": "l",
-        "x": 3,
-        "y": 88,
-        "s": 1.05,
+        "x": 4,
+        "y": 86,
+        "s": 0.9,
         "front": false
       }
     ],
@@ -175,7 +175,7 @@
     "identity": {
       "label": "01 / The identity",
       "title": "Visual Designer & Creative Storyteller.",
-      "sub": "Not just a designer. A personality in pixels.",
+      "sub": "Not just a designer.\nA personality in pixels.",
       "cta": "Get to Know Me",
       "ctaLink": "about"
     },
@@ -191,8 +191,7 @@
     },
     "toolbox": {
       "label": "03 / The creative toolbox",
-      "title": "What's in my toolbox?",
-      "dialogue": "Cute face. Serious creative power."
+      "title": "What's in my toolbox?"
     },
     "manifesto": {
       "label": "The Bao Ngoc design philosophy",
@@ -225,7 +224,58 @@
       "sub": "Behind the Finished Work.",
       "text": "A collection of experiments, unfinished ideas, visual studies, and creative detours. Because sometimes, the most interesting ideas happen somewhere in between.",
       "cta": "Explore My Archive",
-      "ctaLink": "work"
+      "ctaLink": "work",
+      "tape": "WORK IN PROGRESS · SKETCHES · STUDIES · CREATIVE DETOURS · ",
+      "pieces": [
+        {
+          "img": "golden-grain/36.webp",
+          "cap": "Golden Grain — colour test",
+          "x": 58,
+          "y": 8,
+          "r": -6,
+          "w": 19
+        },
+        {
+          "img": "canifa-petopia/03.webp",
+          "cap": "Petopia — early mood",
+          "x": 80,
+          "y": 20,
+          "r": 5,
+          "w": 16
+        },
+        {
+          "img": "hanvet/03.webp",
+          "cap": "Hanvet — layout study",
+          "x": 62,
+          "y": 46,
+          "r": 3,
+          "w": 17
+        },
+        {
+          "img": "vsbl-merch/03.webp",
+          "cap": "VSBL — merch mock",
+          "x": 83,
+          "y": 56,
+          "r": -4,
+          "w": 15
+        },
+        {
+          "img": "nhay-cai-giai/dance.webp",
+          "cap": "Nhảy Cái Giải — on site",
+          "x": 70,
+          "y": 74,
+          "r": -2,
+          "w": 18
+        },
+        {
+          "img": "greenwich-journey/houses.webp",
+          "cap": "Journey Day — houses",
+          "x": 46,
+          "y": 70,
+          "r": 7,
+          "w": 14
+        }
+      ]
     },
     "contact": {
       "title": [
@@ -237,7 +287,8 @@
       "text": "Have an idea, a project, or something wonderfully unconventional in mind? Let's turn your vision into something bold, meaningful, and unforgettable.",
       "cta": "Let's Talk",
       "tagline": "Designed with intention. Delivered with attitude.",
-      "copyright": "©2026 Bao Ngoc. All Rights Reserved."
+      "copyright": "©2026 Bao Ngoc. All Rights Reserved.",
+      "hint": "Move to light it up"
     }
   },
   "about": {

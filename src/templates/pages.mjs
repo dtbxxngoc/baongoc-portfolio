@@ -204,7 +204,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
           <div class="j-light"></div>
           <div class="hello-wall">
             <div class="hw-row"><span class="hw-word">HELLO,</span><span class="hw-bar"></span></div>
-            <div class="hw-row"><span class="hw-bar"></span><span class="hw-word">I'M</span><span class="hw-bar hw-bar--s"></span></div>
+            <div class="hw-row"><span class="hw-bar"></span><span class="hw-word">I'M</span></div>
             <div class="hw-row"><span class="hw-word">BAO</span><span class="hw-bar hw-bar--m"></span><span class="hw-word">NGOC</span></div>
           </div>
           <div class="hw-ticker"><div class="hw-ticker__track"><span>${esc(h.hello.marquee)} ${esc(h.hello.marquee)} </span><span>${esc(h.hello.marquee)} ${esc(h.hello.marquee)} </span></div></div>
@@ -213,7 +213,6 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
         <div class="j-face j-face--right">
           <p class="based-wall">${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
           <p class="pres-label">${esc(h.presence.label)}</p>
-          <p class="based-echo">${esc(h.presence.marquee)}</p>
           <p class="pres-support">${h.presence.lines.map((l) => `<span>${esc(l)}</span>`).join('')}<strong>${esc(h.presence.accent)}</strong><em>${esc(h.presence.availability)}</em></p>
         </div>
         ${'<div class="j-slice j-slice--l" style="--i:0"><div class="j-light"></div></div><div class="j-slice j-slice--l" style="--i:1"><div class="j-light"></div></div><div class="j-slice j-slice--l" style="--i:2"><div class="j-light"></div></div><div class="j-slice j-slice--l" style="--i:3"><div class="j-light"></div></div>'}
@@ -255,11 +254,10 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
       <p class="j-copy__label">${esc(h.toolbox.label)}</p>
       <p class="j-copy__head">${esc(h.toolbox.title)}</p>
     </div>
-    <p class="j-dialogue" aria-hidden="true">“${esc(h.toolbox.dialogue)}”</p>
+    <p class="j-echo" aria-hidden="true">${esc(h.presence.marquee)}</p>
     <div class="sr-only">
       <h2>${esc(h.toolbox.title)}</h2>
       <ul>${h.skills.map((k) => `<li>${esc(k.t.replace('\n', ' '))} — ${esc(k.d || '')}</li>`).join('')}</ul>
-      <p>${esc(h.toolbox.dialogue)}</p>
       <p>${esc(h.presence.lines.join(' '))} ${esc(h.presence.accent)} ${esc(h.presence.availability)}</p>
     </div>
     <p class="j-hint"><span class="scroll-dot"></span>${esc(h.scrollHint)}</p>
@@ -268,7 +266,8 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
 </section>
 
 <!-- PHASE B — beyond the doll box. 04 Manifesto -->
-<section class="manifesto" aria-label="${esc(h.manifesto.label)}">
+<section class="manifesto sheet" aria-label="${esc(h.manifesto.label)}">
+  <div class="manifesto__bg" aria-hidden="true"></div>
   <p class="manifesto__label">${esc(h.manifesto.label)}</p>
   <h2 class="manifesto__lines">${h.manifesto.lines.map((pair, i) => `<span class="mf-line mf-line--${i}">${pair.map((t) => `<span>${esc(t)}</span>`).join(' ')}</span>`).join('')}</h2>
   <div class="manifesto__foot">
@@ -279,7 +278,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
 </section>
 
 <!-- 05 Selected works — 3D card carousel -->
-<section class="works" aria-label="${esc(h.worksSub)}">
+<section class="works sheet" aria-label="${esc(h.worksSub)}">
   <div class="works__bg" aria-hidden="true">
     ${h.worksBg.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join('')}
   </div>
@@ -314,17 +313,31 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
   </div>
 </section>
 
-<!-- 06 Creative archive -->
-<section class="archive" aria-label="${esc(h.archive.sub)}">
-  <p class="archive__sub">${esc(h.archive.sub)}</p>
-  <h2 class="archive__title">${esc(h.archive.title)}</h2>
-  <p class="archive__text">${esc(h.archive.text)}</p>
-  <a class="archive__cta" href="${L(h.archive.ctaLink)}">${esc(h.archive.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
+<!-- 06 Creative archive — scattered, draggable work-in-progress prints -->
+<section class="archive sheet" aria-label="${esc(h.archive.sub)}">
+  <div class="archive__tape" aria-hidden="true"><div class="archive__tape-track"><span>${esc(h.archive.tape.repeat(4))}</span><span>${esc(h.archive.tape.repeat(4))}</span></div></div>
+  <div class="archive__copy">
+    <p class="archive__sub">${esc(h.archive.sub)}</p>
+    <h2 class="archive__title">${esc(h.archive.title).split(' ').map((w) => `<span class="aw"><span>${w}</span></span>`).join(' ')}</h2>
+    <p class="archive__text">${esc(h.archive.text)}</p>
+    <a class="archive__cta" href="${L(h.archive.ctaLink)}">${esc(h.archive.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
+  </div>
+  <div class="archive__board" aria-hidden="true">
+    ${h.archive.pieces.map((pc, i) => `<figure class="polaroid" style="--x:${pc.x};--y:${pc.y};--r:${pc.r}deg;--w:${pc.w};--i:${i}">
+      <span class="polaroid__tape"></span>
+      <img src="${A(`img/projects/${pc.img}`)}" alt="" loading="lazy" draggable="false">
+      <figcaption>${esc(pc.cap)}</figcaption>
+    </figure>`).join('\n    ')}
+  </div>
 </section>
 
-<!-- 07 Contact -->
-<section class="hcontact" aria-label="Contact">
-  <h2 class="hcontact__title">${h.contact.title.map((l) => `<span>${esc(l).replace(new RegExp(h.contact.accent, 'i'), (m) => `<em>${m}</em>`)}</span>`).join('')}</h2>
+<!-- 07 Contact — wing lit by the cursor, letters lean towards it -->
+<section class="hcontact sheet" aria-label="Contact">
+  <div class="hcontact__bg" aria-hidden="true"></div>
+  <div class="hcontact__glow" aria-hidden="true"></div>
+  <h2 class="hcontact__title" aria-label="${esc(h.contact.title.join(' '))}">${h.contact.title
+    .map((line) => `<span class="hl" aria-hidden="true">${line.split(' ').map((w) => `<span class="hw${w.toLowerCase() === h.contact.accent.toLowerCase() ? ' is-accent' : ''}">${[...w].map((ch) => `<span class="ch">${esc(ch)}</span>`).join('')}</span>`).join(' ')}</span>`)
+    .join('')}</h2>
   <p class="hcontact__text">${esc(h.contact.text)}</p>
   <a class="hcontact__cta" href="${L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
   <div class="hcontact__row">
