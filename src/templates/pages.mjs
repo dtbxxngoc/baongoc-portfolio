@@ -78,8 +78,8 @@ ${styles.map((s) => `<link rel="stylesheet" href="${A(`css/${s}`)}?v=${BUILD}">`
     <a href="${L('contact')}" class="pill">Contact</a>
   </nav>
   <div class="header__right">
-    <button class="collect" type="button" aria-live="polite" title="Butterflies collected">
-      ${butterfly('collect__icon')}<span class="collect__count">0</span><span class="collect__total">/3</span>
+    <button class="collect" type="button" aria-live="polite" aria-label="Butterfly hunt: butterflies caught" data-tip="Mini game — 3 butterflies are hiding around the site. Click them to catch them all.">
+      ${butterfly('collect__icon')}<span class="collect__label">Caught</span><span class="collect__count">0</span><span class="collect__total">/3</span>
     </button>
   </div>
 </header>
@@ -392,13 +392,10 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
     <div class="wk__world">
       <h1 class="wk__title">Work<span>${String(projects.length).padStart(2, '0')} projects</span></h1>
       ${projects.map((p, i) => card(p, depth, i, `wk__card wk__card--${i}`)).join('\n      ')}
-      ${[['doll-wow', 1], ['fly-yellow', 2], ['doll-think', 3], ['fly-blue', 4], ['doll-shrug', 5], ['fly-pink', 6]]
-        .map(([s, k]) => `<img class="wk__sticker wk__sticker--${k}" src="${A(`img/stickers/${s}.webp`)}" alt="" draggable="false">`)
-        .join('\n      ')}
     </div>
   </div>
   <div class="wk__ui">
-    <p class="wk__hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5v-1a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v1m0 0a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-5-2.7L4.6 15a1.5 1.5 0 0 1 2.4-1.8L8 14.5"/></svg>Drag to explore · click a box to open</p>
+    <p class="wk__hint"><span>Drag to explore</span><span>Click a box to open</span></p>
     <div class="filters wk__filters" role="group" aria-label="Filter projects">
       <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
       ${cats.map((c) => `<button class="chip" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('\n      ')}
