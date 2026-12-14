@@ -21,6 +21,7 @@ export function pages({ site, projects, clean, svg }) {
   const asset = (depth) => (p) => `${'../'.repeat(depth)}assets/${p}`;
 
   const logo = inlineSvg(svg('logo-lockup'), 'lg', 'class="logo-svg" role="img" aria-label="Bao Ngoc — Designed to dominate"');
+  const BUILD = Date.now().toString(36);
   const butterflyPath = (svg('butterfly-pink').match(/<path[^>]*?d="([^"]+)"/) || [])[1];
   const butterfly = (cls = '') =>
     `<svg class="${cls}" viewBox="0 0 966 965" aria-hidden="true"><path d="${butterflyPath}"/></svg>`;
@@ -50,8 +51,8 @@ export function pages({ site, projects, clean, svg }) {
 <meta name="theme-color" content="#E63D85">
 <link rel="icon" href="${A('svg/symbol-pink.svg')}" type="image/svg+xml">
 <link rel="preload" href="${A('fonts/monument-ultrabold.woff')}" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="${A('css/main.css')}">
-${styles.map((s) => `<link rel="stylesheet" href="${A(`css/${s}`)}">`).join('\n')}
+<link rel="stylesheet" href="${A('css/main.css')}?v=${BUILD}">
+${styles.map((s) => `<link rel="stylesheet" href="${A(`css/${s}`)}?v=${BUILD}">`).join('\n')}
 </head>
 <body class="${pageClass}">
 <a class="skip" href="#main">Skip to content</a>
@@ -128,8 +129,8 @@ ${body}
 </div>
 
 <script>window.__ASSETS__=${JSON.stringify(A(''))};</script>
-<script src="${A('js/main.js')}" defer></script>
-${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')}
+<script src="${A('js/main.js')}?v=${BUILD}" defer></script>
+${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`).join('\n')}
 </body>
 </html>
 `,
@@ -358,7 +359,6 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}" defer></script>`).join('\n')
       <img src="${A(`img/projects/${pc.img}`)}" alt="" loading="lazy" draggable="false">
       <figcaption>${esc(pc.cap)}</figcaption>
     </figure>`).join('\n    ')}
-    ${h.archive.stickers.map((st, i) => `<img class="sticker" src="${A(`svg/${st.svg}.svg`)}" alt="" draggable="false" style="--x:${st.x};--y:${st.y};--r:${st.r}deg;--w:${st.w};--i:${i + 6}">`).join('\n    ')}
   </div>
 </section>
 
