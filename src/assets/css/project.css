@@ -128,3 +128,13 @@
   .hcontact__row { flex-direction: column; align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { .focus__title .lt { animation: none; opacity: 1; transform: none; } }
+
+/* the whole case study sits on the same dark as the shelf and contact block (all projects) */
+.page-project, .page-project main, .page-project .project { background: #0b0006; }
+.page-project .project__body, .page-project .gallery--masonry { color: #F7D2E5; }
+.page-project .project__meta dt { color: #F8E74B; }
+.page-project .project__meta dd { color: #F7D2E5; }
+.page-project .project__text .lead { color: #fff; }
+.page-project .gallery--masonry .gallery__item img { box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+/* the bar behind the header turns dark too, so nothing light cuts across the page */
+.page-project .header::before { background: rgba(11, 0, 6, .72); border-bottom: 1px solid rgba(247, 210, 229, .14); }
