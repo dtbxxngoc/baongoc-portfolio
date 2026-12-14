@@ -261,7 +261,10 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
       <p>${esc(h.presence.lines.join(' '))} ${esc(h.presence.accent)} ${esc(h.presence.availability)}</p>
     </div>
     <p class="j-hint"><span class="scroll-dot"></span>${esc(h.scrollHint)}</p>
-    <div class="loader" aria-hidden="true"><span class="loader__text">Unboxing</span><span class="loader__pct">0%</span></div>
+    <div class="loader" aria-hidden="true">
+      <div class="loader__box"><img class="loader__closed" src="${A('img/home/loader-closed.webp')}" alt=""><img class="loader__open" src="${A('img/home/loader-open.webp')}" alt=""></div>
+      <span class="loader__text">Unboxing</span><span class="loader__pct">0%</span>
+    </div>
   </div>
 </section>
 

@@ -82,7 +82,7 @@
     const feet0 = vh / 2 + (plateTop - y0) * P / z0;
     const win0 = H * P / z0;
     const m = (charH, feet) => { const hc = charH / 0.925; return { hc, top: feet - 0.968 * hc }; };
-    const a = m(win0 * 0.72, feet0);
+    const a = m(win0 * 0.72, feet0 + win0 * 0.06);   // feet rest on the box floor
     const b = m(vh * 0.52 * k, vh * 0.79);
     const c = m(vh * 0.71 * k, vh * (0.79 + 0.24 * k));
     const d = { hc: c.hc, top: vh * 0.24 - 0.08 * c.hc };
@@ -147,6 +147,8 @@
     await Promise.all(Array.from({ length: n }, async () => { while (q.length) { await load(q.shift()); each?.(); } }));
   };
   pool(first, 8, () => { done++; if (pct) pct.textContent = `${Math.round((done / first.length) * 100)}%`; })
+    // keep the stop-motion unboxing on screen for at least one open/close cycle
+    .then(() => new Promise((r) => setTimeout(r, Math.max(0, 1700 - performance.now()))))
     .then(() => { document.body.classList.add('is-loaded'); return pool(rest, 4); });
   const nearest = (i) => {
     for (let d = 0; d < FRAMES.count; d++) { if (frames[i - d]) return frames[i - d]; if (frames[i + d]) return frames[i + d]; }
