@@ -48,8 +48,8 @@
 .wk__card { container-type: inline-size; }
 .wk__card .card__title { font-size: clamp(13px, 7cqi, 24px); line-height: 1.15; }
 .wk__card .card__sub { font-size: clamp(11px, 4.4cqi, 13px); }
-.wk__card .card__arrow { position: absolute; top: -20px; right: 14px; width: 40px; height: 40px; font-size: 16px; z-index: 2; }
-/* narrow shelf boxes: number, title, subtitle and tags stack full-width; the arrow sits on the picture's edge */
+.wk__card .card__arrow { display: none; } /* no round arrow buttons: the whole box is the link (cursor says "View") */
+/* narrow shelf boxes: number, title, subtitle and tags stack full-width */
 .wk__card .card__meta { grid-template-columns: minmax(0, 1fr); }
 .wk__card .card__num, .wk__card .card__title, .wk__card .card__sub, .wk__card .card__tags { grid-column: 1; }
 .wk__card .card__num { font-size: 10px; margin-bottom: 4px; }
