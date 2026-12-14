@@ -1,0 +1,90 @@
+/* =====================================================
+   WORK — the doll-box shelf
+   The familiar bento cards sit on a wide world bigger than the screen.
+   Drag (or scroll) to move around; click a card and the camera zooms into it.
+   ===================================================== */
+.page-work { overflow: hidden; }
+.page-work .footer { display: none; }
+.page-work main { padding: 0; }
+
+.wk { position: fixed; inset: 0; z-index: 1; }
+.wk__view {
+  position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none;
+  /* inside of the doll box: hot pink, the B/W wing pattern multiplied in, a soft spotlight */
+  background:
+    radial-gradient(70% 60% at 50% 40%, rgba(200, 255, 200, .25), transparent 70%),
+    #45A148;   /* Work = green, as in the menu */
+}
+.wk__view::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: url('../img/ui/menu-wing.webp') center / cover; mix-blend-mode: multiply; opacity: .22;
+}
+.wk__view.is-drag { cursor: grabbing; }
+
+/* the world: Pinterest-style masonry. work.js drops each item into the shortest column,
+   then stretches the last picture in each column so every column ends on one line —
+   equal columns, equal gaps, no holes. */
+.wk__world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.wk__world::before { /* dotted shelf grid so movement reads */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .3;
+  background: radial-gradient(circle, rgba(255, 255, 255, .6) 1.4px, transparent 1.6px) 0 0 / 44px 44px;
+}
+.wk__item { position: absolute; left: 0; top: 0; }
+.wk__intro { color: #fff; pointer-events: none; }
+.wk__title { margin: 0; color: #fff;
+  font: 800 clamp(2.2rem, 4.3vw, 5.4rem)/.9 var(--display); letter-spacing: .015em; text-transform: uppercase; text-shadow: .04em .05em 0 rgba(29, 15, 23, .35); }
+.wk__title span { display: block; margin-top: .8em; font: 400 clamp(12px, 1vw, 15px)/1.7 var(--display); letter-spacing: .16em; text-shadow: none; }
+/* the hint lives on the shelf and moves with it, printed slightly into the background */
+.wk__hint { margin: 2.2em 0 0; display: grid; color: #fff; mix-blend-mode: overlay;
+  font: 800 clamp(11px, .9vw, 14px)/1.8 var(--display); letter-spacing: .14em; text-transform: uppercase; }
+
+.wk__card.card { display: block; box-shadow: 0 16px 36px rgba(29, 15, 23, .22); }
+.wk__card.card:hover { box-shadow: 0 24px 48px rgba(29, 15, 23, .3); }
+.wk__card .card__media { position: relative; height: var(--mh, 240px); }
+.wk__card .card__media::after { /* plastic window glare, like the doll box front */
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, .28) 30%, rgba(255, 255, 255, .06) 36%, transparent 44%, transparent 66%, rgba(255, 255, 255, .14) 72%, transparent 78%);
+}
+.wk__card { container-type: inline-size; }
+.wk__card .card__title { font-size: clamp(13px, 7cqi, 24px); line-height: 1.15; }
+.wk__card .card__sub { font-size: clamp(11px, 4.4cqi, 13px); }
+.wk__card .card__arrow { display: none; } /* no round arrow buttons: the whole box is the link (cursor says "View") */
+/* narrow shelf boxes: number, title, subtitle and tags stack full-width */
+.wk__card .card__meta { grid-template-columns: minmax(0, 1fr); }
+.wk__card .card__num, .wk__card .card__title, .wk__card .card__sub, .wk__card .card__tags { grid-column: 1; }
+.wk__card .card__num { font-size: 10px; margin-bottom: 4px; }
+.wk__card { transition: opacity .4s, filter .4s, transform .6s var(--spring), box-shadow .3s; }
+.wk__card.is-dim { opacity: .2; filter: grayscale(1); pointer-events: none; }
+
+/* fixed UI */
+.wk__ui { position: absolute; left: var(--pad); right: var(--pad); bottom: 4vh; z-index: 5; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 2vw; pointer-events: none; }
+.wk__ui > * { pointer-events: auto; }
+.wk__filters { grid-column: 2; justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 60vw; padding: 8px; border-radius: 999px;
+  background: rgba(18, 0, 11, .55); border: 1px solid rgba(255, 182, 220, .28); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.page-work .wk__filters .chip { padding: 9px 13px; font-size: 10px; line-height: 1; color: #fff; box-shadow: none; background: transparent; }
+.page-work .wk__filters .chip.is-active { background: #fff; color: #45A148; }
+.page-work .wk__filters .chip:hover { background: #F8E74B; color: #1D0F17; }
+.wk__home { grid-column: 3; justify-self: end; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+  color: #fff; background: rgba(18, 0, 11, .55); border: 1px solid rgba(255, 182, 220, .28); backdrop-filter: blur(12px); transition: scale .2s var(--out), background .2s, color .2s; }
+.wk__home:hover { scale: 1.08; background: #fff; color: #45A148; }
+.wk__home svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.wk.is-zooming .wk__ui { opacity: 0; transition: opacity .3s; }
+
+@media (max-width: 899px) {
+  .wk__ui { grid-template-columns: 1fr 48px; }
+  .wk__filters { grid-column: 1 / -1; grid-row: 1; max-width: 100%; border-radius: 22px; }
+  .wk__home { grid-column: 2; grid-row: 2; }
+}
+
+/* solid colour blocks that even out the columns — printed like box packaging */
+.wk__fill { position: absolute; border-radius: var(--radius); display: grid; place-items: end start; padding: 14px 16px; overflow: hidden; box-sizing: border-box;
+  box-shadow: 0 16px 36px rgba(29, 15, 23, .18); pointer-events: none; }
+.wk__fill span { font: 400 10px/1.6 var(--display); letter-spacing: .04em; text-transform: lowercase; }
+.wk__fill--yellow { background: #F8E74B; color: #1D0F17; }
+.wk__fill--magenta { background: #E63D85; color: #fff; }
+.wk__fill--blue { background: #5299D3; color: #fff; }
+.wk__fill--candy { background: #F7D2E5; color: #E63D85; }
+.wk__fill--tangerine { background: #F5A623; color: #1D0F17; }
+.wk__fill--baby { background: #BDE3F8; color: #5299D3; }
+.wk__card .card__meta { padding: 16px 16px 14px; }

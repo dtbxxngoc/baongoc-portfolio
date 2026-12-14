@@ -29,13 +29,14 @@ export function pages({ site, projects, clean, svg }) {
   const layout = ({ depth, path, title, description, body, pageClass, scripts = [], styles = [] }) => {
     const L = link(depth);
     const A = asset(depth);
+    // Home is reached from the BN logo, so the menu lists the three other pages only
     const nav = [
-      ['index', 'Home', 'sticker_pink'],
-      ['work', 'Work', 'sticker_green'],
-      ['about', 'About', 'sticker_yellow'],
-      ['contact', 'Contact', 'sticker_pink'],
+      ['work', 'Work', 'sticker_wow_green'],
+      ['about', 'About', 'sticker_think_yellow'],
+      ['contact', 'Contact', 'sticker_shrug_blue'],
     ];
-    const navColors = ['lime', 'blue', 'yellow', 'pink'];
+    // each item glows in its sticker's colour; on hover the page turns to the next colour in the set
+    const navColors = ['green', 'yellow', 'blue'];
     return {
       path,
       html: `<!DOCTYPE html>
@@ -77,8 +78,8 @@ ${styles.map((s) => `<link rel="stylesheet" href="${A(`css/${s}`)}?v=${BUILD}">`
     <a href="${L('contact')}" class="pill">Contact</a>
   </nav>
   <div class="header__right">
-    <button class="collect" type="button" aria-live="polite" title="Butterflies collected">
-      ${butterfly('collect__icon')}<span class="collect__count">0</span><span class="collect__total">/3</span>
+    <button class="collect" type="button" aria-live="polite" aria-label="Butterfly hunt: butterflies caught" data-tip="Mini game — 3 butterflies are hiding around the site. Click them to catch them all.">
+      ${butterfly('collect__icon')}<span class="collect__label">Caught</span><span class="collect__count">0</span><span class="collect__total">/3</span>
     </button>
   </div>
 </header>
@@ -146,7 +147,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
     <span class="card__num">${String(i + 1).padStart(2, '0')}</span>
     <h3 class="card__title">${esc(p.title)}</h3>
     <p class="card__sub">${esc(p.subtitle || '')}</p>
-    <ul class="card__tags">${[p.category, ...(p.tags || []).slice(0, 2)].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    <ul class="card__tags">${[...new Set([p.category, ...(p.tags || [])])].slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
     <span class="card__arrow" aria-hidden="true">↗</span>
   </div>
 </a>`;
@@ -372,6 +373,8 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
   // ---------- WORK INDEX ----------
   {
     const depth = 0;
+    const L = link(depth);
+    const A = asset(depth);
     const cats = [...new Set(projects.map((p) => p.category))];
     out.push(
       layout({
@@ -379,17 +382,28 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
         path: 'work.html',
         title: `Work — ${site.name}`,
         pageClass: 'page-work',
+        styles: ['work.css'],
+        scripts: ['work.js'],
         body: `
-<section class="page-hero">
-  <p class="eyebrow">Selected projects · ${projects.length}</p>
-  <h1 class="page-title">Work</h1>
-  <div class="filters" role="group" aria-label="Filter projects">
-    <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
-    ${cats.map((c) => `<button class="chip" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('\n    ')}
+<!-- WORK — the cards in a Pinterest-style masonry on a wide shelf you can drag around.
+     Click a card: the camera zooms into it, then the case study opens. -->
+<section class="wk" aria-label="Selected projects">
+  <div class="wk__view">
+    <div class="wk__world">
+      <div class="wk__intro wk__item">
+        <h1 class="wk__title">Work<span>${String(projects.length).padStart(2, '0')} projects</span></h1>
+        <p class="wk__hint"><span>Drag to explore</span><span>Click a box to open</span></p>
+      </div>
+      ${projects.map((p, i) => card(p, depth, i, 'wk__card wk__item')).join('\n      ')}
+    </div>
   </div>
-</section>
-<section class="bento bento--all">
-  ${projects.map((p, i) => card(p, depth, i, `bento__${i % 6}`)).join('\n')}
+  <div class="wk__ui">
+    <div class="filters wk__filters" role="group" aria-label="Filter projects">
+      <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+      ${cats.map((c) => `<button class="chip" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('\n      ')}
+    </div>
+    <button class="wk__home" type="button" aria-label="Back to the overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
 </section>
 `,
       })
