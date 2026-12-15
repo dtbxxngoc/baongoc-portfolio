@@ -409,7 +409,297 @@
         "key": "Warning",
         "value": "Too iconic to be ignored"
       }
-    ]
+    ],
+    "identity": {
+      "intro": {
+        "title": "Me, in every form.",
+        "text": [
+          "I've never felt the need to fit into a single aesthetic. From streetwear to traditional silhouettes, from soft femininity to bold experimentation, every look is a different expression of who I am.",
+          "Think of this as a collection of my moods, memories, cultures, and everything in between."
+        ],
+        "cue": "Pick a look. Get to know me."
+      },
+      "title": "Identity Unboxed",
+      "collection": "The Identity Collection",
+      "tagline": "Six editions. No single definition.",
+      "select": "Select your edition",
+      "default": 4,
+      "editions": [
+        {
+          "id": "sugar-doll",
+          "name": "Sugar Doll",
+          "tagline": "Soft, but never powerless.",
+          "desc": "A little sweetness, a little sparkle. My playful side finds joy in pretty things, delicate details, and the freedom to be unapologetically girly.",
+          "style": "Girly & Feminine",
+          "energy": "Playful",
+          "signature": "Pink & Sparkles",
+          "photo": "crown",
+          "palette": {
+            "bg": "#F7D2E5",
+            "panel": "#FCE8F2",
+            "accent": "#E63D85",
+            "ink": "#1D0F17"
+          },
+          "number": "01",
+          "mascot": "mascot-01",
+          "inventory": [
+            {
+              "name": "Crown",
+              "x": 0.5,
+              "y": 0.1,
+              "z": 0.16
+            },
+            {
+              "name": "Pink hair",
+              "x": 0.22,
+              "y": 0.55,
+              "z": 0.24
+            },
+            {
+              "name": "Heels",
+              "x": 0.5,
+              "y": 0.93,
+              "z": 0.32
+            },
+            {
+              "name": "Polka-dot shorts",
+              "x": 0.5,
+              "y": 0.655,
+              "z": 0.24
+            }
+          ]
+        },
+        {
+          "id": "off-duty",
+          "name": "Off Duty",
+          "tagline": "Just me, without the extra.",
+          "desc": "The everyday version of me. Comfortable, curious, and effortlessly expressive. Finding inspiration in ordinary moments and beauty in the unexpected.",
+          "style": "Casual",
+          "energy": "Chill",
+          "signature": "Effortless",
+          "photo": "green_camo",
+          "palette": {
+            "bg": "#C7CDBF",
+            "panel": "#E4E8DE",
+            "accent": "#4E5D45",
+            "ink": "#1D0F17"
+          },
+          "number": "02",
+          "mascot": "mascot-02",
+          "inventory": [
+            {
+              "name": "Camouflage top",
+              "x": 0.48,
+              "y": 0.55,
+              "z": 0.22
+            },
+            {
+              "name": "Baggy trousers",
+              "x": 0.45,
+              "y": 0.78,
+              "z": 0.32
+            },
+            {
+              "name": "Necklace",
+              "x": 0.47,
+              "y": 0.46,
+              "z": 0.14
+            },
+            {
+              "name": "Sneakers",
+              "x": 0.45,
+              "y": 0.925,
+              "z": 0.36
+            }
+          ]
+        },
+        {
+          "id": "street-soul",
+          "name": "Street Soul",
+          "tagline": "Born to move. Made to express.",
+          "desc": "Where hip-hop, street culture, music, and movement come together. This is my fearless side, driven by rhythm, freedom, and raw creative energy.",
+          "style": "Streetwear",
+          "energy": "Rebel",
+          "signature": "Hip-hop",
+          "photo": "subway",
+          "palette": {
+            "bg": "#3A3FD6",
+            "panel": "#4D52E0",
+            "accent": "#F8E74B",
+            "ink": "#FFFFFF"
+          },
+          "number": "03",
+          "mascot": "mascot-03",
+          "inventory": [
+            {
+              "name": "Baseball cap",
+              "x": 0.38,
+              "y": 0.11,
+              "z": 0.28
+            },
+            {
+              "name": "Durag",
+              "x": 0.73,
+              "y": 0.45,
+              "z": 0.24
+            },
+            {
+              "name": "Jewellery",
+              "x": 0.5,
+              "y": 0.44,
+              "z": 0.17
+            },
+            {
+              "name": "Baggy jeans",
+              "x": 0.5,
+              "y": 0.76,
+              "z": 0.32
+            }
+          ]
+        },
+        {
+          "id": "rooted",
+          "name": "Rooted",
+          "tagline": "Tradition, worn my way.",
+          "desc": "A reflection of my Vietnamese roots. I embrace the elegance of traditional culture while discovering new ways to express it through a contemporary lens.",
+          "style": "Vietnamese Heritage",
+          "energy": "Graceful",
+          "signature": "Áo dài",
+          "photo": "aodai",
+          "palette": {
+            "bg": "#1E3A26",
+            "panel": "#284A31",
+            "accent": "#D9AE4F",
+            "ink": "#F3E9CF"
+          },
+          "number": "04",
+          "mascot": "mascot-04",
+          "inventory": [
+            {
+              "name": "Áo dài",
+              "x": 0.52,
+              "y": 0.66,
+              "z": 0.32
+            },
+            {
+              "name": "Pearl necklace",
+              "x": 0.55,
+              "y": 0.48,
+              "z": 0.15
+            },
+            {
+              "name": "Earrings",
+              "x": 0.31,
+              "y": 0.35,
+              "z": 0.11
+            },
+            {
+              "name": "Bracelet",
+              "x": 0.38,
+              "y": 0.56,
+              "z": 0.14
+            }
+          ]
+        },
+        {
+          "id": "the-main-event",
+          "name": "The Main Event",
+          "tagline": "Designed to dominate.",
+          "desc": "Bold, experimental, and impossible to ignore. This version embraces unconventional beauty, dramatic styling, and the confidence to take up space.",
+          "style": "Futuristic",
+          "energy": "Fierce",
+          "signature": "Silver & Chrome",
+          "photo": "silver_close",
+          "palette": {
+            "bg": "#D6DCE8",
+            "panel": "#E8ECF4",
+            "accent": "#4F6FA3",
+            "ink": "#14141C"
+          },
+          "number": "05",
+          "mascot": "mascot-05",
+          "inventory": [
+            {
+              "name": "Silver hair",
+              "x": 0.18,
+              "y": 0.5,
+              "z": 0.24
+            },
+            {
+              "name": "Metallic accessories",
+              "x": 0.5,
+              "y": 0.47,
+              "z": 0.18
+            },
+            {
+              "name": "Nail art",
+              "x": 0.34,
+              "y": 0.63,
+              "z": 0.13
+            },
+            {
+              "name": "Statement belt",
+              "x": 0.52,
+              "y": 0.57,
+              "z": 0.22
+            }
+          ]
+        },
+        {
+          "id": "lover-girl",
+          "name": "Lover Girl",
+          "tagline": "Made of love and imagination.",
+          "desc": "My romantic, feminine, and sentimental side. Inspired by love, emotion, and the little details that make life feel like a story worth telling.",
+          "style": "Romantic",
+          "energy": "Dreamy",
+          "signature": "Lace & Love",
+          "photo": "pink_lace",
+          "palette": {
+            "bg": "#FBE9EE",
+            "panel": "#FFF5F8",
+            "accent": "#D94A5E",
+            "ink": "#2A1018"
+          },
+          "number": "06",
+          "mascot": "mascot-06",
+          "inventory": [
+            {
+              "name": "Lace veil",
+              "x": 0.8,
+              "y": 0.4,
+              "z": 0.24
+            },
+            {
+              "name": "Corset",
+              "x": 0.5,
+              "y": 0.53,
+              "z": 0.2
+            },
+            {
+              "name": "White boots",
+              "x": 0.5,
+              "y": 0.86,
+              "z": 0.34
+            },
+            {
+              "name": "Pearl necklace",
+              "x": 0.5,
+              "y": 0.45,
+              "z": 0.13
+            }
+          ]
+        }
+      ],
+      "closing": {
+        "label": "Beyond the outfits",
+        "lines": [
+          "Every look.",
+          "Every mood.",
+          "All me."
+        ],
+        "text": "Soft or fierce, traditional or unconventional, romantic or rebellious — none of these versions is more me than another. They coexist, complement each other, and together make me who I am. I bring that same freedom of expression into everything I create."
+      }
+    }
   },
   "contact": {
     "title": "Let's create something iconic together",

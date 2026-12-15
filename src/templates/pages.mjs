@@ -28,6 +28,94 @@ export function pages({ site, projects, clean, svg }) {
   const butterfly = (cls = '') =>
     `<svg class="${cls}" viewBox="0 0 966 965" aria-hidden="true"><path d="${butterflyPath}"/></svg>`;
 
+  // ABOUT — "Identity Unboxed": one doll-box component, six data-driven editions.
+  // The edition shown first (data.default) is rendered on the server so it works without JS;
+  // about.js swaps every part in place from the JSON below.
+  const identityUnboxed = (d, A) => {
+    const E = d.editions, cur = E[d.default], n = E.length;
+    const pad2 = (k) => String(k).padStart(2, '0');
+    const crop = (src, it) => `style="--src:url('${src}');--x:${it.x};--y:${it.y};--z:${it.z}"`;
+    const mascotSrc = (e) => A(`img/editions/${e.mascot}.webp`);
+    const cssSrc = (e) => `../img/editions/${e.mascot}.webp`; // url() in a CSS variable resolves against about.css
+    const photoSrc = (e) => A(`img/photos/${e.photo}.webp`);
+    const pal = (e) => `--bg:${e.palette.bg};--panel:${e.palette.panel};--ac:${e.palette.accent};--ink:${e.palette.ink}`;
+    const data = E.map((e) => ({ ...e, mascotSrc: mascotSrc(e), photoSrc: photoSrc(e) }));
+    const star = '<svg class="iu-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg>';
+    return `
+<!-- INTRO -->
+<section class="me" aria-labelledby="me-title">
+  <p class="me__label">${esc(d.collection)} · Vol. 01</p>
+  <h1 class="me__title" id="me-title">${esc(d.intro.title)}</h1>
+  <div class="me__copy">${d.intro.text.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+  <a class="me__cue" href="#identity">${esc(d.intro.cue)} <span aria-hidden="true">↓</span></a>
+  <div class="me__peek" aria-hidden="true">${E.map((e, k) => `<span class="me__head" style="--k:${k};--src:url('${cssSrc(e)}')"></span>`).join('')}</div>
+</section>
+
+<!-- IDENTITY UNBOXED -->
+<section class="iu" id="identity" aria-label="${esc(d.title)} — ${esc(d.collection)}">
+  <div class="iu__box">
+    <span class="iu__hanger" aria-hidden="true"></span>
+    <header class="iu__top">
+      <span class="iu__logo">${inlineSvg(svg('symbol-green-pink'), 'iu', 'aria-hidden="true"')}</span>
+      <div class="iu__brand">
+        <p class="iu__collection">${esc(d.collection)}</p>
+        <h2 class="iu__title">${esc(d.title)}</h2>
+        <p class="iu__tagline">${esc(d.tagline)}</p>
+      </div>
+      <p class="iu__badge"><span>Edition</span><strong data-f="num">${cur.number}</strong><span>of ${pad2(n)}</span></p>
+    </header>
+    <p class="iu__side" aria-hidden="true">Designed to dominate ${star} Collect all ${n} ${star} BN-2026</p>
+
+    <div class="iu__window" style="${pal(cur)}">
+      <div class="iu__profile">
+        <p class="iu__ed">Edition <span data-f="num">${cur.number}</span> / ${pad2(n)}</p>
+        <h3 class="iu__name" data-f="name" aria-live="polite">${esc(cur.name)}</h3>
+        <p class="iu__line" data-f="tagline">${esc(cur.tagline)}</p>
+        <div class="iu__photo-row">
+          <button class="iu__arrow iu__arrow--prev" type="button" aria-label="Previous edition"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1 3 6l5 5"/></svg></button>
+          <figure class="iu__photo"><div class="iu__card"><img data-f="photo" src="${photoSrc(cur)}" alt="${esc(site.fullName)} — ${esc(cur.name)} look" width="600" height="760"></div><figcaption>Player photo · <span data-f="num">${cur.number}</span></figcaption></figure>
+          <button class="iu__arrow iu__arrow--next" type="button" aria-label="Next edition"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 1 5 5-5 5"/></svg></button>
+        </div>
+        <dl class="iu__facts">
+          <div><dt>Style</dt><dd data-f="style">${esc(cur.style)}</dd></div>
+          <div><dt>Energy</dt><dd data-f="energy">${esc(cur.energy)}</dd></div>
+          <div><dt>Signature</dt><dd data-f="signature">${esc(cur.signature)}</dd></div>
+        </dl>
+        <div class="iu__lower">
+        <p class="iu__desc" data-f="desc">${esc(cur.desc)}</p>
+        <div class="iu__inventory">
+        <p class="iu__inv-label">Inventory</p>
+        <ul class="iu__inv" data-f="inventory">${cur.inventory.map((it) => `<li class="iu__item" tabindex="0" ${crop(cssSrc(cur), it)}><span class="iu__tip">${esc(it.name)}</span></li>`).join('')}</ul>
+        </div>
+        </div>
+      </div>
+      <div class="iu__stage">
+        <span class="iu__glare" aria-hidden="true"></span>
+        <svg class="iu__lines" aria-hidden="true"></svg>
+        <div class="iu__doll"><img class="iu__mascot is-on" data-f="mascot" src="${mascotSrc(cur)}" alt="${esc(cur.name)} — 2D mascot of ${esc(site.fullName)}" width="990" height="1400"></div>
+        <span class="iu__platform" aria-hidden="true"></span>
+        <div class="iu__details" data-f="details" aria-hidden="true"></div>
+        <p class="iu__hint" aria-hidden="true">Swipe to switch</p>
+      </div>
+    </div>
+
+    <footer class="iu__select">
+      <p class="iu__select-label">${esc(d.select)}</p>
+      <div class="iu__thumbs" role="tablist" aria-label="${esc(d.select)}">${E.map((e, k) => `<button class="iu__thumb${k === d.default ? ' is-active' : ''}" type="button" role="tab" aria-selected="${k === d.default}" tabindex="${k === d.default ? 0 : -1}" data-k="${k}" style="--bg:${e.palette.bg};--src:url('${cssSrc(e)}')"><span class="iu__thumb-face" aria-hidden="true"></span><span class="iu__thumb-num">${e.number}</span><span class="iu__thumb-name">${esc(e.name)}</span></button>`).join('')}</div>
+    </footer>
+    ${star.replace('iu-star', 'iu-star iu-star--a')}${star.replace('iu-star', 'iu-star iu-star--b')}${star.replace('iu-star', 'iu-star iu-star--c')}
+  </div>
+  <script type="application/json" id="iu-data">${JSON.stringify({ default: d.default, editions: data }).replace(/</g, '\\u003c')}</script>
+</section>
+
+<!-- CLOSING -->
+<section class="allme" aria-labelledby="allme-title">
+  <p class="allme__label">${esc(d.closing.label)}</p>
+  <h2 class="allme__title" id="allme-title">${d.closing.lines.map((l, k) => `<span class="allme__l allme__l--${k}">${esc(l)}</span>`).join('')}</h2>
+  <p class="allme__text">${esc(d.closing.text)}</p>
+</section>`;
+  };
+
   // The closing contact block (home + project pages): wing lit by the cursor, letters lean in.
   const contactBlock = (L, extra = '') => {
     const h = site.home;
@@ -506,7 +594,11 @@ ${contactBlock(L)}
         path: 'about.html',
         title: `About — ${site.name}`,
         pageClass: 'page-about',
+        styles: ['about.css'],
+        scripts: ['about.js'],
         body: `
+${identityUnboxed(a.identity, A)}
+
 <section class="about">
   <div class="about__photos">
     <div class="stack" data-cursor="Shuffle" role="button" tabindex="0" aria-label="Shuffle photos">
@@ -516,7 +608,7 @@ ${contactBlock(L)}
   </div>
   <div class="about__text">
     <p class="eyebrow">Meet the designer</p>
-    <h1 class="page-title page-title--sm">${esc(site.fullName)}</h1>
+    <h2 class="page-title page-title--sm">${esc(site.fullName)}</h2>
     <p class="lead">${esc(a.intro)}</p>
     <blockquote class="quote">“${esc(a.philosophy)}”</blockquote>
     ${a.bio.map((b) => `<p>${esc(b)}</p>`).join('\n    ')}
