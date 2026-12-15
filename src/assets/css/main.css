@@ -214,13 +214,27 @@ p { margin: 0 0 1em; }
 }
 .menu[hidden] { display: grid !important; visibility: hidden; }
 .menu.is-open { clip-path: circle(150vmax at 110px 36px); visibility: visible; }
-/* Black-and-white wing photo; hovering an item floods the page with that item's colour */
-.menu__bg { position: absolute; inset: 0; z-index: -1; background: #111 url('../img/ui/menu-wing.webp') center / cover; }
-.menu__bg::after { content: ""; position: absolute; inset: 0; background: var(--menu-bg, transparent); mix-blend-mode: multiply; opacity: 0; transition: opacity .35s, background-color .35s; }  /* colour over the B/W wing: the pattern stays visible */
+/* Same treatment as the home box and the Work page: a palette colour with a soft spotlight,
+   a warm glow from the top, and the wing pattern printed tone-on-tone (multiply, low opacity).
+   Hovering an item swaps the colour underneath; the pattern stays. */
+.menu__bg {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden;
+  background-color: var(--menu-bg, #111);
+  transition: background-color .35s;
+}
+/* resting: the original black-and-white wing photo */
+.menu__bg::before { content: ""; position: absolute; inset: 0; background: url('../img/ui/menu-wing.webp') center / cover; transition: opacity .35s; }
+/* hovering an item: the palette colour with a warm glow from the top and a soft spotlight,
+   the wing printed tone-on-tone over it (same treatment as the home box and the Work page) */
+.menu__bg::after {
+  content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .35s;
+  background: linear-gradient(180deg, var(--menu-top, transparent), transparent 32%), radial-gradient(70% 60% at 50% 45%, rgba(255, 255, 255, .2), transparent 70%);
+}
+.menu[data-hover] .menu__bg::before { mix-blend-mode: multiply; opacity: .22; }
 .menu[data-hover] .menu__bg::after { opacity: 1; }
-.menu[data-hover="green"] { --menu-bg: var(--c-pink); --menu-ink: var(--c-green); }
-.menu[data-hover="yellow"] { --menu-bg: var(--c-green); --menu-ink: var(--c-yellow); }
-.menu[data-hover="blue"] { --menu-bg: var(--c-yellow); --menu-ink: var(--c-blue); }
+.menu[data-hover="green"] { --menu-bg: #E63D85; --menu-top: rgba(245, 166, 35, .6); --menu-ink: var(--c-green); }
+.menu[data-hover="yellow"] { --menu-bg: #45A148; --menu-top: rgba(130, 200, 65, .55); --menu-ink: var(--c-yellow); }
+.menu[data-hover="blue"] { --menu-bg: #F8E74B; --menu-top: rgba(245, 166, 35, .5); --menu-ink: var(--c-blue); }
 .menu__list { list-style: none; margin: 0; padding: 0 0 2vh; align-self: end; }
 .menu__item[data-color="green"] { --glow: var(--c-green); }
 .menu__item[data-color="yellow"] { --glow: var(--c-yellow); }
@@ -234,12 +248,15 @@ p { margin: 0 0 1em; }
   transition: color .3s, text-shadow .3s, transform .5s var(--out);
 }
 .menu[data-hover] .menu__item a { color: rgba(255, 255, 255, .75); text-shadow: .05em .06em 0 rgba(29, 15, 23, .35); }
+/* light backgrounds (candy, yellow): the resting items and footer turn ink so they stay readable */
+.menu[data-hover="blue"] .menu__item a { color: rgba(29, 15, 23, .28); text-shadow: none; }
+.menu[data-hover="blue"] .menu__foot, .menu[data-hover="blue"] .menu__num { color: #1D0F17; }
 .menu[data-hover] .menu__item a:hover, .menu[data-hover] .menu__item a:focus-visible { color: var(--menu-ink); text-shadow: .05em .06em 0 #1D0F17; transform: translateX(1.5vw); }
 .menu__sticker { width: clamp(70px, 6.6vw, 112px); height: auto; transform: rotate(-8deg); transition: transform .5s var(--spring); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
 .menu__item a:hover .menu__sticker, .menu__item a:focus-visible .menu__sticker { animation: wiggle .7s var(--spring); transform: rotate(6deg) scale(1.12); }
 .menu__num { font-size: 14px; letter-spacing: .04em; align-self: flex-start; margin-top: 1.4vw; opacity: .8; text-shadow: none; }
 .menu__foot { display: flex; justify-content: space-between; font: 700 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: #fff; }
-.menu[data-hover] .menu__foot { color: #fff; }
+.menu[data-hover]:not([data-hover="blue"]) .menu__foot { color: #fff; }
 .menu__close {
   position: absolute; top: 28px; right: var(--pad);
   padding: 14px 20px; border-radius: 999px; background: var(--ink); color: var(--paper);
@@ -300,8 +317,9 @@ body.menu-open { overflow: hidden; }
 .card__title { font: 800 clamp(1.1rem, 1.7vw, 1.8rem)/1.05 var(--display); text-transform: uppercase; grid-column: 2; min-width: 0; }
 .card__sub { grid-column: 2; margin: 6px 0 12px; font: 400 13px/1.6 var(--display); }
 /* tags: tiny lowercase words in the bottom-left corner, no pill frames */
-.card__tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 12px; list-style: none; margin: 4px 0 0; padding: 0; }
-.card__tags li { font: 400 10px/1.6 var(--display); text-transform: lowercase; letter-spacing: .04em; opacity: .75; }
+.card__tags { grid-column: 1 / -1; display: block; text-wrap: balance; list-style: none; margin: 4px 0 0; padding: 0; font: 400 10px/1.7 var(--display); }
+.card__tags li { display: inline-block; white-space: nowrap; margin-right: 12px; text-transform: lowercase; letter-spacing: .04em; opacity: .8; }
+.card__tags li:last-child { margin-right: 0; }
 .card__arrow {
   grid-column: 3; grid-row: 1 / span 2;
   display: grid; flex-shrink: 0; place-items: center; width: 46px; height: 46px; border-radius: 50%;
@@ -309,13 +327,14 @@ body.menu-open { overflow: hidden; }
   transition: transform .6s var(--spring), background-color .3s;
 }
 .card:hover .card__arrow { transform: scale(1.1); background: var(--magenta); color: #fff; }
-.card--magenta { --accent: var(--magenta); color: var(--paper); }
-.card--lime { --accent: var(--lime); }
-.card--green { --accent: var(--green); color: #fff; }
-.card--blue { --accent: var(--baby); }
-.card--pink { --accent: var(--candy); }
-.card--yellow { --accent: var(--yellow); }
-.card--orange { --accent: var(--tangerine); }
+/* Each box is a colour pair: the frame in one tone, the words in the same family, darker or lighter */
+.card--magenta { --accent: var(--magenta); color: color-mix(in srgb, #F7D2E5 55%, #fff); }
+.card--pink { --accent: var(--candy); color: color-mix(in srgb, #E63D85 85%, #1D0F17); }
+.card--lime { --accent: var(--lime); color: color-mix(in srgb, #45A148 55%, #1D0F17); }
+.card--green { --accent: var(--green); color: color-mix(in srgb, #82C841 30%, #fff); }
+.card--blue { --accent: var(--baby); color: color-mix(in srgb, #5299D3 65%, #1D0F17); }
+.card--yellow { --accent: var(--yellow); color: color-mix(in srgb, #F5A623 60%, #1D0F17); }
+.card--orange { --accent: var(--tangerine); color: color-mix(in srgb, #E63D85 50%, #1D0F17); }
 .bento--all .bento__2 .card__sub, .bento--all .bento__3 .card__sub, .bento--all .bento__4 .card__sub { display: none; }
 .bento--all .bento__2 .card__tags li:nth-child(n+3), .bento--all .bento__3 .card__tags li:nth-child(n+3), .bento--all .bento__4 .card__tags li:nth-child(n+3) { display: none; }
 .card.is-hidden { display: none; }
@@ -491,3 +510,5 @@ body.menu-open { overflow: hidden; }
    and one fixed line-height per paragraph. JS adds a no-break space before the last word too. ---------- */
 p, li, figcaption, blockquote, dd { text-wrap: pretty; }
 h1, h2, h3, h4 { text-wrap: balance; }
+/* lighter print on the light hover colours, so yellow and candy stay clean (no olive cast) */
+.menu[data-hover="blue"] .menu__bg::before { opacity: .12; }

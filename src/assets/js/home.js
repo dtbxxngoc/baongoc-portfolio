@@ -500,9 +500,12 @@
   const pbSections = $$('.pb');
   const pbLayers = $$('.pbb');
   function renderBackdrop() {
-    const enter = pbSections.map((el) => clamp((innerHeight * 0.75 - el.getBoundingClientRect().top) / (innerHeight * 0.55)));
+    // quick hand-over: the next section's backdrop takes over within ~30% of a screen of scrolling
+    const enter = pbSections.map((el) => clamp((innerHeight * 0.95 - el.getBoundingClientRect().top) / (innerHeight * 0.3)));
+    // layers are stacked in page order, so the incoming one simply covers the outgoing one:
+    // the outgoing layer stays fully opaque underneath (no see-through moment, nothing fades out)
     pbLayers.forEach((layer, i) => {
-      const o = enter[i] * (1 - (enter[i + 1] || 0));
+      const o = (enter[i + 1] || 0) >= 1 ? 0 : enter[i];
       layer.style.setProperty('--o', o.toFixed(3));
       layer.style.visibility = o < 0.002 ? 'hidden' : 'visible';
     });

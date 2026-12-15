@@ -22,9 +22,120 @@ export function pages({ site, projects, clean, svg }) {
 
   const logo = inlineSvg(svg('logo-lockup'), 'lg', 'class="logo-svg" role="img" aria-label="Bao Ngoc — Designed to dominate"');
   const BUILD = Date.now().toString(36);
+  // outer contour of the BN symbol: the 'look closer' window on project pages
+  const logoShape = (svg('logo-mask').match(/ d="([^"]+)"/) || [])[1] || '';
   const butterflyPath = (svg('butterfly-pink').match(/<path[^>]*?d="([^"]+)"/) || [])[1];
   const butterfly = (cls = '') =>
     `<svg class="${cls}" viewBox="0 0 966 965" aria-hidden="true"><path d="${butterflyPath}"/></svg>`;
+
+  // ABOUT — "Identity Unboxed": one doll-box component, six data-driven editions.
+  // The edition shown first (data.default) is rendered on the server so it works without JS;
+  // about.js swaps every part in place from the JSON below.
+  const identityUnboxed = (d, A) => {
+    const E = d.editions, cur = E[d.default], n = E.length;
+    const pad2 = (k) => String(k).padStart(2, '0');
+    const crop = (src, it) => `style="--src:url('${src}');--x:${it.x};--y:${it.y};--z:${it.z}"`;
+    const mascotSrc = (e) => A(`img/editions/${e.mascot}.webp`);
+    const cssSrc = (e) => `../img/editions/${e.mascot}.webp`; // url() in a CSS variable resolves against about.css
+    const photoSrc = (e) => A(`img/photos/${e.photo}.webp`);
+    const pal = (e) => `--bg:${e.palette.bg};--panel:${e.palette.panel};--ac:${e.palette.accent};--ink:${e.palette.ink}`;
+    const data = E.map((e) => ({ ...e, mascotSrc: mascotSrc(e), photoSrc: photoSrc(e) }));
+    const star = '<svg class="iu-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg>';
+    return `
+<!-- INTRO -->
+<section class="me" aria-labelledby="me-title">
+  <p class="me__label">${esc(d.collection)} · Vol. 01</p>
+  <h1 class="me__title" id="me-title" aria-label="${esc(d.intro.title)}"><span>Me, in</span><span>every form.</span></h1>
+  <p class="me__p me__p--l">${esc(d.intro.text[0])}</p>
+  <div class="me__p me__p--r"><p>${esc(d.intro.text[1])}</p><a class="me__cue" href="#identity">${esc(d.intro.cue)} <span aria-hidden="true">↓</span></a></div>
+</section>
+
+<!-- IDENTITY UNBOXED -->
+<section class="iu" id="identity" aria-label="${esc(d.title)} — ${esc(d.collection)}">
+  <div class="iu__box">
+    <span class="iu__hanger" aria-hidden="true"></span>
+    <header class="iu__top">
+      <span class="iu__logo">${inlineSvg(svg('symbol-green-pink'), 'iu', 'aria-hidden="true"')}</span>
+      <div class="iu__brand">
+        <p class="iu__collection">${esc(d.collection)}</p>
+        <h2 class="iu__title">${esc(d.title)}</h2>
+        <p class="iu__tagline">${esc(d.tagline)}</p>
+      </div>
+      <p class="iu__badge"><span>Edition</span><strong data-f="num">${cur.number}</strong><span>of ${pad2(n)}</span></p>
+    </header>
+    <p class="iu__side" aria-hidden="true">Designed to dominate ${star} Collect all ${n} ${star} BN-2026</p>
+
+    <div class="iu__window" style="${pal(cur)}">
+      <div class="iu__profile">
+        <p class="iu__ed">Edition <span data-f="num">${cur.number}</span> / ${pad2(n)}</p>
+        <h3 class="iu__name" data-f="name" aria-live="polite">${esc(cur.name)}</h3>
+        <p class="iu__line" data-f="tagline">${esc(cur.tagline)}</p>
+        <div class="iu__photo-row">
+          <button class="iu__arrow iu__arrow--prev" type="button" aria-label="Previous edition"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1 3 6l5 5"/></svg></button>
+          <figure class="iu__photo"><div class="iu__card"><img data-f="photo" src="${photoSrc(cur)}" alt="${esc(site.fullName)} — ${esc(cur.name)} look" width="600" height="760"></div><figcaption>Player photo · <span data-f="num">${cur.number}</span></figcaption></figure>
+          <button class="iu__arrow iu__arrow--next" type="button" aria-label="Next edition"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 1 5 5-5 5"/></svg></button>
+        </div>
+        <dl class="iu__facts">
+          <div><dt>Style</dt><dd data-f="style">${esc(cur.style)}</dd></div>
+          <div><dt>Energy</dt><dd data-f="energy">${esc(cur.energy)}</dd></div>
+          <div><dt>Signature</dt><dd data-f="signature">${esc(cur.signature)}</dd></div>
+        </dl>
+        <div class="iu__lower">
+        <p class="iu__desc" data-f="desc">${esc(cur.desc)}</p>
+        <div class="iu__inventory">
+        <p class="iu__inv-label">Inventory</p>
+        <ul class="iu__inv" data-f="inventory">${cur.inventory.map((it) => `<li class="iu__item" tabindex="0" ${crop(cssSrc(cur), it)}><span class="iu__tip">${esc(it.name)}</span></li>`).join('')}</ul>
+        </div>
+        </div>
+      </div>
+      <div class="iu__stage">
+        <span class="iu__glare" aria-hidden="true"></span>
+        <svg class="iu__lines" aria-hidden="true"></svg>
+        <div class="iu__doll"><img class="iu__mascot is-on" data-f="mascot" src="${mascotSrc(cur)}" alt="${esc(cur.name)} — 2D mascot of ${esc(site.fullName)}" width="990" height="1400"></div>
+        <span class="iu__platform" aria-hidden="true"></span>
+        <div class="iu__details" data-f="details" aria-hidden="true"></div>
+        <p class="iu__hint" aria-hidden="true">Swipe to switch</p>
+      </div>
+    </div>
+
+    <footer class="iu__select">
+      <p class="iu__select-label">${esc(d.select)}</p>
+      <div class="iu__thumbs" role="tablist" aria-label="${esc(d.select)}">${E.map((e, k) => `<button class="iu__thumb${k === d.default ? ' is-active' : ''}" type="button" role="tab" aria-selected="${k === d.default}" tabindex="${k === d.default ? 0 : -1}" data-k="${k}" style="--bg:${e.palette.bg};--src:url('${cssSrc(e)}')"><span class="iu__thumb-face" aria-hidden="true"></span><span class="iu__thumb-num">${e.number}</span><span class="iu__thumb-name">${esc(e.name)}</span></button>`).join('')}</div>
+    </footer>
+    ${star.replace('iu-star', 'iu-star iu-star--a')}${star.replace('iu-star', 'iu-star iu-star--b')}${star.replace('iu-star', 'iu-star iu-star--c')}
+  </div>
+  <script type="application/json" id="iu-data">${JSON.stringify({ default: d.default, editions: data }).replace(/</g, '\\u003c')}</script>
+</section>
+
+<!-- CLOSING -->
+<section class="allme" aria-labelledby="allme-title">
+  <p class="allme__label">${esc(d.closing.label)}</p>
+  <h2 class="allme__title" id="allme-title">${d.closing.lines.map((l, k) => `<span class="allme__l allme__l--${k}">${esc(l)}</span>`).join('')}</h2>
+  <p class="allme__text">${esc(d.closing.text)}</p>
+</section>`;
+  };
+
+  // The closing contact block (home + project pages): wing lit by the cursor, letters lean in.
+  const contactBlock = (L, extra = '') => {
+    const h = site.home;
+    return `<section class="hcontact${extra}" aria-label="Contact">
+  <div class="hcontact__bg" aria-hidden="true"></div>
+  <div class="hcontact__glow" aria-hidden="true"></div>
+  <h2 class="hcontact__title" aria-label="${esc(h.contact.title.join(' '))}">${h.contact.title
+    .map((line) => `<span class="hl" aria-hidden="true">${line.split(' ').map((w) => `<span class="hw${w.toLowerCase() === h.contact.accent.toLowerCase() ? ' is-accent' : ''}">${[...w].map((ch) => `<span class="ch">${esc(ch)}</span>`).join('')}</span>`).join(' ')}</span>`)
+    .join('')}</h2>
+  <p class="hcontact__text rv">${esc(h.contact.text)}</p>
+  <a class="hcontact__cta" href="${L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
+  <div class="hcontact__row rv">
+    <ul class="hcontact__links">
+      ${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}
+      <li><a href="mailto:${esc(site.email)}">Email</a></li>
+    </ul>
+    <p class="hcontact__tag">${esc(h.contact.tagline)}</p>
+    <p class="hcontact__copy">${esc(h.contact.copyright)}</p>
+  </div>
+</section>`;
+  };
 
   const layout = ({ depth, path, title, description, body, pageClass, scripts = [], styles = [] }) => {
     const L = link(depth);
@@ -238,7 +349,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
       </div>
     </div>
     <ul class="skills-front" aria-hidden="true">
-      ${h.skills.filter((k) => k.front).map((k) => `<li class="sk sk--front sk--${k.a}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${skDesc(k)}${esc(k.t)}</li>`).join('\n      ')}
+      ${h.skills.filter((k) => k.front).map((k) => `<li class="sk sk--front sk--${k.a}${k.pin ? ` sk--pin${k.pin}` : ''}" style="--x:${k.x};--y:${k.y};--s:${k.s}">${skDesc(k)}${esc(k.t)}</li>`).join('\n      ')}
     </ul>
     <div class="j-flat" aria-hidden="true">
       <p class="jf-based"><small>${esc(h.presence.label)}</small>${h.based.map((b) => `<span>${esc(b)}</span>`).join('')}</p>
@@ -348,23 +459,7 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
 </section>
 
 <!-- 07 Contact — wing lit by the cursor, letters lean towards it -->
-<section class="hcontact pb" aria-label="Contact">
-  <div class="hcontact__bg" aria-hidden="true"></div>
-  <div class="hcontact__glow" aria-hidden="true"></div>
-  <h2 class="hcontact__title" aria-label="${esc(h.contact.title.join(' '))}">${h.contact.title
-    .map((line) => `<span class="hl" aria-hidden="true">${line.split(' ').map((w) => `<span class="hw${w.toLowerCase() === h.contact.accent.toLowerCase() ? ' is-accent' : ''}">${[...w].map((ch) => `<span class="ch">${esc(ch)}</span>`).join('')}</span>`).join(' ')}</span>`)
-    .join('')}</h2>
-  <p class="hcontact__text rv">${esc(h.contact.text)}</p>
-  <a class="hcontact__cta" href="${L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
-  <div class="hcontact__row rv">
-    <ul class="hcontact__links">
-      ${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}
-      <li><a href="mailto:${esc(site.email)}">Email</a></li>
-    </ul>
-    <p class="hcontact__tag">${esc(h.contact.tagline)}</p>
-    <p class="hcontact__copy">${esc(h.contact.copyright)}</p>
-  </div>
-</section>
+${contactBlock(L, ' pb')}
 `,
       })
     );
@@ -430,35 +525,57 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
         title: `${p.title} — ${site.name}`,
         description: p.summary,
         pageClass: `page-project theme-${p.color}`,
+        styles: ['project.css'],
+        scripts: ['project.js'],
         body: `
 <article class="project">
-  <header class="project__hero">
-    <a class="back" href="${L('work')}">← All work</a>
-    <p class="eyebrow">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')} · ${esc(p.category)}</p>
-    <h1 class="project__title">${esc(p.title)}</h1>
-    <p class="project__sub">${esc(p.subtitle || '')}</p>
-  </header>
-  <div class="project__cover"><img src="${A(`img/projects/${p.cover}`)}" alt="${esc(p.title)} cover"></div>
+  <!-- FOCUS — the cover sits behind a frosted plastic sheet; a window in the shape of the BN logo
+       follows the cursor, so the visitor has to look closer to see the work. -->
+  <section class="focus card--${p.color}" aria-label="${esc(p.title)}">
+    <div class="focus__blur" style="background-image:url('${A(`img/projects/${p.cover}`)}')" aria-hidden="true"></div>
+    <div class="focus__frames" data-src="${A(`img/projects/${p.cover}`)}" data-shape="${logoShape}" aria-hidden="true"></div>
+    <header class="focus__head">
+      <p class="focus__eyebrow">${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')} · ${esc(p.category)}</p>
+      <h1 class="focus__title">${esc(p.title)}</h1>
+      <p class="focus__sub">${esc(p.subtitle || '')}</p>
+    </header>
+    <a class="focus__back" href="${L('work')}">All work</a>
+    <p class="focus__hint" aria-hidden="true">Move to look closer</p>
+  </section>
   <div class="project__body">
     <dl class="project__meta">
       ${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}
     </dl>
     <div class="project__text">
       <p class="lead">${esc(p.summary)}</p>
-      <p class="todo">Case study in progress — brief, process and outcome coming soon.</p>
     </div>
   </div>
-  <div class="gallery">
+  <div class="gallery gallery--masonry">
     ${p.images
-      .filter((img) => img !== p.cover)
+      .filter((img) => img !== p.cover || p.images.length < 3)
       .map((img, k) => `<figure class="gallery__item"><img src="${A(`img/projects/${img}`)}" alt="${esc(p.title)} — image ${k + 1}" loading="lazy"></figure>`)
       .join('\n    ')}
   </div>
-  <nav class="pager" aria-label="More projects">
-    <a class="pager__prev" href="${L(`work/${prev.slug}`)}"><span class="eyebrow">Previous</span><span class="pager__title">${esc(prev.title)}</span></a>
-    <a class="pager__next card--${next.color}" href="${L(`work/${next.slug}`)}" data-cursor="Next"><span class="eyebrow">Next project</span><span class="pager__title">${esc(next.title)} →</span></a>
+  <!-- SHELF — more work, like a row of book spines on a dark shelf; flows straight into the contact block -->
+  <nav class="shelf" aria-label="More projects">
+    <div class="shelf__top">
+      <p>More work</p>
+      <p>${String(projects.length).padStart(2, '0')} projects · ${esc(site.location)}</p>
+      <a href="${L(`work/${prev.slug}`)}">← Previous · ${esc(prev.title)}</a>
+      <a href="${L(`work/${next.slug}`)}">Next · ${esc(next.title)} →</a>
+    </div>
+    <div class="shelf__main">
+      <div class="shelf__copy">
+        <p class="shelf__year">2022–26</p>
+        <a class="shelf__next" href="${L(`work/${next.slug}`)}" data-cursor="Next"><span class="shelf__kicker">Next up /</span><span class="shelf__title">${esc(next.title)}</span></a>
+      </div>
+      <ul class="shelf__books">
+        ${projects.map((q, k) => `<li class="book card--${q.color}${q.slug === p.slug ? ' is-here' : ''}" style="--h:${[86, 92, 96, 80, 88, 72, 84, 76][k % 8]}%;--w:${[58, 66, 62, 58, 56, 54, 60, 52][k % 8]}px"><a href="${L(`work/${q.slug}`)}" ${q.slug === p.slug ? 'aria-current="page"' : ''} data-cursor="Open"><span class="book__num">${String(k + 1).padStart(2, '0')}</span><span class="book__title">${esc(q.title)}</span><span class="book__cat">${esc(q.category)}</span></a></li>`).join('')}
+      </ul>
+    </div>
   </nav>
 </article>
+${contactBlock(L)}
 `,
       })
     );
@@ -469,57 +586,57 @@ ${scripts.map((s) => `<script src="${A(`js/${s}`)}?v=${BUILD}" defer></script>`)
     const depth = 0;
     const A = asset(depth);
     const a = site.about;
-    const photos = ['silver_full', 'pink_lace', 'subway', 'fur_hat', 'aodai', 'silver_close'];
+    const L = link(depth);
     out.push(
       layout({
         depth,
         path: 'about.html',
         title: `About — ${site.name}`,
         pageClass: 'page-about',
+        styles: ['project.css', 'about.css'],
+        scripts: ['about.js', 'project.js'],
         body: `
-<section class="about">
-  <div class="about__photos">
-    <div class="stack" data-cursor="Shuffle" role="button" tabindex="0" aria-label="Shuffle photos">
-      ${photos.map((ph, i) => `<img class="stack__img" src="${A(`img/photos/${ph}.webp`)}" alt="Portrait of ${esc(site.fullName)}" style="--k:${i}" loading="${i < 2 ? 'eager' : 'lazy'}">`).join('\n      ')}
+${identityUnboxed(a.identity, A)}
+
+<!-- MEET THE DESIGNER — poster layout on the ink texture -->
+<section class="meet" aria-labelledby="meet-title">
+  <div class="meet__bg" aria-hidden="true"></div>
+  <blockquote class="meet__quote"><p class="meet__q">“${esc(a.philosophy)}”</p><p>${esc(a.intro)}</p></blockquote>
+  <h2 class="meet__title" id="meet-title"><span>Meet</span><span>the</span><span>designer</span></h2>
+  <p class="meet__name"><span>Name</span>${esc(site.fullName)}</p>
+  <ul class="meet__facts">
+    <li><span>Role</span>${esc(site.role)}</li>
+    <li><span>Based</span>${esc(site.location)}</li>
+    <li><span>Vibe</span>${a.personality.map((t) => esc(t.title)).join(' · ')}</li>
+  </ul>
+  <div class="meet__bio">${a.bio.map((b) => `<p>${esc(b)}</p>`).join('')}</div>
+  <img class="meet__sticker meet__sticker--a" src="${A('img/ui/sticker_think_yellow.webp')}" alt="" width="140" height="140" loading="lazy">
+  <img class="meet__sticker meet__sticker--b" src="${A('img/ui/sticker_wow_green.webp')}" alt="" width="140" height="140" loading="lazy">
+  <img class="meet__sticker meet__sticker--c" src="${A('img/ui/sticker_shrug_blue.webp')}" alt="" width="140" height="140" loading="lazy">
+</section>
+
+<!-- USER MANUAL — the spec sheet and personality tags, sealed in a clear plastic sleeve -->
+<section class="spec" aria-labelledby="spec-title">
+  <div class="spec__sleeve">
+    <div class="spec__card">
+      <span class="spec__tab">User manual</span>
+      <div class="spec__main">
+        <h2 class="spec__title" id="spec-title">Specifications</h2>
+        <dl class="spec__list">
+          ${a.manual.map((m) => `<div><dt>${esc(m.key)}</dt><dd>${esc(m.value)}</dd></div>`).join('\n          ')}
+        </dl>
+        <p class="spec__fine">Contents: 1 designer · Assembly not required · Ages 0–99</p>
+      </div>
+      <ul class="spec__tags">
+        ${a.personality.map((t, i) => `<li class="spec__tagc spec__tagc--${t.color}"><span class="spec__num">0${i + 1}</span><strong>${esc(t.title)}</strong><span>${esc(t.text)}</span></li>`).join('\n        ')}
+      </ul>
+      <img class="spec__sticker" src="${A('img/ui/sticker_green.webp')}" alt="" width="120" height="120" loading="lazy">
     </div>
-    <p class="stack__hint">Click to shuffle</p>
-  </div>
-  <div class="about__text">
-    <p class="eyebrow">Meet the designer</p>
-    <h1 class="page-title page-title--sm">${esc(site.fullName)}</h1>
-    <p class="lead">${esc(a.intro)}</p>
-    <blockquote class="quote">“${esc(a.philosophy)}”</blockquote>
-    ${a.bio.map((b) => `<p>${esc(b)}</p>`).join('\n    ')}
+    <span class="spec__plastic" aria-hidden="true"></span>
   </div>
 </section>
 
-${marquee(site.home.marquee)}
-
-<section class="traits">
-  ${a.personality
-    .map(
-      (t, i) => `<article class="trait trait--${t.color}" style="--i:${i}">
-    <span class="trait__num">0${i + 1}</span>
-    <h2 class="trait__title">${esc(t.title)}</h2>
-    <p>${esc(t.text)}</p>
-  </article>`
-    )
-    .join('\n  ')}
-</section>
-
-<section class="manual">
-  <div class="manual__card">
-    <div class="manual__head">
-      <span class="eyebrow">User manual</span>
-      <img src="${A('img/ui/sticker_green.webp')}" alt="" width="120" height="120" class="manual__sticker">
-    </div>
-    <h2 class="section-title">Specifications</h2>
-    <dl class="manual__list">
-      ${a.manual.map((m) => `<div><dt>${esc(m.key)}</dt><dd>${esc(m.value)}</dd></div>`).join('\n      ')}
-    </dl>
-    <p class="manual__fine">Contents: 1 designer · Assembly not required · Ages 0–99</p>
-  </div>
-</section>
+${contactBlock(L)}
 `,
       })
     );

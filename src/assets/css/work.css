@@ -9,7 +9,7 @@
 
 .wk { position: fixed; inset: 0; z-index: 1; }
 .wk__view {
-  position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none;
+  position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
   /* inside of the doll box: hot pink, the B/W wing pattern multiplied in, a soft spotlight */
   background:
     radial-gradient(70% 60% at 50% 40%, rgba(200, 255, 200, .25), transparent 70%),
@@ -21,9 +21,7 @@
 }
 .wk__view.is-drag { cursor: grabbing; }
 
-/* the world: Pinterest-style masonry. work.js drops each item into the shortest column,
-   then stretches the last picture in each column so every column ends on one line —
-   equal columns, equal gaps, no holes. */
+/* the shelf: Pinterest-style masonry laid out by work.js (bounded, columns end on one line) */
 .wk__world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .wk__world::before { /* dotted shelf grid so movement reads */
   content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .3;
@@ -81,10 +79,10 @@
 .wk__fill { position: absolute; border-radius: var(--radius); display: grid; place-items: end start; padding: 14px 16px; overflow: hidden; box-sizing: border-box;
   box-shadow: 0 16px 36px rgba(29, 15, 23, .18); pointer-events: none; }
 .wk__fill span { font: 400 10px/1.6 var(--display); letter-spacing: .04em; text-transform: lowercase; }
-.wk__fill--yellow { background: #F8E74B; color: #1D0F17; }
-.wk__fill--magenta { background: #E63D85; color: #fff; }
-.wk__fill--blue { background: #5299D3; color: #fff; }
-.wk__fill--candy { background: #F7D2E5; color: #E63D85; }
-.wk__fill--tangerine { background: #F5A623; color: #1D0F17; }
-.wk__fill--baby { background: #BDE3F8; color: #5299D3; }
+.wk__fill--yellow { background: #F8E74B; color: color-mix(in srgb, #F5A623 60%, #1D0F17); }
+.wk__fill--magenta { background: #E63D85; color: color-mix(in srgb, #F7D2E5 55%, #fff); }
+.wk__fill--baby { background: #BDE3F8; color: color-mix(in srgb, #5299D3 65%, #1D0F17); }
+.wk__fill--candy { background: #F7D2E5; color: color-mix(in srgb, #E63D85 85%, #1D0F17); }
+.wk__fill--tangerine { background: #F5A623; color: color-mix(in srgb, #E63D85 50%, #1D0F17); }
+.wk__fill--lime { background: #82C841; color: color-mix(in srgb, #45A148 55%, #1D0F17); }
 .wk__card .card__meta { padding: 16px 16px 14px; }

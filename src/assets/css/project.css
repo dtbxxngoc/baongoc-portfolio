@@ -1,0 +1,140 @@
+/* =====================================================
+   PROJECT — focus hero, case study, masonry gallery, pager, contact
+   ===================================================== */
+.page-project main { padding-top: 0; }
+.page-project .footer { display: none; }
+
+/* FOCUS: the cover behind frosted glass; sharp selection frames let you look closer */
+.focus { position: relative; height: 100vh; min-height: 560px; overflow: hidden; isolation: isolate; background: var(--accent); color: #fff; }
+.focus__blur { position: absolute; inset: -6%; background-size: cover; background-position: center; filter: blur(34px) saturate(1.2) brightness(1.04); }
+/* the plastic sheet: milky, softly glossy, with a fine grain and two long reflections */
+.focus::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, .22) 26%, rgba(255, 255, 255, .04) 33%, transparent 40%, transparent 62%, rgba(255, 255, 255, .14) 70%, transparent 78%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px,
+    rgba(255, 255, 255, .16);
+}
+.focus::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 50%, rgba(29, 15, 23, .4)); }
+.focus__frames { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* the window: the sharp cover, cut out in the shape of the BN logo */
+.fr { position: absolute; left: 0; top: 0; background-repeat: no-repeat; will-change: transform;
+  -webkit-mask: url('../img/ui/logo-mask.svg') center / 100% 100% no-repeat; mask: url('../img/ui/logo-mask.svg') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 14px 28px rgba(29, 15, 23, .25)); }
+.fr__line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fr__line path { fill: none; stroke: #F8E74B; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.focus__head { position: absolute; z-index: 3; left: var(--pad); bottom: 7vh; max-width: min(70vw, 1100px); pointer-events: none; text-shadow: 0 2px 18px rgba(29, 15, 23, .35); }
+.focus__eyebrow { margin: 0 0 1.2em; font: 800 11px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: #F8E74B; text-shadow: none; }
+.focus__title { margin: 0; font: 800 clamp(2.6rem, 7vw, 8rem)/.92 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.focus__title .lt { display: inline-block; opacity: 0; transform: translateY(.5em) rotate(6deg); animation: lt-in .8s cubic-bezier(.77, 0, .18, 1) forwards; animation-delay: calc(.2s + var(--c) * 35ms); }
+@keyframes lt-in { to { opacity: 1; transform: none; } }
+.focus__sub { margin: .8em 0 0; font: 400 clamp(12px, 1.05vw, 17px)/1.5 var(--display); }
+.focus__back { position: absolute; z-index: 3; right: var(--pad); bottom: 7vh; padding: 12px 20px; border-radius: 999px; box-shadow: inset 0 0 0 2px #F8E74B; color: #E63D85; background: rgba(255, 255, 255, .0);
+  font: 800 11px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; color: #fff; transition: transform .3s var(--out), background-color .3s, color .3s; }
+.focus__back:hover { transform: scale(1.06); background: #E63D85; color: #F8E74B; box-shadow: inset 0 0 0 2px #E63D85; }
+.focus__hint { position: absolute; z-index: 3; left: 50%; top: clamp(96px, 13vh, 130px); transform: translateX(-50%); margin: 0; font: 800 10px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
+
+/* case study text: tighter rhythm */
+.page-project .project__body { padding: 9vh var(--pad) 6vh; gap: 6vw; }
+.page-project .project__meta { gap: 14px; }
+.page-project .project__meta dt { margin-bottom: 4px; }
+.page-project .project__meta dd { font-size: 16px; line-height: 1.35; }
+.page-project .project__text .lead { line-height: 1.45; }
+
+/* gallery: Pinterest-style columns, no frames; scroll down */
+.gallery--masonry { display: block; columns: 2; column-gap: 24px; padding: 0 var(--pad) 10vh; }
+.gallery--masonry .gallery__item { break-inside: avoid; margin: 0 0 24px; box-shadow: none; background: none; border-radius: var(--radius); }
+.gallery--masonry .gallery__item img { display: block; width: 100%; height: auto; border: 0; border-radius: var(--radius); box-shadow: 0 16px 36px rgba(29, 15, 23, .14); }
+
+/* SHELF: dark, thin rules, big light type on the left, project spines on the right.
+   Same background as the contact block below, so the two read as one closing section. */
+.shelf { background: #0b0006; color: #F7D2E5; padding: 0 var(--pad); }
+.shelf__top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2vw; padding: 3vh 0 2.4vh; border-bottom: 1px solid rgba(247, 210, 229, .2);
+  font: 800 11px/1.5 var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.shelf__top p, .shelf__top a { margin: 0; color: #F7D2E5; }
+.shelf__top a:last-child { text-align: right; }
+.shelf__top a:hover { color: #F8E74B; }
+.shelf__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4vw; border-bottom: 1px solid rgba(247, 210, 229, .2); }
+.shelf__copy { display: grid; align-self: stretch; grid-template-rows: auto 1fr; }
+.shelf__year { margin: 0; padding: 4vh 0; border-bottom: 1px solid rgba(247, 210, 229, .2); font: 400 clamp(3rem, 7.4vw, 8.5rem)/.9 var(--display); color: #F7D2E5; letter-spacing: -.01em; }
+.shelf__next { display: grid; align-content: end; gap: .3em; padding: 4vh 0 5vh; }
+.shelf__kicker { font: 800 12px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #F8E74B; }
+.shelf__title { font: 800 clamp(2.4rem, 5.6vw, 6.4rem)/.95 var(--display); text-transform: uppercase; color: #F7D2E5; transition: color .3s, transform .5s var(--out); transform-origin: left bottom; }
+.shelf__next:hover .shelf__title { color: #E63D85; transform: scale(1.02); }
+/* the spines */
+.shelf__books { list-style: none; margin: 0; padding: 6vh 0 0; height: clamp(320px, 48vh, 520px); display: flex; align-items: flex-end; gap: 8px; }
+.book { height: var(--h); width: var(--w); background: var(--accent); border-radius: 6px 6px 0 0; transition: transform .45s var(--out), background-color .3s, color .3s; }
+.book a { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 100%; padding: 12px 0 14px; }
+.book__num { font: 800 10px/1 var(--display); letter-spacing: .08em; }
+.book__title { writing-mode: vertical-rl; flex: 1; margin: 12px 0; font: 800 clamp(12px, .95vw, 14px)/1.15 var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 0 .25em; }  /* long names fold into a second column; room for Vietnamese accents */
+.book__cat { writing-mode: vertical-rl; font: 400 9px/1 var(--display); letter-spacing: .08em; text-transform: lowercase; opacity: .75; white-space: nowrap; }
+.book:hover { transform: translateY(-14px) scale(1.04); background: #E63D85; color: #F8E74B; }
+.book.is-here { outline: 2px solid #F8E74B; outline-offset: 4px; }
+.page-project .hcontact { padding-top: 10vh; }
+.page-project .hcontact__bg { -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%); mask-image: linear-gradient(180deg, transparent, #000 30%); }  /* no seam under the shelf */
+
+/* 07 Contact — wing revealed by a cursor light, letters lean in */
+.hcontact { position: relative; background: #0b0006; overflow: hidden; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 12vh var(--pad) 4vh; color: #fff; --lx: 70%; --ly: 40%; }
+.hcontact__bg, .hcontact__glow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.hcontact__bg {
+  background: url('../img/home/contact-wing.webp') 70% 50% / cover;
+  opacity: .28;
+}
+.hcontact__glow {
+  background: url('../img/home/contact-wing.webp') 70% 50% / cover;
+  -webkit-mask-image: radial-gradient(circle 28vw at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, .55) 45%, transparent 75%);
+  mask-image: radial-gradient(circle 28vw at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, .55) 45%, transparent 75%);
+  filter: brightness(1.25) saturate(1.15);
+}
+.hcontact > *:not(.hcontact__bg):not(.hcontact__glow) { position: relative; z-index: 1; }
+.hcontact__title { margin: 0; display: grid; gap: .1em; font: 800 clamp(2rem, 5.2vw, 6rem)/1.05 var(--display); text-transform: uppercase; letter-spacing: .015em; }
+.hl { display: block; white-space: nowrap; }
+.hl:first-child { color: #ffb6dc; }
+.hw { display: inline-block; white-space: nowrap; }
+.hw.is-accent { color: #ff3fa6; }
+.ch {
+  display: inline-block; will-change: transform;
+  transform: translateY(calc(var(--in, 0) * 0px + (1 - var(--in, 1)) * 0.9em)) translate(var(--px, 0px), var(--py, 0px)) scale(var(--ps, 1));
+  opacity: var(--in, 1); transition: opacity .5s;
+}
+.hcontact__text { margin: 4vh 0 0; max-width: 40em; font: 500 clamp(13px, 1vw, 16px)/1.7 var(--display); color: #ffe3f1; }
+.hcontact__cta {
+  display: inline-flex; align-self: flex-start; align-items: center; gap: .6em; margin-top: 4vh; padding: 1.1em 2.2em; border-radius: 999px; background: #F7D2E5; color: #E63D85;
+  font: 800 clamp(13px, 1vw, 16px)/1 var(--display); letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+  transform: translate(var(--bx, 0px), var(--by, 0px)); transition: background .2s, transform .25s var(--out);
+}
+.hcontact__cta:hover { background: #E63D85; color: #fff; }
+.hcontact__cta:hover { scale: 1.05; }
+.hcontact__row { margin-top: 8vh; padding-top: 3vh; border-top: 1px solid rgba(255, 182, 220, .4); display: flex; flex-wrap: wrap; gap: 2vh 4vw; align-items: center; justify-content: space-between;
+  font: 700 12px/1.5 var(--display); letter-spacing: .1em; text-transform: uppercase; }
+.hcontact__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1em 2.4em; }
+.hcontact__links a { color: #fff; text-decoration: none; }
+.hcontact__links a:hover { color: #f8e74b; }
+.hcontact__tag, .hcontact__copy { margin: 0; color: #ffb6dc; }
+
+.arr { width: .9em; height: .9em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.05em; }
+
+@media (max-width: 899px) {
+  .focus { height: 86vh; }
+  .focus__title { font-size: 11vw; }
+  .focus__hint { display: none; }
+  .focus__back { top: 100px; bottom: auto; }
+  .gallery--masonry { columns: 1; }
+  .shelf__top { grid-template-columns: 1fr 1fr; row-gap: 1vh; }
+  .shelf__main { grid-template-columns: 1fr; }
+  .shelf__books { height: 300px; overflow-x: auto; }
+  .hcontact__title { font-size: 10vw; }
+  .hl { white-space: normal; }
+  .hcontact__row { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .focus__title .lt { animation: none; opacity: 1; transform: none; } }
+
+/* the whole case study sits on the same dark as the shelf and contact block (all projects) */
+.page-project, .page-project main, .page-project .project { background: #0b0006; }
+.page-project .project__body, .page-project .gallery--masonry { color: #F7D2E5; }
+.page-project .project__meta dt { color: #F8E74B; }
+.page-project .project__meta dd { color: #F7D2E5; }
+.page-project .project__text .lead { color: #fff; }
+.page-project .gallery--masonry .gallery__item img { box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+/* the bar behind the header turns dark too, so nothing light cuts across the page */
+.page-project .header::before { background: rgba(11, 0, 6, .72); border-bottom: 1px solid rgba(247, 210, 229, .14); }
