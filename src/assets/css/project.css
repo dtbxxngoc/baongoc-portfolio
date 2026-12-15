@@ -51,12 +51,12 @@
 .shelf { background: #0b0006; color: #F7D2E5; padding: 0 var(--pad); }
 .shelf__top { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 2vw; padding: 3vh 0 2.4vh; border-bottom: 1px solid rgba(247, 210, 229, .2);
   font: 800 11px/1.5 var(--display); letter-spacing: .12em; text-transform: uppercase; }
-.shelf__top p, .shelf__top a { margin: 0; color: rgba(247, 210, 229, .7); }
+.shelf__top p, .shelf__top a { margin: 0; color: #F7D2E5; }
 .shelf__top a:last-child { text-align: right; }
 .shelf__top a:hover { color: #F8E74B; }
 .shelf__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4vw; border-bottom: 1px solid rgba(247, 210, 229, .2); }
 .shelf__copy { display: grid; align-self: stretch; grid-template-rows: auto 1fr; }
-.shelf__year { margin: 0; padding: 4vh 0; border-bottom: 1px solid rgba(247, 210, 229, .2); font: 400 clamp(3rem, 7.4vw, 8.5rem)/.9 var(--display); color: rgba(247, 210, 229, .82); letter-spacing: -.01em; }
+.shelf__year { margin: 0; padding: 4vh 0; border-bottom: 1px solid rgba(247, 210, 229, .2); font: 400 clamp(3rem, 7.4vw, 8.5rem)/.9 var(--display); color: #F7D2E5; letter-spacing: -.01em; }
 .shelf__next { display: grid; align-content: end; gap: .3em; padding: 4vh 0 5vh; }
 .shelf__kicker { font: 800 12px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: #F8E74B; }
 .shelf__title { font: 800 clamp(2.4rem, 5.6vw, 6.4rem)/.95 var(--display); text-transform: uppercase; color: #F7D2E5; transition: color .3s, transform .5s var(--out); transform-origin: left bottom; }

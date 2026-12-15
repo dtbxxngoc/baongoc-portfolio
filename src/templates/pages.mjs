@@ -45,10 +45,9 @@ export function pages({ site, projects, clean, svg }) {
 <!-- INTRO -->
 <section class="me" aria-labelledby="me-title">
   <p class="me__label">${esc(d.collection)} · Vol. 01</p>
-  <h1 class="me__title" id="me-title">${esc(d.intro.title)}</h1>
-  <div class="me__copy">${d.intro.text.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
-  <a class="me__cue" href="#identity">${esc(d.intro.cue)} <span aria-hidden="true">↓</span></a>
-  <div class="me__peek" aria-hidden="true">${E.map((e, k) => `<span class="me__head" style="--k:${k};--src:url('${cssSrc(e)}')"></span>`).join('')}</div>
+  <h1 class="me__title" id="me-title" aria-label="${esc(d.intro.title)}"><span>Me, in</span><span>every form.</span></h1>
+  <p class="me__p me__p--l">${esc(d.intro.text[0])}</p>
+  <div class="me__p me__p--r"><p>${esc(d.intro.text[1])}</p><a class="me__cue" href="#identity">${esc(d.intro.cue)} <span aria-hidden="true">↓</span></a></div>
 </section>
 
 <!-- IDENTITY UNBOXED -->
@@ -587,61 +586,57 @@ ${contactBlock(L)}
     const depth = 0;
     const A = asset(depth);
     const a = site.about;
-    const photos = ['silver_full', 'pink_lace', 'subway', 'fur_hat', 'aodai', 'silver_close'];
+    const L = link(depth);
     out.push(
       layout({
         depth,
         path: 'about.html',
         title: `About — ${site.name}`,
         pageClass: 'page-about',
-        styles: ['about.css'],
-        scripts: ['about.js'],
+        styles: ['project.css', 'about.css'],
+        scripts: ['about.js', 'project.js'],
         body: `
 ${identityUnboxed(a.identity, A)}
 
-<section class="about">
-  <div class="about__photos">
-    <div class="stack" data-cursor="Shuffle" role="button" tabindex="0" aria-label="Shuffle photos">
-      ${photos.map((ph, i) => `<img class="stack__img" src="${A(`img/photos/${ph}.webp`)}" alt="Portrait of ${esc(site.fullName)}" style="--k:${i}" loading="${i < 2 ? 'eager' : 'lazy'}">`).join('\n      ')}
+<!-- MEET THE DESIGNER — poster layout on the ink texture -->
+<section class="meet" aria-labelledby="meet-title">
+  <div class="meet__bg" aria-hidden="true"></div>
+  <blockquote class="meet__quote"><p class="meet__q">“${esc(a.philosophy)}”</p><p>${esc(a.intro)}</p></blockquote>
+  <h2 class="meet__title" id="meet-title"><span>Meet</span><span>the</span><span>designer</span></h2>
+  <p class="meet__name"><span>Name</span>${esc(site.fullName)}</p>
+  <ul class="meet__facts">
+    <li><span>Role</span>${esc(site.role)}</li>
+    <li><span>Based</span>${esc(site.location)}</li>
+    <li><span>Vibe</span>${a.personality.map((t) => esc(t.title)).join(' · ')}</li>
+  </ul>
+  <div class="meet__bio">${a.bio.map((b) => `<p>${esc(b)}</p>`).join('')}</div>
+  <img class="meet__sticker meet__sticker--a" src="${A('img/ui/sticker_think_yellow.webp')}" alt="" width="140" height="140" loading="lazy">
+  <img class="meet__sticker meet__sticker--b" src="${A('img/ui/sticker_wow_green.webp')}" alt="" width="140" height="140" loading="lazy">
+  <img class="meet__sticker meet__sticker--c" src="${A('img/ui/sticker_shrug_blue.webp')}" alt="" width="140" height="140" loading="lazy">
+</section>
+
+<!-- USER MANUAL — the spec sheet and personality tags, sealed in a clear plastic sleeve -->
+<section class="spec" aria-labelledby="spec-title">
+  <div class="spec__sleeve">
+    <div class="spec__card">
+      <span class="spec__tab">User manual</span>
+      <div class="spec__main">
+        <h2 class="spec__title" id="spec-title">Specifications</h2>
+        <dl class="spec__list">
+          ${a.manual.map((m) => `<div><dt>${esc(m.key)}</dt><dd>${esc(m.value)}</dd></div>`).join('\n          ')}
+        </dl>
+        <p class="spec__fine">Contents: 1 designer · Assembly not required · Ages 0–99</p>
+      </div>
+      <ul class="spec__tags">
+        ${a.personality.map((t, i) => `<li class="spec__tagc spec__tagc--${t.color}"><span class="spec__num">0${i + 1}</span><strong>${esc(t.title)}</strong><span>${esc(t.text)}</span></li>`).join('\n        ')}
+      </ul>
+      <img class="spec__sticker" src="${A('img/ui/sticker_green.webp')}" alt="" width="120" height="120" loading="lazy">
     </div>
-    <p class="stack__hint">Click to shuffle</p>
-  </div>
-  <div class="about__text">
-    <p class="eyebrow">Meet the designer</p>
-    <h2 class="page-title page-title--sm">${esc(site.fullName)}</h2>
-    <p class="lead">${esc(a.intro)}</p>
-    <blockquote class="quote">“${esc(a.philosophy)}”</blockquote>
-    ${a.bio.map((b) => `<p>${esc(b)}</p>`).join('\n    ')}
+    <span class="spec__plastic" aria-hidden="true"></span>
   </div>
 </section>
 
-${marquee(site.home.marquee)}
-
-<section class="traits">
-  ${a.personality
-    .map(
-      (t, i) => `<article class="trait trait--${t.color}" style="--i:${i}">
-    <span class="trait__num">0${i + 1}</span>
-    <h2 class="trait__title">${esc(t.title)}</h2>
-    <p>${esc(t.text)}</p>
-  </article>`
-    )
-    .join('\n  ')}
-</section>
-
-<section class="manual">
-  <div class="manual__card">
-    <div class="manual__head">
-      <span class="eyebrow">User manual</span>
-      <img src="${A('img/ui/sticker_green.webp')}" alt="" width="120" height="120" class="manual__sticker">
-    </div>
-    <h2 class="section-title">Specifications</h2>
-    <dl class="manual__list">
-      ${a.manual.map((m) => `<div><dt>${esc(m.key)}</dt><dd>${esc(m.value)}</dd></div>`).join('\n      ')}
-    </dl>
-    <p class="manual__fine">Contents: 1 designer · Assembly not required · Ages 0–99</p>
-  </div>
-</section>
+${contactBlock(L)}
 `,
       })
     );
