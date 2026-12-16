@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Page templates. Every page is a plain function of the content JSON,
 // so adding a project to content/projects.json creates its page automatically.
 
@@ -28,6 +29,17 @@ export function pages({ site, projects, clean, svg }) {
   const butterfly = (cls = '') =>
     `<svg class="${cls}" viewBox="0 0 966 965" aria-hidden="true"><path d="${butterflyPath}"/></svg>`;
 
+  const MASCOT_SIZE = (() => {
+    const out = {};
+    for (const n of ['01', '02', '03', '04', '05', '06']) {
+      try {
+        const b = fs.readFileSync(new URL(`../assets/img/editions/doll2d-${n}.webp`, import.meta.url));
+        // VP8X header: canvas width/height (24-bit, minus one) at bytes 24–29
+        if (b.toString('ascii', 12, 16) === 'VP8X') out[`doll2d-${n}`] = [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+      } catch (e) { /* fall back to the default proportions */ }
+    }
+    return out;
+  })();
   // ABOUT — "Identity Unboxed": one doll-box component, six data-driven editions.
   // The edition shown first (data.default) is rendered on the server so it works without JS;
   // about.js swaps every part in place from the JSON below.
@@ -37,9 +49,11 @@ export function pages({ site, projects, clean, svg }) {
     const crop = (src, it) => `style="--src:url('${src}');--x:${it.x};--y:${it.y};--z:${it.z}"`;
     const mascotSrc = (e) => A(`img/editions/${e.mascot}.webp`);
     const cssSrc = (e) => `../img/editions/${e.mascot}.webp`; // url() in a CSS variable resolves against about.css
-    const photoSrc = (e) => A(`img/photos/${e.photo}.webp`);
+    const photoSrc = (e) => A(`img/${e.photo}.webp`);
+    const elSrc = (it) => A(`img/${it.img}.webp`);
+    const thumbStyle = (e) => { const [w, h] = MASCOT_SIZE[e.mascot] || [990, 1400]; return `--ar:${(h / w).toFixed(4)};--eye:${e.eye || 0.34}`; };
     const pal = (e) => `--bg:${e.palette.bg};--panel:${e.palette.panel};--ac:${e.palette.accent};--ink:${e.palette.ink}`;
-    const data = E.map((e) => ({ ...e, mascotSrc: mascotSrc(e), photoSrc: photoSrc(e) }));
+    const data = E.map((e) => ({ ...e, mascotSrc: mascotSrc(e), photoSrc: photoSrc(e), inventory: e.inventory.map((it) => ({ ...it, src: elSrc(it) })) }));
     const star = '<svg class="iu-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg>';
     return `
 <!-- INTRO -->
@@ -55,15 +69,13 @@ export function pages({ site, projects, clean, svg }) {
   <div class="iu__box">
     <span class="iu__hanger" aria-hidden="true"></span>
     <header class="iu__top">
-      <span class="iu__logo">${inlineSvg(svg('symbol-green-pink'), 'iu', 'aria-hidden="true"')}</span>
       <div class="iu__brand">
         <p class="iu__collection">${esc(d.collection)}</p>
         <h2 class="iu__title">${esc(d.title)}</h2>
-        <p class="iu__tagline">${esc(d.tagline)}</p>
       </div>
+      <p class="iu__tagline">${esc(d.tagline)}</p>
       <p class="iu__badge"><span>Edition</span><strong data-f="num">${cur.number}</strong><span>of ${pad2(n)}</span></p>
     </header>
-    <p class="iu__side" aria-hidden="true">Designed to dominate ${star} Collect all ${n} ${star} BN-2026</p>
 
     <div class="iu__window" style="${pal(cur)}">
       <div class="iu__profile">
@@ -72,7 +84,7 @@ export function pages({ site, projects, clean, svg }) {
         <p class="iu__line" data-f="tagline">${esc(cur.tagline)}</p>
         <div class="iu__photo-row">
           <button class="iu__arrow iu__arrow--prev" type="button" aria-label="Previous edition"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1 3 6l5 5"/></svg></button>
-          <figure class="iu__photo"><div class="iu__card"><img data-f="photo" src="${photoSrc(cur)}" alt="${esc(site.fullName)} — ${esc(cur.name)} look" width="600" height="760"></div><figcaption>Player photo · <span data-f="num">${cur.number}</span></figcaption></figure>
+          <figure class="iu__photo"><div class="iu__card"><img class="is-on" data-f="photo" src="${photoSrc(cur)}" alt="${esc(site.fullName)} — ${esc(cur.name)} look" width="1100" height="1100"></div></figure>
           <button class="iu__arrow iu__arrow--next" type="button" aria-label="Next edition"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 1 5 5-5 5"/></svg></button>
         </div>
         <dl class="iu__facts">
@@ -84,23 +96,20 @@ export function pages({ site, projects, clean, svg }) {
         <p class="iu__desc" data-f="desc">${esc(cur.desc)}</p>
         <div class="iu__inventory">
         <p class="iu__inv-label">Inventory</p>
-        <ul class="iu__inv" data-f="inventory">${cur.inventory.map((it) => `<li class="iu__item" tabindex="0" ${crop(cssSrc(cur), it)}><span class="iu__tip">${esc(it.name)}</span></li>`).join('')}</ul>
+        <ul class="iu__inv" data-f="inventory">${cur.inventory.map((it) => `<li class="iu__item"><img src="${elSrc(it)}" alt="${esc(it.name)}" loading="lazy"></li>`).join('')}</ul>
         </div>
         </div>
       </div>
       <div class="iu__stage">
         <span class="iu__glare" aria-hidden="true"></span>
-        <svg class="iu__lines" aria-hidden="true"></svg>
         <div class="iu__doll"><img class="iu__mascot is-on" data-f="mascot" src="${mascotSrc(cur)}" alt="${esc(cur.name)} — 2D mascot of ${esc(site.fullName)}" width="990" height="1400"></div>
-        <span class="iu__platform" aria-hidden="true"></span>
-        <div class="iu__details" data-f="details" aria-hidden="true"></div>
         <p class="iu__hint" aria-hidden="true">Swipe to switch</p>
       </div>
     </div>
 
     <footer class="iu__select">
       <p class="iu__select-label">${esc(d.select)}</p>
-      <div class="iu__thumbs" role="tablist" aria-label="${esc(d.select)}">${E.map((e, k) => `<button class="iu__thumb${k === d.default ? ' is-active' : ''}" type="button" role="tab" aria-selected="${k === d.default}" tabindex="${k === d.default ? 0 : -1}" data-k="${k}" style="--bg:${e.palette.bg};--src:url('${cssSrc(e)}')"><span class="iu__thumb-face" aria-hidden="true"></span><span class="iu__thumb-num">${e.number}</span><span class="iu__thumb-name">${esc(e.name)}</span></button>`).join('')}</div>
+      <div class="iu__thumbs" role="tablist" aria-label="${esc(d.select)}">${E.map((e, k) => `<button class="iu__thumb${k === d.default ? ' is-active' : ''}" type="button" role="tab" aria-selected="${k === d.default}" tabindex="${k === d.default ? 0 : -1}" data-k="${k}" aria-label="Edition ${e.number} — ${esc(e.name)}" style="--hc:${['#E63D85', '#82C841', '#5299D3', '#45A148', '#F8E74B', '#F5A623'][k % 6]};${thumbStyle(e)}"><span class="iu__thumb-face" aria-hidden="true"><img src="${mascotSrc(e)}" alt="" loading="lazy"></span></button>`).join('')}</div>
     </footer>
     ${star.replace('iu-star', 'iu-star iu-star--a')}${star.replace('iu-star', 'iu-star iu-star--b')}${star.replace('iu-star', 'iu-star iu-star--c')}
   </div>
@@ -111,7 +120,7 @@ export function pages({ site, projects, clean, svg }) {
 <section class="allme" aria-labelledby="allme-title">
   <p class="allme__label">${esc(d.closing.label)}</p>
   <h2 class="allme__title" id="allme-title">${d.closing.lines.map((l, k) => `<span class="allme__l allme__l--${k}">${esc(l)}</span>`).join('')}</h2>
-  <p class="allme__text">${esc(d.closing.text)}</p>
+  <div class="allme__text">${[].concat(d.closing.text).map((s) => `<p>${esc(s)}</p>`).join('')}</div>
 </section>`;
   };
 
@@ -598,8 +607,14 @@ ${contactBlock(L)}
         body: `
 ${identityUnboxed(a.identity, A)}
 
-<!-- MEET THE DESIGNER — poster layout on the ink texture -->
-<section class="meet" aria-labelledby="meet-title">
+<!-- WHO — the designer poster and the user manual, two tabs of one section -->
+<section class="who" aria-label="About the designer">
+  <div class="who__tabs" role="tablist" aria-label="About the designer">
+    <button class="who__tab is-on" id="who-tab-meet" type="button" role="tab" aria-selected="true" aria-controls="who-meet">Meet the designer</button>
+    <button class="who__tab" id="who-tab-spec" type="button" role="tab" aria-selected="false" aria-controls="who-spec" tabindex="-1">User manual</button>
+  </div>
+  <!-- MEET THE DESIGNER — poster layout on the ink texture -->
+<div class="meet who__panel is-on" id="who-meet" role="tabpanel" aria-labelledby="who-tab-meet">
   <div class="meet__bg" aria-hidden="true"></div>
   <blockquote class="meet__quote"><p class="meet__q">“${esc(a.philosophy)}”</p><p>${esc(a.intro)}</p></blockquote>
   <h2 class="meet__title" id="meet-title"><span>Meet</span><span>the</span><span>designer</span></h2>
@@ -613,10 +628,9 @@ ${identityUnboxed(a.identity, A)}
   <img class="meet__sticker meet__sticker--a" src="${A('img/ui/sticker_think_yellow.webp')}" alt="" width="140" height="140" loading="lazy">
   <img class="meet__sticker meet__sticker--b" src="${A('img/ui/sticker_wow_green.webp')}" alt="" width="140" height="140" loading="lazy">
   <img class="meet__sticker meet__sticker--c" src="${A('img/ui/sticker_shrug_blue.webp')}" alt="" width="140" height="140" loading="lazy">
-</section>
-
-<!-- USER MANUAL — the spec sheet and personality tags, sealed in a clear plastic sleeve -->
-<section class="spec" aria-labelledby="spec-title">
+</div>
+  <!-- USER MANUAL — the spec sheet and personality tags, sealed in a clear plastic sleeve -->
+<div class="spec who__panel" id="who-spec" role="tabpanel" aria-labelledby="who-tab-spec" hidden>
   <div class="spec__sleeve">
     <div class="spec__card">
       <span class="spec__tab">User manual</span>
@@ -634,6 +648,7 @@ ${identityUnboxed(a.identity, A)}
     </div>
     <span class="spec__plastic" aria-hidden="true"></span>
   </div>
+</div>
 </section>
 
 ${contactBlock(L)}
