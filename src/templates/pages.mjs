@@ -690,22 +690,22 @@ ${contactBlock(L, ' hcontact--page', '#say-hi')}
 
 <!-- SAY HI — a retro pop-up window: fill it in and it opens a ready-to-send email -->
 <section class="say" id="say-hi" aria-labelledby="say-title">
-  <img class="say__float say__float--a" src="${A('img/editions/elements/05-1.webp')}" alt="" width="300" height="300" loading="lazy">
-  <img class="say__float say__float--b" src="${A('img/editions/elements/01-2.webp')}" alt="" width="300" height="300" loading="lazy">
-  <img class="say__float say__float--c" src="${A('img/ui/sticker_shrug_blue.webp')}" alt="" width="200" height="200" loading="lazy">
+  <div class="say__stickers" aria-hidden="true">
+    ${[['ui/sticker_pink', 7, 12, 15, -8],['stickers/fly-yellow', 22, 62, 8, 12],['ui/sticker_think_yellow', 10, 70, 12, 6],['stickers/fly-blue', 78, 8, 8, -14],['ui/sticker_wow_green', 80, 30, 13, 9],['stickers/fly-pink', 84, 74, 9, -6],['ui/sticker_shrug_blue', 76, 84, 10, -10],['stickers/fly-lime', 4, 44, 7, 18]].map(([src, x, y, w, r], i) => `<img class="say__st" src="${A(`img/${src}.webp`)}" alt="" draggable="false" loading="lazy" style="--x:${x}%;--y:${y}%;--w:${w}vw;--r:${r}deg;--d:${i * 0.07}s">`).join('')}
+  </div>
   <div class="win" role="group" aria-labelledby="say-title">
     <div class="win__bar"><span class="win__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>new_message.exe</span><span aria-hidden="true">${esc(site.location)}</span></div>
     <div class="win__body">
       <p class="win__strip">${esc(c.window.strip)}</p>
       <h2 class="win__title" id="say-title">${esc(c.window.title)}</h2>
       <form class="win__form" novalidate>
-        <p class="win__field win__field--to"><span>To |</span><b class="win__type" data-type="${esc(site.email)}" aria-label="${esc(site.email)}"></b></p>
-        <label class="win__field"><span>Name |</span><input name="name" autocomplete="name" required placeholder="${esc(c.window.name)}"></label>
-        <label class="win__field"><span>Email |</span><input name="email" type="email" autocomplete="email" required placeholder="${esc(c.window.email)}"></label>
-        <fieldset class="win__field win__field--topics"><legend>About |</legend>
+        <p class="win__field win__field--to"><span>To</span><b class="win__type" data-type="${esc(site.email)}" aria-label="${esc(site.email)}"></b></p>
+        <label class="win__field"><span>Name</span><input name="name" autocomplete="name" required placeholder="${esc(c.window.name)}"></label>
+        <label class="win__field"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="${esc(c.window.email)}"></label>
+        <fieldset class="win__field win__field--topics"><legend>About</legend>
           <div class="win__chips">${c.window.topics.map((t, i) => `<label class="win__chip win__chip--${i % 4}"><input type="checkbox" name="topic" value="${esc(t)}"><span>${esc(t)}</span></label>`).join('')}</div>
         </fieldset>
-        <label class="win__field win__field--msg"><span>Message |</span><textarea name="message" rows="4" required placeholder="${esc(c.window.message)}"></textarea></label>
+        <label class="win__field win__field--msg"><span>Message</span><textarea name="message" rows="4" required placeholder="${esc(c.window.message)}"></textarea></label>
         <p class="win__error" role="alert" hidden>${esc(c.window.error)}</p>
         <div class="win__actions">
           <button class="win__send" type="submit">${esc(c.window.send)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></button>

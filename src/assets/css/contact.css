@@ -8,12 +8,8 @@
 
 .say { position: relative; isolation: isolate; overflow: hidden; min-height: 100vh; box-sizing: border-box; display: grid; place-items: center; padding: 14vh var(--pad) 10vh;
   background: linear-gradient(180deg, #2F5FD0 0%, #5299D3 28%, #BDE3F8 62%, #F8E74B 100%); }
-.say::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle, rgba(255, 255, 255, .25) 1.3px, transparent 1.7px) 0 0 / 16px 16px; }
-.say__float { position: absolute; z-index: 0; height: auto; pointer-events: none; filter: drop-shadow(0 18px 26px rgba(29, 15, 23, .3)); animation: say-bob 6s ease-in-out infinite; }
-.say__float--a { width: clamp(120px, 13vw, 210px); left: 12%; top: 9%; }
-.say__float--b { width: clamp(90px, 9vw, 150px); right: 13%; bottom: 14%; animation-delay: -2s; }
-.say__float--c { width: clamp(90px, 8vw, 140px); right: 17%; top: 12%; animation-delay: -4s; }
-@keyframes say-bob { 50% { translate: 0 -14px; } }
+/* the butterfly print, multiplied into the same blue-to-yellow gradient */
+.say::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url('../img/ui/wing-bw.webp') center / cover; mix-blend-mode: multiply; opacity: .42; }
 
 /* the window */
 .win { position: relative; z-index: 1; width: min(640px, 100%); border-radius: 10px; background: #FFFDF6; color: #1D0F17;
@@ -29,7 +25,7 @@
 .win__body { padding: clamp(18px, 2.4vw, 30px) clamp(20px, 3vw, 40px) 24px; }
 .win__strip { margin: 0; padding: 8px 12px; background: #1D0F17; color: #F8E74B; text-align: center; font: 800 10px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; }
 .win__title { margin: 18px 0 14px; text-align: center; font: 800 clamp(2.6rem, 6vw, 4.8rem)/.9 var(--display); text-transform: uppercase; color: #82C841;
-  text-shadow: .03em .035em 0 #1D0F17, -.012em -.012em 0 #1D0F17, .012em -.012em 0 #1D0F17, -.012em .012em 0 #1D0F17; }
+  text-shadow: .035em .04em 0 #1D0F17; }
 
 .win__form { display: grid; gap: 4px; }
 .win__field { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); align-items: baseline; gap: 10px; margin: 0; padding: 10px 0; border: 0; border-bottom: 1.5px solid #1D0F17; }
@@ -82,7 +78,20 @@
 @media (max-width: 760px) {
   .win__field { grid-template-columns: 1fr; gap: 4px; }
   .win__field legend { float: none; margin-bottom: 6px; }
-  .say__float--a, .say__float--c { display: none; }
+  .say__st { --w: 20vw !important; }
 }
-@media (prefers-reduced-motion: reduce) { .win { opacity: 1; transform: none; transition: none; } .say__float { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .win { opacity: 1; transform: none; transition: none; } .say__st { animation: none !important; } }
 .win__form[hidden], .win__done[hidden], .win__error[hidden] { display: none; }
+
+/* stickers you can peel, drag, throw and drop anywhere */
+.say__stickers { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.say__st { position: absolute; left: var(--x); top: var(--y); width: clamp(84px, var(--w), 220px); height: auto; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none;
+  transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(calc(var(--r) + var(--sw, 0deg))) scale(var(--s, 1));
+  filter: drop-shadow(0 calc(6px + var(--lift, 0) * 16px) calc(10px + var(--lift, 0) * 18px) rgba(29, 15, 23, calc(.28 + var(--lift, 0) * .12)));
+  opacity: 0; transition: opacity .4s, scale .3s var(--out); }
+.say.is-in .say__st { opacity: 1; animation: st-drop .7s cubic-bezier(.2, 1.5, .4, 1) backwards; animation-delay: var(--d); }
+@keyframes st-drop { from { scale: .3; } to { scale: 1; } }
+.say__st:hover { scale: 1.06; }
+.say__st.is-held { cursor: grabbing; scale: 1.1; }
+.say__st.is-land { animation: st-land .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes st-land { 0% { scale: 1.1; } 45% { scale: .94; } 100% { scale: 1; } }

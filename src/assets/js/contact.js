@@ -41,3 +41,49 @@
   });
   form.addEventListener('input', (ev) => { const fl = ev.target.closest('.win__field'); if (fl) fl.classList.remove('is-bad'); });
 })();
+
+/* stickers: grab to peel one up, drag it anywhere, flick to throw; it swings a little
+   with the movement like paper, then lands with a small squash */
+(() => {
+  const say = document.querySelector('.say');
+  if (!say) return;
+  let top = 10;
+  say.querySelectorAll('.say__st').forEach((el) => {
+    const s = { tx: 0, ty: 0, vx: 0, vy: 0, sw: 0, held: false, lx: 0, ly: 0, lt: 0, raf: 0 };
+    const set = () => { el.style.setProperty('--tx', `${s.tx.toFixed(1)}px`); el.style.setProperty('--ty', `${s.ty.toFixed(1)}px`); el.style.setProperty('--sw', `${s.sw.toFixed(2)}deg`); };
+    const bounds = () => {
+      const r = say.getBoundingClientRect(), b = el.getBoundingClientRect();
+      return { minX: s.tx - (b.left - r.left), maxX: s.tx + (r.right - b.right), minY: s.ty - (b.top - r.top), maxY: s.ty + (r.bottom - b.bottom) };
+    };
+    const glide = () => {
+      if (s.held) return;
+      s.vx *= 0.92; s.vy *= 0.92; s.tx += s.vx; s.ty += s.vy; s.sw *= 0.85;
+      const k = bounds();
+      if (s.tx < k.minX || s.tx > k.maxX) { s.tx = Math.max(k.minX, Math.min(k.maxX, s.tx)); s.vx *= -0.4; }
+      if (s.ty < k.minY || s.ty > k.maxY) { s.ty = Math.max(k.minY, Math.min(k.maxY, s.ty)); s.vy *= -0.4; }
+      set();
+      if (Math.abs(s.vx) + Math.abs(s.vy) + Math.abs(s.sw) > 0.15) s.raf = requestAnimationFrame(glide);
+      else { s.raf = 0; el.style.setProperty('--lift', 0); el.classList.remove('is-land'); void el.offsetWidth; el.classList.add('is-land'); }
+    };
+    el.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      cancelAnimationFrame(s.raf);
+      el.setPointerCapture(ev.pointerId);
+      s.held = true; s.lx = ev.clientX; s.ly = ev.clientY; s.lt = performance.now(); s.vx = s.vy = 0;
+      el.style.zIndex = ++top; el.classList.add('is-held'); el.classList.remove('is-land'); el.style.setProperty('--lift', 1);
+    });
+    el.addEventListener('pointermove', (ev) => {
+      if (!s.held) return;
+      const now = performance.now(), dt = Math.max(8, now - s.lt);
+      const dx = ev.clientX - s.lx, dy = ev.clientY - s.ly;
+      s.tx += dx; s.ty += dy;
+      s.vx = s.vx * 0.5 + (dx / dt) * 16 * 0.5; s.vy = s.vy * 0.5 + (dy / dt) * 16 * 0.5;
+      s.sw += (Math.max(-12, Math.min(12, s.vx * 0.8)) - s.sw) * 0.25; // paper swings with the drag
+      s.lx = ev.clientX; s.ly = ev.clientY; s.lt = now;
+      set();
+    });
+    const drop = () => { if (!s.held) return; s.held = false; el.classList.remove('is-held'); s.raf = requestAnimationFrame(glide); };
+    el.addEventListener('pointerup', drop);
+    el.addEventListener('pointercancel', drop);
+  });
+})();
