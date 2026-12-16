@@ -13,11 +13,10 @@
   const { editions: E, default: first } = JSON.parse(raw.textContent);
   // url() inside a CSS variable resolves against the stylesheet, so pictures set from here use absolute paths
   const abs = (u) => new URL(u, location.href).href;
-  E.forEach((e) => { e.mascotSrc = abs(e.mascotSrc); e.photoSrc = abs(e.photoSrc); });
+  E.forEach((e) => { e.mascotSrc = abs(e.mascotSrc); e.photoSrc = abs(e.photoSrc); e.inventory.forEach((it) => { it.src = abs(it.src); }); });
   const n = E.length;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const win = $('.iu__window', root), stage = $('.iu__stage', root), doll = $('.iu__doll', root);
-  const lines = $('.iu__lines', root), details = $('.iu__details', root);
   const thumbs = $$('.iu__thumb', root), card = $('.iu__card', root);
   const F = (name) => $$(`[data-f="${name}"]`, root);
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -27,38 +26,10 @@
   new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { root.classList.add('is-in'); io.disconnect(); } }), { threshold: 0.15 }).observe(root);
 
   // preload every edition's pictures once the box is near, so switching never waits
-  const preload = () => E.forEach((e) => { new Image().src = e.mascotSrc; new Image().src = e.photoSrc; });
+  const preload = () => E.forEach((e) => { new Image().src = e.mascotSrc; new Image().src = e.photoSrc; e.inventory.forEach((it) => { new Image().src = it.src; }); });
   if ('requestIdleCallback' in window) requestIdleCallback(preload, { timeout: 2500 }); else setTimeout(preload, 1200);
 
   const cropStyle = (e, it) => `--src:url('${e.mascotSrc}');--x:${it.x};--y:${it.y};--z:${it.z}`;
-
-  /* detail boxes around the doll, each tied by a thin line to the point on the outfit */
-  function drawDetails(e) {
-    if (getComputedStyle(details).display === 'none') return;
-    const S = stage.getBoundingClientRect(), D = doll.getBoundingClientRect();
-    const size = Math.min(100, Math.max(70, innerWidth * 0.07)), gapY = size + 34;
-    const pts = e.inventory.map((it, i) => ({ it, i, px: D.left - S.left + it.x * D.width, py: D.top - S.top + it.y * D.height, side: it.x < 0.5 ? 'l' : 'r' }));
-    // balance the sides: never more than two boxes on one side
-    const left = pts.filter((p) => p.side === 'l'), right = pts.filter((p) => p.side === 'r');
-    while (left.length > 2) { const p = left.sort((a, b) => b.it.x - a.it.x).shift(); p.side = 'r'; right.push(p); }
-    while (right.length > 2) { const p = right.sort((a, b) => a.it.x - b.it.x).shift(); p.side = 'l'; left.push(p); }
-    const place = (list, side) => {
-      list.sort((a, b) => a.py - b.py);
-      let y = 24;
-      list.forEach((p) => {
-        p.by = Math.min(Math.max(p.py - size / 2, y), S.height - size - 60);
-        y = p.by + gapY;
-        p.bx = side === 'l' ? Math.max(16, (D.left - S.left) * 0.5 - size / 2) : Math.min(S.width - size - 16, D.right - S.left + (S.right - D.right) * 0.5 - size / 2);
-      });
-    };
-    place(left, 'l'); place(right, 'r');
-    details.innerHTML = pts.map((p) => `<div class="iu__detail" style="--i:${p.i};left:${p.bx}px;top:${p.by}px;width:${size}px"><span class="iu__detail-crop" style="${cropStyle(e, p.it)}"></span><span class="iu__detail-name">${esc(p.it.name)}</span></div>`).join('');
-    lines.setAttribute('viewBox', `0 0 ${S.width} ${S.height}`);
-    lines.innerHTML = pts.map((p) => {
-      const x1 = p.side === 'l' ? p.bx + size : p.bx, y1 = p.by + size / 2;
-      return `<line x1="${x1}" y1="${y1}" x2="${p.px}" y2="${p.py}"/><circle cx="${p.px}" cy="${p.py}" r="4"/>`;
-    }).join('');
-  }
 
   function setText(name, value, html = false) {
     F(name).forEach((el) => {
@@ -80,15 +51,19 @@
     setText('num', e.number); setText('name', e.name); setText('tagline', e.tagline);
     setText('style', e.style); setText('energy', e.energy); setText('signature', e.signature); setText('desc', e.desc);
     // inventory
-    F('inventory')[0].innerHTML = e.inventory.map((it) => `<li class="iu__item" tabindex="0" style="${cropStyle(e, it)}"><span class="iu__tip">${esc(it.name)}</span></li>`).join('');
+    F('inventory')[0].innerHTML = e.inventory.map((it) => `<li class="iu__item" tabindex="0"><img src="${it.src}" alt="${esc(it.name)}"><span class="iu__tip">${esc(it.name)}</span></li>`).join('');
     F('inventory')[0].classList.remove('swap'); void F('inventory')[0].offsetWidth; F('inventory')[0].classList.add('swap');
-    // photo: a quick card flip, the picture changes while it is edge-on
-    const photo = F('photo')[0];
-    if (reduce) { photo.src = e.photoSrc; } else {
-      card.classList.remove('is-flip'); void card.offsetWidth; card.classList.add('is-flip');
-      setTimeout(() => { photo.src = e.photoSrc; }, 300);
-    }
-    photo.alt = `${photo.alt.split(' — ')[0]} — ${e.name} look`;
+    // photo: the new picture slides in, the old one slides out the other way
+    const oldPh = $('img.is-on', card);
+    const ph = new Image();
+    ph.src = e.photoSrc; ph.alt = `${oldPh.alt.split(' — ')[0]} — ${e.name} look`;
+    card.appendChild(ph);
+    const slide = () => {
+      ph.classList.add('is-on'); oldPh.classList.remove('is-on');
+      if (!reduce) { ph.classList.add(dir > 0 ? 'slide-in-next' : 'slide-in-prev'); oldPh.classList.add(dir > 0 ? 'slide-out-next' : 'slide-out-prev'); }
+      setTimeout(() => oldPh.remove(), reduce ? 0 : 620);
+    };
+    ph.decode ? ph.decode().then(slide, slide) : slide();
     // mascot: the old doll slides out, the new one slides into the same spot
     const old = $('.iu__mascot.is-on', doll);
     const img = new Image();
@@ -103,7 +78,6 @@
         old.classList.remove('is-on', 'is-in-next', 'is-in-prev');
         if (reduce) old.remove(); else { old.style.opacity = 1; old.classList.add(dir > 0 ? 'is-out-next' : 'is-out-prev'); setTimeout(() => old.remove(), 520); }
       }
-      drawDetails(e);
     };
     img.decode ? img.decode().then(go, go) : go();
     // selector
@@ -133,10 +107,19 @@
   });
   stage.addEventListener('pointercancel', () => { sx = null; });
 
-  // first layout of the detail boxes (and again on resize, once the doll image is ready)
-  const firstImg = $('.iu__mascot', doll);
-  const init = () => drawDetails(E[cur]);
-  if (firstImg.complete) requestAnimationFrame(init); else firstImg.addEventListener('load', init, { once: true });
-  let rz;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(init, 150); });
+  /* the designer poster / user manual tabs */
+  const tabs = $$('.who__tab');
+  const pick = (t) => tabs.forEach((x) => {
+    const on = x === t;
+    x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', (ev) => {
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+      if (!d) return;
+      ev.preventDefault(); const nx = tabs[(i + d + tabs.length) % tabs.length]; pick(nx); nx.focus();
+    });
+  });
 })();

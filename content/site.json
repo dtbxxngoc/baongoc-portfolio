@@ -433,7 +433,7 @@
           "style": "Girly & Feminine",
           "energy": "Playful",
           "signature": "Pink & Sparkles",
-          "photo": "crown",
+          "photo": "editions/photo-01",
           "palette": {
             "bg": "#F7D2E5",
             "panel": "#FCE8F2",
@@ -444,30 +444,23 @@
           "mascot": "mascot-01",
           "inventory": [
             {
-              "name": "Crown",
-              "x": 0.5,
-              "y": 0.1,
-              "z": 0.16
+              "name": "Crystal stars",
+              "img": "editions/elements/01-1"
             },
             {
-              "name": "Pink hair",
-              "x": 0.22,
-              "y": 0.55,
-              "z": 0.24
+              "name": "Pink butterfly",
+              "img": "editions/elements/01-2"
             },
             {
-              "name": "Heels",
-              "x": 0.5,
-              "y": 0.93,
-              "z": 0.32
+              "name": "Mushrooms",
+              "img": "editions/elements/01-3"
             },
             {
-              "name": "Polka-dot shorts",
-              "x": 0.5,
-              "y": 0.655,
-              "z": 0.24
+              "name": "Glitter apple",
+              "img": "editions/elements/01-4"
             }
-          ]
+          ],
+          "eye": 0.221
         },
         {
           "id": "off-duty",
@@ -477,7 +470,7 @@
           "style": "Casual",
           "energy": "Chill",
           "signature": "Effortless",
-          "photo": "green_camo",
+          "photo": "editions/photo-02",
           "palette": {
             "bg": "#C7CDBF",
             "panel": "#E4E8DE",
@@ -488,30 +481,23 @@
           "mascot": "mascot-02",
           "inventory": [
             {
-              "name": "Camouflage top",
-              "x": 0.48,
-              "y": 0.55,
-              "z": 0.22
+              "name": "Zebra star",
+              "img": "editions/elements/02-1"
             },
             {
-              "name": "Baggy trousers",
-              "x": 0.45,
-              "y": 0.78,
-              "z": 0.32
+              "name": "Orchid",
+              "img": "editions/elements/02-2"
             },
             {
-              "name": "Necklace",
-              "x": 0.47,
-              "y": 0.46,
-              "z": 0.14
+              "name": "Butterfly",
+              "img": "editions/elements/02-3"
             },
             {
-              "name": "Sneakers",
-              "x": 0.45,
-              "y": 0.925,
-              "z": 0.36
+              "name": "Saturn pendant",
+              "img": "editions/elements/02-4"
             }
-          ]
+          ],
+          "eye": 0.224
         },
         {
           "id": "street-soul",
@@ -521,7 +507,7 @@
           "style": "Streetwear",
           "energy": "Rebel",
           "signature": "Hip-hop",
-          "photo": "subway",
+          "photo": "editions/photo-03",
           "palette": {
             "bg": "#3A3FD6",
             "panel": "#4D52E0",
@@ -532,30 +518,23 @@
           "mascot": "mascot-03",
           "inventory": [
             {
-              "name": "Baseball cap",
-              "x": 0.38,
-              "y": 0.11,
-              "z": 0.28
+              "name": "Soda can",
+              "img": "editions/elements/03-1"
             },
             {
-              "name": "Durag",
-              "x": 0.73,
-              "y": 0.45,
-              "z": 0.24
+              "name": "Money butterfly",
+              "img": "editions/elements/03-2"
             },
             {
-              "name": "Jewellery",
-              "x": 0.5,
-              "y": 0.44,
-              "z": 0.17
+              "name": "Cracked CD",
+              "img": "editions/elements/03-3"
             },
             {
-              "name": "Baggy jeans",
-              "x": 0.5,
-              "y": 0.76,
-              "z": 0.32
+              "name": "Rhinestone cross",
+              "img": "editions/elements/03-4"
             }
-          ]
+          ],
+          "eye": 0.231
         },
         {
           "id": "rooted",
@@ -565,7 +544,7 @@
           "style": "Vietnamese Heritage",
           "energy": "Graceful",
           "signature": "Áo dài",
-          "photo": "aodai",
+          "photo": "editions/photo-04",
           "palette": {
             "bg": "#1E3A26",
             "panel": "#284A31",
@@ -576,30 +555,23 @@
           "mascot": "mascot-04",
           "inventory": [
             {
-              "name": "Áo dài",
-              "x": 0.52,
-              "y": 0.66,
-              "z": 0.32
+              "name": "Silk butterfly",
+              "img": "editions/elements/04-1"
             },
             {
-              "name": "Pearl necklace",
-              "x": 0.55,
-              "y": 0.48,
-              "z": 0.15
+              "name": "Lily",
+              "img": "editions/elements/04-2"
             },
             {
-              "name": "Earrings",
-              "x": 0.31,
-              "y": 0.35,
-              "z": 0.11
+              "name": "Lace fan",
+              "img": "editions/elements/04-3"
             },
             {
-              "name": "Bracelet",
-              "x": 0.38,
-              "y": 0.56,
-              "z": 0.14
+              "name": "Pearl cloud",
+              "img": "editions/elements/04-4"
             }
-          ]
+          ],
+          "eye": 0.228
         },
         {
           "id": "the-main-event",
@@ -609,7 +581,7 @@
           "style": "Futuristic",
           "energy": "Fierce",
           "signature": "Silver & Chrome",
-          "photo": "silver_close",
+          "photo": "editions/photo-05",
           "palette": {
             "bg": "#D6DCE8",
             "panel": "#E8ECF4",
@@ -620,30 +592,23 @@
           "mascot": "mascot-05",
           "inventory": [
             {
-              "name": "Silver hair",
-              "x": 0.18,
-              "y": 0.5,
-              "z": 0.24
+              "name": "Chrome heart",
+              "img": "editions/elements/05-1"
             },
             {
-              "name": "Metallic accessories",
-              "x": 0.5,
-              "y": 0.47,
-              "z": 0.18
+              "name": "Pulse",
+              "img": "editions/elements/05-2"
             },
             {
-              "name": "Nail art",
-              "x": 0.34,
-              "y": 0.63,
-              "z": 0.13
+              "name": "Chrome splash",
+              "img": "editions/elements/05-3"
             },
             {
-              "name": "Statement belt",
-              "x": 0.52,
-              "y": 0.57,
-              "z": 0.22
+              "name": "Chrome lips",
+              "img": "editions/elements/05-4"
             }
-          ]
+          ],
+          "eye": 0.224
         },
         {
           "id": "lover-girl",
@@ -653,7 +618,7 @@
           "style": "Romantic",
           "energy": "Dreamy",
           "signature": "Lace & Love",
-          "photo": "pink_lace",
+          "photo": "editions/photo-06",
           "palette": {
             "bg": "#FBE9EE",
             "panel": "#FFF5F8",
@@ -664,30 +629,23 @@
           "mascot": "mascot-06",
           "inventory": [
             {
-              "name": "Lace veil",
-              "x": 0.8,
-              "y": 0.4,
-              "z": 0.24
+              "name": "Cupid",
+              "img": "editions/elements/06-1"
             },
             {
-              "name": "Corset",
-              "x": 0.5,
-              "y": 0.53,
-              "z": 0.2
+              "name": "Initial N",
+              "img": "editions/elements/06-2"
             },
             {
-              "name": "White boots",
-              "x": 0.5,
-              "y": 0.86,
-              "z": 0.34
+              "name": "Sequin butterfly",
+              "img": "editions/elements/06-3"
             },
             {
-              "name": "Pearl necklace",
-              "x": 0.5,
-              "y": 0.45,
-              "z": 0.13
+              "name": "Heart eye",
+              "img": "editions/elements/06-4"
             }
-          ]
+          ],
+          "eye": 0.224
         }
       ],
       "closing": {
