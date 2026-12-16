@@ -51,13 +51,11 @@
 .iu-star--b { width: 16px; left: 30%; top: -26px; }
 .iu-star--c { width: 20px; left: 38%; bottom: -10px; }
 
-/* the window: grid paper in the edition's colours, item rail | profile card | diorama */
+/* the window: the edition's colours, item rail | profile card | diorama */
 .iu__window {
   position: relative; display: grid; grid-template-columns: clamp(108px, 10vw, 150px) minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; padding: 16px;
   height: clamp(460px, calc(100vh - 320px), 640px); box-sizing: border-box;
   border-radius: 18px; color: var(--ink); background-color: var(--bg);
-  background-image: linear-gradient(color-mix(in srgb, #fff 34%, transparent) 1.5px, transparent 1.5px), linear-gradient(90deg, color-mix(in srgb, #fff 34%, transparent) 1.5px, transparent 1.5px);
-  background-size: 32px 32px; background-position: -1px -1px;
   box-shadow: 0 0 0 5px #C42D69, inset 0 0 0 2px rgba(255, 255, 255, .55), inset 0 12px 30px rgba(0, 0, 0, .14);
   transition: background-color .7s var(--out), color .5s;
 }
