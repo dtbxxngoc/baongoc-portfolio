@@ -152,7 +152,7 @@ export function pages({ site, projects, clean, svg }) {
   };
 
   // The closing contact block (home + project pages): wing lit by the cursor, letters lean in.
-  const contactBlock = (L, extra = '') => {
+  const contactBlock = (L, extra = '', ctaHref = null) => {
     const h = site.home;
     return `<section class="hcontact${extra}" aria-label="Contact">
   <div class="hcontact__bg" aria-hidden="true"></div>
@@ -161,7 +161,7 @@ export function pages({ site, projects, clean, svg }) {
     .map((line) => `<span class="hl" aria-hidden="true">${line.split(' ').map((w) => `<span class="hw${w.toLowerCase() === h.contact.accent.toLowerCase() ? ' is-accent' : ''}">${[...w].map((ch) => `<span class="ch">${esc(ch)}</span>`).join('')}</span>`).join(' ')}</span>`)
     .join('')}</h2>
   <p class="hcontact__text rv">${esc(h.contact.text)}</p>
-  <a class="hcontact__cta" href="${L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
+  <a class="hcontact__cta" href="${ctaHref || L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
   <div class="hcontact__row rv">
     <ul class="hcontact__links">
       ${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}
@@ -676,29 +676,53 @@ ${contactBlock(L)}
     const depth = 0;
     const A = asset(depth);
     const c = site.contact;
+    const L = link(depth);
     out.push(
       layout({
         depth,
         path: 'contact.html',
         title: `Contact — ${site.name}`,
         pageClass: 'page-contact',
+        styles: ['project.css', 'contact.css'],
+        scripts: ['project.js', 'contact.js'],
         body: `
-<section class="contact">
-  <img class="contact__sticker contact__sticker--a" src="${A('img/ui/sticker_pink.webp')}" alt="" width="200" height="200">
-  <img class="contact__sticker contact__sticker--b" src="${A('img/ui/sticker_green.webp')}" alt="" width="170" height="170">
-  <p class="eyebrow">Contact</p>
-  <h1 class="contact__title">${esc(c.title)}</h1>
-  <p class="lead">${esc(c.intro)}</p>
-  <div class="contact__actions">
-    <button class="btn btn--big copy" type="button" data-copy="${esc(site.email)}" data-cursor="Copy">
-      <span class="copy__text">${esc(site.email)}</span><span class="copy__done" aria-hidden="true">Copied!</span>
-    </button>
-    <a class="btn btn--ghost" href="mailto:${esc(site.email)}">Open mail app ↗</a>
+${contactBlock(L, ' hcontact--page', '#say-hi')}
+
+<!-- SAY HI — a retro pop-up window: fill it in and it opens a ready-to-send email -->
+<section class="say" id="say-hi" aria-labelledby="say-title">
+  <img class="say__float say__float--a" src="${A('img/editions/elements/05-1.webp')}" alt="" width="300" height="300" loading="lazy">
+  <img class="say__float say__float--b" src="${A('img/editions/elements/01-2.webp')}" alt="" width="300" height="300" loading="lazy">
+  <img class="say__float say__float--c" src="${A('img/ui/sticker_shrug_blue.webp')}" alt="" width="200" height="200" loading="lazy">
+  <div class="win" role="group" aria-labelledby="say-title">
+    <div class="win__bar"><span class="win__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>new_message.exe</span><span aria-hidden="true">${esc(site.location)}</span></div>
+    <div class="win__body">
+      <p class="win__strip">${esc(c.window.strip)}</p>
+      <h2 class="win__title" id="say-title">${esc(c.window.title)}</h2>
+      <form class="win__form" novalidate>
+        <p class="win__field win__field--to"><span>To |</span><b class="win__type" data-type="${esc(site.email)}" aria-label="${esc(site.email)}"></b></p>
+        <label class="win__field"><span>Name |</span><input name="name" autocomplete="name" required placeholder="${esc(c.window.name)}"></label>
+        <label class="win__field"><span>Email |</span><input name="email" type="email" autocomplete="email" required placeholder="${esc(c.window.email)}"></label>
+        <fieldset class="win__field win__field--topics"><legend>About |</legend>
+          <div class="win__chips">${c.window.topics.map((t, i) => `<label class="win__chip win__chip--${i % 4}"><input type="checkbox" name="topic" value="${esc(t)}"><span>${esc(t)}</span></label>`).join('')}</div>
+        </fieldset>
+        <label class="win__field win__field--msg"><span>Message |</span><textarea name="message" rows="4" required placeholder="${esc(c.window.message)}"></textarea></label>
+        <p class="win__error" role="alert" hidden>${esc(c.window.error)}</p>
+        <div class="win__actions">
+          <button class="win__send" type="submit">${esc(c.window.send)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></button>
+          <button class="win__copy copy" type="button" data-copy="${esc(site.email)}"><span class="copy__text">Copy email</span><span class="copy__done" aria-hidden="true">Copied!</span></button>
+        </div>
+      </form>
+      <div class="win__done" hidden>
+        <p class="win__done-big">${esc(c.window.doneTitle)}</p>
+        <p>${esc(c.window.doneText)}</p>
+        <div class="win__actions">
+          <a class="win__send win__again" href="#say-hi">${esc(c.window.again)}</a>
+          <button class="win__copy copy" type="button" data-copy="${esc(site.email)}"><span class="copy__text">${esc(site.email)}</span><span class="copy__done" aria-hidden="true">Copied!</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="win__status"><span>${esc(c.note)}</span><ul>${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}</ul></div>
   </div>
-  <ul class="socials">
-    ${site.socials.map((s, i) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener" class="social social--${['blue', 'lime', 'yellow'][i % 3]}" data-cursor="Open">${esc(s.label)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a></li>`).join('\n    ')}
-  </ul>
-  <p class="contact__note">${esc(site.location)} · ${esc(c.note)}</p>
 </section>
 `,
       })
