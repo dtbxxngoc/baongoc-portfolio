@@ -466,7 +466,8 @@
             "Sparkly",
             "Girly",
             "Playful"
-          ]
+          ],
+          "short": "A little sweetness, a little sparkle — joy in pretty things and delicate details."
         },
         {
           "id": "off-duty",
@@ -509,7 +510,8 @@
             "Curious",
             "Relaxed",
             "Real"
-          ]
+          ],
+          "short": "The everyday me: comfortable, curious and finding beauty in ordinary moments."
         },
         {
           "id": "street-soul",
@@ -552,7 +554,8 @@
             "Loud",
             "Rhythmic",
             "Raw"
-          ]
+          ],
+          "short": "My fearless side, driven by hip-hop, rhythm and raw creative energy."
         },
         {
           "id": "rooted",
@@ -595,7 +598,8 @@
             "Proud",
             "Timeless",
             "Poised"
-          ]
+          ],
+          "short": "My Vietnamese roots — traditional elegance seen through a contemporary lens."
         },
         {
           "id": "the-main-event",
@@ -638,7 +642,8 @@
             "Electric",
             "Bold",
             "Futuristic"
-          ]
+          ],
+          "short": "Bold, experimental and impossible to ignore — confident enough to take up space."
         },
         {
           "id": "lover-girl",
@@ -681,7 +686,8 @@
             "Tender",
             "Romantic",
             "Soft"
-          ]
+          ],
+          "short": "My romantic side, inspired by love and the little details that tell a story."
         }
       ],
       "closing": {

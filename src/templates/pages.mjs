@@ -81,7 +81,7 @@ export function pages({ site, projects, clean, svg }) {
 
     <div class="iu__window" style="${pal(cur)}">
       <ul class="iu__inv" data-f="inventory" aria-label="Inventory">${cur.inventory.map((it, i) => item(it, i, cur)).join('')}</ul>
-      <div class="iu__pop" aria-hidden="true"><p>Mood</p><ul data-f="mood">${moodList(cur)}</ul></div>
+      <p class="iu__pop" aria-hidden="true"></p>
 
       <div class="iu__panel">
         <div class="iu__head">
@@ -98,7 +98,7 @@ export function pages({ site, projects, clean, svg }) {
         <div class="iu__pages">
           <section class="iu__page is-on" data-page="about" aria-label="About me">
             <p class="iu__page-tag">About me</p>
-            <p class="iu__desc" data-f="desc">${esc(cur.desc)}</p>
+            <p class="iu__desc" data-f="desc">${esc(cur.short || cur.desc)}</p>
             <ul class="iu__chips" data-f="mood" aria-label="Mood">${moodList(cur)}</ul>
             <dl class="iu__facts">
               <div><dt>Style</dt><dd data-f="style">${esc(cur.style)}</dd></div>
@@ -124,8 +124,6 @@ export function pages({ site, projects, clean, svg }) {
           <span class="iu__wall iu__wall--floor" aria-hidden="true"></span>
           <span class="iu__wall iu__wall--left" aria-hidden="true"></span>
           <span class="iu__wall iu__wall--right" aria-hidden="true"></span>
-          <span class="iu__lamp" aria-hidden="true"><i></i></span>
-          <p class="iu__look" aria-hidden="true">Look<span data-f="num">${cur.number}</span></p>
           <div class="iu__doll"><img class="iu__mascot is-on" data-f="mascot" src="${mascotSrc(cur)}" alt="${esc(cur.name)} — 2D mascot of ${esc(site.fullName)}" width="990" height="1400"></div>
         </div>
         <span class="iu__glare" aria-hidden="true"></span>
@@ -149,11 +147,7 @@ export function pages({ site, projects, clean, svg }) {
 <!-- CLOSING -->
 <section class="allme" aria-labelledby="allme-title">
   <p class="allme__label">${esc(d.closing.label)}</p>
-  <h2 class="allme__title" id="allme-title">${d.closing.lines.map((l, k) => `<span class="allme__l allme__l--${k}">${esc(l)}</span>`).join('')}</h2>
-  <div class="allme__side">
-    <p class="allme__text allme__text--top">${esc([].concat(d.closing.text)[0])}</p>
-    <div class="allme__text allme__text--end">${[].concat(d.closing.text).slice(1).map((s) => `<p>${esc(s)}</p>`).join('')}</div>
-  </div>
+  <h2 class="allme__title" id="allme-title">${d.closing.lines.map((l, k) => `<span class="allme__l allme__l--${k}"><span class="allme__in" style="--i:${k}">${esc(l)}</span></span>`).join('')}</h2>
 </section>`;
   };
 
@@ -645,7 +639,7 @@ ${identityUnboxed(a.identity, A)}
   <div class="mag__spread">
     <article class="mag__page mag__page--l">
       <p class="mag__kicker">User manual · Vol. 01 <span>${esc(a.identity.collection)}</span></p>
-      <h2 class="mag__title" id="mag-title"><span>Meet</span><span>the</span><span class="mag__title-big">Designer!</span></h2>
+      <h2 class="mag__title" id="mag-title"><span class="mag__t-meet">Meet</span><span class="mag__t-the">the</span><span class="mag__title-big">Designer!</span></h2>
       <p class="mag__bubble">“${esc(a.philosophy)}”</p>
       <ul class="mag__tags">${a.personality.map((t) => `<li>*${esc(t.title)}</li>`).join('')}</ul>
       <figure class="mag__hero"><img src="${A(`img/${a.identity.editions[1].photo}.webp`)}" alt="${esc(site.fullName)}" width="1100" height="1100" loading="lazy"></figure>
@@ -656,7 +650,7 @@ ${identityUnboxed(a.identity, A)}
     </article>
     <article class="mag__page mag__page--r">
       <h3 class="mag__h">Specifications<span>From soft to chrome</span></h3>
-      <ul class="mag__faces">${a.identity.editions.map((e) => `<li><img src="${A(`img/${e.photo}.webp`)}" alt="${esc(e.name)} look" width="1100" height="1100" loading="lazy"><span>${e.number} · ${esc(e.name)}</span></li>`).join('')}</ul>
+      <ul class="mag__faces">${a.identity.editions.map((e) => `<li><img src="${A(`img/${e.photo}.webp`)}" alt="${esc(e.name)} look" width="1100" height="1100" loading="lazy"><span><b>${e.number}</b>${esc(e.name)}</span></li>`).join('')}</ul>
       <dl class="mag__spec">
         ${a.manual.filter((m) => m.key !== 'Warning').map((m) => `<div><dt>${esc(m.key)}</dt><dd>${esc(m.value)}</dd></div>`).join('\n        ')}
       </dl>
