@@ -460,7 +460,13 @@
               "img": "editions/elements/01-4"
             }
           ],
-          "eye": 0.221
+          "eye": 0.221,
+          "mood": [
+            "Sweet",
+            "Sparkly",
+            "Girly",
+            "Playful"
+          ]
         },
         {
           "id": "off-duty",
@@ -497,7 +503,13 @@
               "img": "editions/elements/02-4"
             }
           ],
-          "eye": 0.224
+          "eye": 0.224,
+          "mood": [
+            "Easy",
+            "Curious",
+            "Relaxed",
+            "Real"
+          ]
         },
         {
           "id": "street-soul",
@@ -534,7 +546,13 @@
               "img": "editions/elements/03-4"
             }
           ],
-          "eye": 0.231
+          "eye": 0.231,
+          "mood": [
+            "Fearless",
+            "Loud",
+            "Rhythmic",
+            "Raw"
+          ]
         },
         {
           "id": "rooted",
@@ -571,7 +589,13 @@
               "img": "editions/elements/04-4"
             }
           ],
-          "eye": 0.228
+          "eye": 0.228,
+          "mood": [
+            "Graceful",
+            "Proud",
+            "Timeless",
+            "Poised"
+          ]
         },
         {
           "id": "the-main-event",
@@ -608,7 +632,13 @@
               "img": "editions/elements/05-4"
             }
           ],
-          "eye": 0.224
+          "eye": 0.224,
+          "mood": [
+            "Fierce",
+            "Electric",
+            "Bold",
+            "Futuristic"
+          ]
         },
         {
           "id": "lover-girl",
@@ -645,7 +675,13 @@
               "img": "editions/elements/06-4"
             }
           ],
-          "eye": 0.224
+          "eye": 0.224,
+          "mood": [
+            "Dreamy",
+            "Tender",
+            "Romantic",
+            "Soft"
+          ]
         }
       ],
       "closing": {

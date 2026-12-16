@@ -50,8 +50,11 @@
     setText('num', e.number); setText('name', e.name); setText('tagline', e.tagline);
     setText('style', e.style); setText('energy', e.energy); setText('signature', e.signature); setText('desc', e.desc);
     // inventory
-    F('inventory')[0].innerHTML = e.inventory.map((it) => `<li class="iu__item"><img src="${it.src}" alt="${esc(it.name)}"></li>`).join('');
-    F('inventory')[0].classList.remove('swap'); void F('inventory')[0].offsetWidth; F('inventory')[0].classList.add('swap');
+    F('inventory')[0].innerHTML = e.inventory.map((it, i) => `<li class="iu__item" style="--i:${i}"><span class="iu__item-frame"><img src="${it.src}" alt="${esc(it.name)}"></span></li>`).join('');
+    // mood words: the hover pop-out and the Mood page
+    const moods = (e.mood || []).map((w, i) => `<li style="--i:${i}">${esc(w)}</li>`).join('');
+    F('mood').forEach((el) => { el.innerHTML = moods; });
+    pop.classList.remove('is-on');
     // photo: the new picture slides in, the old one slides out the other way
     const oldPh = $('img.is-on', card);
     const ph = new Image();
@@ -83,6 +86,42 @@
     thumbs.forEach((t, i) => { const on = i === k; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
   }
 
+  /* hovering an accessory pops out the edition's four mood words beside it */
+  const pop = $('.iu__pop', root), inv = $('.iu__inv', root);
+  inv.addEventListener('pointerover', (ev) => {
+    const it = ev.target.closest('.iu__item'); if (!it) return;
+    const r = it.getBoundingClientRect(), w = win.getBoundingClientRect();
+    pop.style.setProperty('--y', `${r.top + r.height / 2 - w.top}px`);
+    if (!pop.classList.contains('is-on')) { pop.classList.add('is-on'); }
+    else { $$('li', pop).forEach((li) => { li.style.animation = 'none'; void li.offsetWidth; li.style.animation = ''; }); }
+  });
+  inv.addEventListener('pointerleave', () => pop.classList.remove('is-on'));
+
+  /* heart buttons: About me / Real me / Mood */
+  const hearts = $$('.iu__heart', root), pages = $$('.iu__page', root);
+  const page = (h) => {
+    const k = h.dataset.page;
+    hearts.forEach((x) => { const on = x === h; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); });
+    pages.forEach((p) => { const on = p.dataset.page === k; p.hidden = !on; p.classList.toggle('is-on', on); });
+  };
+  hearts.forEach((h) => h.addEventListener('click', () => page(h)));
+
+  /* the diorama leans toward the cursor; the walls redraw so the room keeps its depth */
+  if (!reduce && matchMedia('(hover: hover)').matches) {
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.09; y += (ty - y) * 0.09;
+      stage.style.setProperty('--px', x.toFixed(4)); stage.style.setProperty('--py', y.toFixed(4));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+    };
+    const aim = (ax, ay) => { tx = ax; ty = ay; if (!raf) raf = requestAnimationFrame(tick); };
+    win.addEventListener('pointermove', (ev) => {
+      const r = stage.getBoundingClientRect();
+      aim(Math.max(-1, Math.min(1, (ev.clientX - (r.left + r.width / 2)) / (r.width * 0.9))), Math.max(-1, Math.min(1, (ev.clientY - (r.top + r.height / 2)) / (r.height * 0.7))));
+    });
+    win.addEventListener('pointerleave', () => aim(0, 0));
+  }
+
   $('.iu__arrow--prev', root).addEventListener('click', () => show(cur - 1, -1));
   $('.iu__arrow--next', root).addEventListener('click', () => show(cur + 1, 1));
   thumbs.forEach((t, i) => t.addEventListener('click', () => show(i)));
@@ -106,19 +145,88 @@
   });
   stage.addEventListener('pointercancel', () => { sx = null; });
 
-  /* the designer poster / user manual tabs */
-  const tabs = $$('.who__tab');
-  const pick = (t) => tabs.forEach((x) => {
-    const on = x === t;
-    x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
-    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
-  });
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => pick(t));
-    t.addEventListener('keydown', (ev) => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
-      if (!d) return;
-      ev.preventDefault(); const nx = tabs[(i + d + tabs.length) % tabs.length]; pick(nx); nx.focus();
+  /* the magazine spread drops in when it scrolls into view */
+  const mag = $('.mag');
+  if (mag) new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { mag.classList.add('is-in'); io.disconnect(); } }), { threshold: 0.12 }).observe(mag);
+})();
+
+/* =====================================================
+   ME, IN EVERY FORM — the title assembles out of a pixel-stretch glitch
+   (rows slide and smear sideways, streaks shoot out, then it snaps clean),
+   and glitches again now and then or when the pointer touches it.
+   ===================================================== */
+(() => {
+  const title = document.querySelector('.me__title');
+  if (!title || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const spans = [...title.querySelectorAll('span')];
+  const cv = document.createElement('canvas');
+  cv.className = 'me__glitch'; cv.setAttribute('aria-hidden', 'true');
+  title.parentNode.insertBefore(cv, title.nextSibling);
+  const ctx = cv.getContext('2d');
+  const src = document.createElement('canvas'), sx = src.getContext('2d');
+  let W = 0, H = 0, dpr = 1, box = null, busy = false;
+
+  // draw the title (with its pink offset shadow) into an off-screen canvas, matching the live text
+  function paint() {
+    const r = title.getBoundingClientRect(), pr = title.offsetParent.getBoundingClientRect();
+    const cs = getComputedStyle(title), fs = parseFloat(cs.fontSize);
+    dpr = Math.min(2, devicePixelRatio || 1);
+    const padR = fs * 0.6;
+    W = Math.ceil(r.width + padR); H = Math.ceil(r.height + fs * 0.12);
+    box = { left: r.left - pr.left, top: r.top - pr.top };
+    for (const c of [cv, src]) { c.width = W * dpr; c.height = H * dpr; }
+    Object.assign(cv.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${W}px`, height: `${H}px` });
+    sx.setTransform(dpr, 0, 0, dpr, 0, 0); sx.clearRect(0, 0, W, H);
+    sx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    if ('letterSpacing' in sx) sx.letterSpacing = cs.letterSpacing;
+    sx.textBaseline = 'alphabetic';
+    spans.forEach((sp) => {
+      const b = sp.getBoundingClientRect(), m = sx.measureText(sp.textContent.toUpperCase());
+      const asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+      const y = b.top - r.top + (b.height - (asc + desc)) / 2 + asc, x = b.left - r.left;
+      sx.fillStyle = '#E63D85'; sx.fillText(sp.textContent.toUpperCase(), x + fs * 0.035, y + fs * 0.04);
+      sx.fillStyle = '#F7D2E5'; sx.fillText(sp.textContent.toUpperCase(), x, y);
     });
-  });
+  }
+
+  function burst(dur, power) {
+    if (busy) return; busy = true;
+    paint();
+    title.classList.add('is-glitching'); cv.classList.add('is-on');
+    const t0 = performance.now();
+    let bands = [], last = -1;
+    const reband = () => {
+      bands = []; let y = 0;
+      while (y < H) { const h = 2 + Math.random() * (Math.random() < 0.2 ? 26 : 9); bands.push([y, h, Math.random(), Math.random(), Math.random()]); y += h; }
+    };
+    const frame = (now) => {
+      const t = Math.min(1, (now - t0) / dur);
+      const amp = power * Math.pow(1 - t, 2.2);
+      const step = Math.floor(t * 18); if (step !== last) { last = step; reband(); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      for (const [y, h, a, b, c] of bands) {
+        const off = (a - 0.5) * 2 * amp * W * 0.22;
+        const stretch = 1 + (b > 0.7 ? b * amp * 2.4 : 0);
+        const anchor = c * W;
+        ctx.drawImage(src, 0, y * dpr, W * dpr, h * dpr, anchor - anchor * stretch + off, y, W * stretch, h);
+        // a pixel streak: one sliver of the row dragged far to the side
+        if (c < amp * 0.45) {
+          const x0 = W * (0.15 + a * 0.6);
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(src, x0 * dpr, y * dpr, 2 * dpr, h * dpr, x0 + off, y, (b < 0.5 ? -1 : 1) * W * 0.4 * amp, h);
+          ctx.globalAlpha = 1;
+        }
+      }
+      if (t < 1) requestAnimationFrame(frame);
+      else { cv.classList.remove('is-on'); title.classList.remove('is-glitching'); busy = false; }
+    };
+    requestAnimationFrame(frame);
+  }
+
+  title.classList.add('is-glitching'); // hidden until the first burst assembles it
+  const start = () => setTimeout(() => { try { burst(1500, 1); } catch (e) { title.classList.remove('is-glitching'); busy = false; } }, 450);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
+  title.addEventListener('pointerenter', () => burst(650, 0.45));
+  setInterval(() => { if (!document.hidden && title.getBoundingClientRect().bottom > 0) burst(520, 0.3); }, 7000);
+  addEventListener('resize', () => { if (!busy) paint(); });
 })();
