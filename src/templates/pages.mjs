@@ -152,7 +152,18 @@ export function pages({ site, projects, clean, svg }) {
   };
 
   // The closing contact block (home + project pages): wing lit by the cursor, letters lean in.
-  const contactBlock = (L, extra = '', ctaHref = null) => {
+  const contactRow = (cls = 'hcontact__row rv') => {
+    const h = site.home;
+    return `  <div class="${cls}">
+    <ul class="hcontact__links">
+      ${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}
+      <li><a href="mailto:${esc(site.email)}">Email</a></li>
+    </ul>
+    <p class="hcontact__tag">${esc(h.contact.tagline)}</p>
+    <p class="hcontact__copy">${esc(h.contact.copyright)}</p>
+  </div>`;
+  };
+  const contactBlock = (L, extra = '', ctaHref = null, row = true) => {
     const h = site.home;
     return `<section class="hcontact${extra}" aria-label="Contact">
   <div class="hcontact__bg" aria-hidden="true"></div>
@@ -162,14 +173,7 @@ export function pages({ site, projects, clean, svg }) {
     .join('')}</h2>
   <p class="hcontact__text rv">${esc(h.contact.text)}</p>
   <a class="hcontact__cta" href="${ctaHref || L('contact')}" data-cursor="Say hi">${esc(h.contact.cta)} <svg class="arr" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5"/></svg></a>
-  <div class="hcontact__row rv">
-    <ul class="hcontact__links">
-      ${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}
-      <li><a href="mailto:${esc(site.email)}">Email</a></li>
-    </ul>
-    <p class="hcontact__tag">${esc(h.contact.tagline)}</p>
-    <p class="hcontact__copy">${esc(h.contact.copyright)}</p>
-  </div>
+${row ? contactRow() : ''}
 </section>`;
   };
 
@@ -687,12 +691,12 @@ ${contactBlock(L)}
         styles: ['project.css', 'contact.css'],
         scripts: ['project.js', 'contact.js'],
         body: `
-${contactBlock(L, ' hcontact--page', '#say-hi')}
+${contactBlock(L, ' hcontact--page', '#say-hi', false)}
 
 <!-- SAY HI — a retro pop-up window: fill it in and it opens a ready-to-send email -->
 <section class="say" id="say-hi" aria-labelledby="say-title">
   <div class="say__stickers" aria-hidden="true">
-    ${[['ui/sticker_pink', 7, 12, 15, -8],['stickers/fly-yellow', 22, 62, 8, 12],['ui/sticker_think_yellow', 10, 70, 12, 6],['stickers/fly-blue', 78, 8, 8, -14],['ui/sticker_wow_green', 80, 30, 13, 9],['stickers/fly-pink', 84, 74, 9, -6],['ui/sticker_shrug_blue', 76, 84, 10, -10],['stickers/fly-lime', 4, 44, 7, 18]].map(([src, x, y, w, r], i) => `<img class="say__st" src="${A(`img/${src}.webp`)}" alt="" draggable="false" loading="lazy" style="--x:${x}%;--y:${y}%;--w:${w}vw;--r:${r}deg;--d:${i * 0.07}s">`).join('')}
+    ${[['ui/sticker_pink', 7, 12, 15, -8],['stickers/fly-yellow', 22, 62, 8, 12],['ui/sticker_think_yellow', 9, 64, 12, 6],['stickers/fly-blue', 78, 8, 8, -14],['ui/sticker_wow_green', 80, 30, 13, 9],['stickers/fly-pink', 86, 74, 8, -6],['ui/sticker_shrug_blue', 75, 60, 10, -10],['stickers/fly-lime', 4, 44, 7, 18]].map(([src, x, y, w, r], i) => `<img class="say__st" src="${A(`img/${src}.webp`)}" alt="" draggable="false" loading="lazy" style="--x:${x}%;--y:${y}%;--w:${w}vw;--r:${r}deg;--d:${i * 0.07}s">`).join('')}
   </div>
   <div class="win" role="group" aria-labelledby="say-title">
     <div class="win__bar"><span class="win__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>new_message.exe</span><span aria-hidden="true">${esc(site.location)}</span></div>
@@ -724,6 +728,7 @@ ${contactBlock(L, ' hcontact--page', '#say-hi')}
     </div>
     <div class="win__status"><span>${esc(c.note)}</span><ul>${site.socials.map((so) => `<li><a href="${esc(so.url)}" target="_blank" rel="noopener">${esc(so.label)}</a></li>`).join('')}</ul></div>
   </div>
+  ${contactRow('hcontact__row say__foot')}
 </section>
 `,
       })
