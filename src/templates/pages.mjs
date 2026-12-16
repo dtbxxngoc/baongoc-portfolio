@@ -577,7 +577,8 @@ ${contactBlock(L, ' pb')}
     </header>
     <a class="focus__back" href="${L('work')}">All work</a>
     <p class="focus__hint" aria-hidden="true">Move to look closer</p>
-  </section>
+    <span class="focus__melt" aria-hidden="true"></span>
+</section>
   <div class="project__body">
     <dl class="project__meta">
       ${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}

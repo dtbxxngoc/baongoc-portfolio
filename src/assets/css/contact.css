@@ -95,3 +95,7 @@
 .say__st.is-held { cursor: grabbing; scale: 1.1; }
 .say__st.is-land { animation: st-land .45s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes st-land { 0% { scale: 1.1; } 45% { scale: .94; } 100% { scale: 1; } }
+
+/* the dark contact block melts into the blue window section */
+.say::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26vh; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(11, 0, 6, 1.000) 0%, rgba(11, 0, 6, 0.966) 11%, rgba(11, 0, 6, 0.874) 22%, rgba(11, 0, 6, 0.741) 33%, rgba(11, 0, 6, 0.583) 44%, rgba(11, 0, 6, 0.417) 56%, rgba(11, 0, 6, 0.259) 67%, rgba(11, 0, 6, 0.126) 78%, rgba(11, 0, 6, 0.034) 89%, rgba(11, 0, 6, 0.000) 100%); }
+.hcontact--page .hcontact__bg, .hcontact--page .hcontact__glow { -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }

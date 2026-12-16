@@ -324,3 +324,8 @@
   .mag__page--l, .mag__page--r { border-radius: 6px; }
   .mag__spread::after { display: none; }
 }
+
+/* blends between sections: the dark page melts into the pink magazine and back out */
+.mag::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(11, 0, 6, 1.000) 0%, rgba(11, 0, 6, 0.966) 11%, rgba(11, 0, 6, 0.874) 22%, rgba(11, 0, 6, 0.741) 33%, rgba(11, 0, 6, 0.583) 44%, rgba(11, 0, 6, 0.417) 56%, rgba(11, 0, 6, 0.259) 67%, rgba(11, 0, 6, 0.126) 78%, rgba(11, 0, 6, 0.034) 89%, rgba(11, 0, 6, 0.000) 100%) top / 100% 24vh no-repeat, linear-gradient(0deg, rgba(11, 0, 6, 1.000) 0%, rgba(11, 0, 6, 0.966) 11%, rgba(11, 0, 6, 0.874) 22%, rgba(11, 0, 6, 0.741) 33%, rgba(11, 0, 6, 0.583) 44%, rgba(11, 0, 6, 0.417) 56%, rgba(11, 0, 6, 0.259) 67%, rgba(11, 0, 6, 0.126) 78%, rgba(11, 0, 6, 0.034) 89%, rgba(11, 0, 6, 0.000) 100%) bottom / 100% 24vh no-repeat; }
+.page-about .hcontact__bg, .page-about .hcontact__glow { -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%); mask-image: linear-gradient(180deg, transparent, #000 30%); }
