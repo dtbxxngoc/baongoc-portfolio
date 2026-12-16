@@ -16,6 +16,8 @@
     rgba(255, 255, 255, .16);
 }
 .focus::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 50%, rgba(29, 15, 23, .4)); }
+/* the hero melts into the dark case study below */
+.focus__melt { position: absolute; left: 0; right: 0; bottom: 0; height: 26vh; z-index: 2; pointer-events: none; background: linear-gradient(0deg, rgba(11, 0, 6, 1.000) 0%, rgba(11, 0, 6, 0.966) 11%, rgba(11, 0, 6, 0.874) 22%, rgba(11, 0, 6, 0.741) 33%, rgba(11, 0, 6, 0.583) 44%, rgba(11, 0, 6, 0.417) 56%, rgba(11, 0, 6, 0.259) 67%, rgba(11, 0, 6, 0.126) 78%, rgba(11, 0, 6, 0.034) 89%, rgba(11, 0, 6, 0.000) 100%); }
 .focus__frames { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 /* the window: the sharp cover, cut out in the shape of the BN logo */
 .fr { position: absolute; left: 0; top: 0; background-repeat: no-repeat; will-change: transform;

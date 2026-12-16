@@ -460,7 +460,14 @@
               "img": "editions/elements/01-4"
             }
           ],
-          "eye": 0.221
+          "eye": 0.221,
+          "mood": [
+            "Sweet",
+            "Sparkly",
+            "Girly",
+            "Playful"
+          ],
+          "short": "A little sweetness, a little sparkle — joy in pretty things and delicate details."
         },
         {
           "id": "off-duty",
@@ -497,7 +504,14 @@
               "img": "editions/elements/02-4"
             }
           ],
-          "eye": 0.224
+          "eye": 0.224,
+          "mood": [
+            "Easy",
+            "Curious",
+            "Relaxed",
+            "Real"
+          ],
+          "short": "The everyday me: comfortable, curious and finding beauty in ordinary moments."
         },
         {
           "id": "street-soul",
@@ -534,7 +548,14 @@
               "img": "editions/elements/03-4"
             }
           ],
-          "eye": 0.231
+          "eye": 0.231,
+          "mood": [
+            "Fearless",
+            "Loud",
+            "Rhythmic",
+            "Raw"
+          ],
+          "short": "My fearless side, driven by hip-hop, rhythm and raw creative energy."
         },
         {
           "id": "rooted",
@@ -571,7 +592,14 @@
               "img": "editions/elements/04-4"
             }
           ],
-          "eye": 0.228
+          "eye": 0.228,
+          "mood": [
+            "Graceful",
+            "Proud",
+            "Timeless",
+            "Poised"
+          ],
+          "short": "My Vietnamese roots — traditional elegance seen through a contemporary lens."
         },
         {
           "id": "the-main-event",
@@ -608,7 +636,14 @@
               "img": "editions/elements/05-4"
             }
           ],
-          "eye": 0.224
+          "eye": 0.224,
+          "mood": [
+            "Fierce",
+            "Electric",
+            "Bold",
+            "Futuristic"
+          ],
+          "short": "Bold, experimental and impossible to ignore — confident enough to take up space."
         },
         {
           "id": "lover-girl",
@@ -645,7 +680,14 @@
               "img": "editions/elements/06-4"
             }
           ],
-          "eye": 0.224
+          "eye": 0.224,
+          "mood": [
+            "Dreamy",
+            "Tender",
+            "Romantic",
+            "Soft"
+          ],
+          "short": "My romantic side, inspired by love and the little details that tell a story."
         }
       ],
       "closing": {
@@ -666,6 +708,25 @@
   "contact": {
     "title": "Let's create something iconic together",
     "intro": "Whether it's a branding project, a mascot concept, a packaging idea or a creative collaboration — my inbox is open.",
-    "note": "Phone number available on request and in my CV."
+    "note": "Phone number available on request and in my CV.",
+    "window": {
+      "strip": "Inbox open · replies within 48h",
+      "title": "Say hi!",
+      "name": "Your name",
+      "email": "you@studio.com",
+      "topics": [
+        "Branding",
+        "Mascot",
+        "Packaging",
+        "Web",
+        "Something else"
+      ],
+      "message": "Tell me about the idea, timeline and budget…",
+      "send": "Send",
+      "error": "Add your name, a valid email and a short message so I can reply.",
+      "doneTitle": "Message ready!",
+      "doneText": "Your mail app just opened with everything filled in — press send there and it lands in my inbox. Nothing opened? Copy my email below.",
+      "again": "Write another"
+    }
   }
 }

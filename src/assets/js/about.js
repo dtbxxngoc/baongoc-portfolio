@@ -48,10 +48,12 @@
     win.style.cssText = `--bg:${p.bg};--panel:${p.panel};--ac:${p.accent};--ink:${p.ink}`;
     // words
     setText('num', e.number); setText('name', e.name); setText('tagline', e.tagline);
-    setText('style', e.style); setText('energy', e.energy); setText('signature', e.signature); setText('desc', e.desc);
+    setText('style', e.style); setText('energy', e.energy); setText('signature', e.signature); setText('desc', e.short || e.desc);
     // inventory
-    F('inventory')[0].innerHTML = e.inventory.map((it) => `<li class="iu__item"><img src="${it.src}" alt="${esc(it.name)}"></li>`).join('');
-    F('inventory')[0].classList.remove('swap'); void F('inventory')[0].offsetWidth; F('inventory')[0].classList.add('swap');
+    F('inventory')[0].innerHTML = e.inventory.map((it, i) => `<li class="iu__item" style="--i:${i}"><span class="iu__item-frame"><img src="${it.src}" alt="${esc(it.name)}"><span class="iu__word" aria-hidden="true">${esc((e.mood || [])[i] || '')}</span></span></li>`).join('');
+    // mood words: the chips and the Mood page
+    const moods = (e.mood || []).map((w, i) => `<li style="--i:${i}">${esc(w)}</li>`).join('');
+    F('mood').forEach((el) => { el.innerHTML = moods; });
     // photo: the new picture slides in, the old one slides out the other way
     const oldPh = $('img.is-on', card);
     const ph = new Image();
@@ -83,6 +85,31 @@
     thumbs.forEach((t, i) => { const on = i === k; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
   }
 
+  /* heart buttons: About me / Real me / Mood */
+  const hearts = $$('.iu__heart', root), pages = $$('.iu__page', root);
+  const page = (h) => {
+    const k = h.dataset.page;
+    hearts.forEach((x) => { const on = x === h; x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); });
+    pages.forEach((p) => { const on = p.dataset.page === k; p.hidden = !on; p.classList.toggle('is-on', on); });
+  };
+  hearts.forEach((h) => h.addEventListener('click', () => page(h)));
+
+  /* the diorama leans toward the cursor; the walls redraw so the room keeps its depth */
+  if (!reduce && matchMedia('(hover: hover)').matches) {
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.09; y += (ty - y) * 0.09;
+      stage.style.setProperty('--px', x.toFixed(4)); stage.style.setProperty('--py', y.toFixed(4));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.001 ? requestAnimationFrame(tick) : 0;
+    };
+    const aim = (ax, ay) => { tx = ax; ty = ay; if (!raf) raf = requestAnimationFrame(tick); };
+    win.addEventListener('pointermove', (ev) => {
+      const r = stage.getBoundingClientRect();
+      aim(Math.max(-1, Math.min(1, (ev.clientX - (r.left + r.width / 2)) / (r.width * 0.9))), Math.max(-1, Math.min(1, (ev.clientY - (r.top + r.height / 2)) / (r.height * 0.7))));
+    });
+    win.addEventListener('pointerleave', () => aim(0, 0));
+  }
+
   $('.iu__arrow--prev', root).addEventListener('click', () => show(cur - 1, -1));
   $('.iu__arrow--next', root).addEventListener('click', () => show(cur + 1, 1));
   thumbs.forEach((t, i) => t.addEventListener('click', () => show(i)));
@@ -106,19 +133,102 @@
   });
   stage.addEventListener('pointercancel', () => { sx = null; });
 
-  /* the designer poster / user manual tabs */
-  const tabs = $$('.who__tab');
-  const pick = (t) => tabs.forEach((x) => {
-    const on = x === t;
-    x.classList.toggle('is-on', on); x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
-    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
-  });
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => pick(t));
-    t.addEventListener('keydown', (ev) => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
-      if (!d) return;
-      ev.preventDefault(); const nx = tabs[(i + d + tabs.length) % tabs.length]; pick(nx); nx.focus();
+  /* the magazine spread drops in when it scrolls into view */
+  const allme = $('.allme');
+  if (allme) new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) allme.classList.add('is-in'); else if (e.boundingClientRect.top > 0) allme.classList.remove('is-in'); }), { threshold: 0.25 }).observe(allme);
+  const mag = $('.mag');
+  if (mag) new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { mag.classList.add('is-in'); io.disconnect(); } }), { threshold: 0.12 }).observe(mag);
+})();
+
+/* =====================================================
+   ME, IN EVERY FORM — the title assembles out of a slow pixel-stretch glitch,
+   then glitches again when the pointer sweeps across it: rows smear in the
+   direction the pointer moves, harder the faster it goes, with a pink glow.
+   ===================================================== */
+(() => {
+  const title = document.querySelector('.me__title');
+  if (!title || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const sec = title.closest('.me');
+  const spans = [...title.querySelectorAll('span')];
+  const cv = document.createElement('canvas');
+  cv.className = 'me__glitch'; cv.setAttribute('aria-hidden', 'true');
+  title.parentNode.insertBefore(cv, title.nextSibling);
+  const ctx = cv.getContext('2d');
+  const src = document.createElement('canvas'), sx = src.getContext('2d');
+  let W = 0, H = 0, dpr = 1, rect = null;
+
+  function paint() {
+    const r = title.getBoundingClientRect(), pr = title.offsetParent.getBoundingClientRect();
+    const cs = getComputedStyle(title), fs = parseFloat(cs.fontSize);
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = Math.ceil(r.width + fs * 0.6); H = Math.ceil(r.height + fs * 0.12);
+    for (const c of [cv, src]) { c.width = W * dpr; c.height = H * dpr; }
+    Object.assign(cv.style, { left: `${r.left - pr.left}px`, top: `${r.top - pr.top}px`, width: `${W}px`, height: `${H}px` });
+    sx.setTransform(dpr, 0, 0, dpr, 0, 0); sx.clearRect(0, 0, W, H);
+    sx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    if ('letterSpacing' in sx) sx.letterSpacing = cs.letterSpacing;
+    sx.textBaseline = 'alphabetic';
+    spans.forEach((sp) => {
+      const b = sp.getBoundingClientRect(), txt = sp.textContent.toUpperCase(), m = sx.measureText(txt);
+      const asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+      const y = b.top - r.top + (b.height - (asc + desc)) / 2 + asc, x = b.left - r.left;
+      sx.fillStyle = '#E63D85'; sx.fillText(txt, x + fs * 0.035, y + fs * 0.04);
+      sx.fillStyle = '#F7D2E5'; sx.fillText(txt, x, y);
     });
+  }
+
+  // energy = how hard it glitches; dir = which way the rows smear (−1 left, +1 right)
+  let energy = 0, dir = 1, bands = [], lastBand = 0, raf = 0, ready = false;
+  const reband = () => {
+    bands = []; let y = 0;
+    while (y < H) { const h = 3 + Math.random() * (Math.random() < 0.18 ? 22 : 8); bands.push([y, h, Math.random(), Math.random(), Math.random()]); y += h; }
+  };
+  function frame(now) {
+    energy *= 0.965; // slow fade-out
+    if (energy < 0.012) { energy = 0; cv.classList.remove('is-on'); title.classList.remove('is-glitching'); raf = 0; return; }
+    if (now - lastBand > 140) { lastBand = now; reband(); } // rows reshuffle a few times a second, not every frame
+    const amp = Math.min(1, energy);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    for (const [y, h, a, b, c] of bands) {
+      // most rows slide the way the pointer travels, a few lag behind
+      const lean = a < 0.8 ? a : -a * 0.4;
+      const off = dir * lean * amp * W * 0.06;
+      ctx.drawImage(src, 0, y * dpr, W * dpr, h * dpr, off, y, W, h);
+      // streak: a sliver of the row dragged out in the travel direction
+      if (b < amp * 0.25) {
+        const x0 = W * (0.12 + c * 0.7);
+        ctx.globalAlpha = 0.7;
+        ctx.drawImage(src, x0 * dpr, y * dpr, 2 * dpr, h * dpr, x0 + off, y, dir * W * 0.16 * amp * (0.4 + a), h);
+        ctx.globalAlpha = 1;
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  const kick = (e, d) => {
+    if (!ready) return;
+    if (d) dir = d;
+    energy = Math.min(1.1, Math.max(energy, e));
+    if (!raf) { paint(); reband(); cv.classList.add('is-on'); title.classList.add('is-glitching'); raf = requestAnimationFrame(frame); }
+  };
+
+  // the pointer: speed sets the strength, horizontal travel sets the direction
+  let px = null, pt = 0;
+  sec.addEventListener('pointermove', (ev) => {
+    const r = title.getBoundingClientRect();
+    const near = ev.clientY > r.top - 40 && ev.clientY < r.bottom + 40 && ev.clientX < r.right + 60;
+    const now = performance.now();
+    if (px !== null && near) {
+      const vx = (ev.clientX - px) / Math.max(8, now - pt); // px per ms
+      if (Math.abs(vx) > 0.15) kick(Math.min(0.6, Math.abs(vx) * 0.25), Math.sign(vx));
+    }
+    px = ev.clientX; pt = now;
   });
+  sec.addEventListener('pointerleave', () => { px = null; });
+
+  title.classList.add('is-glitching'); // hidden until the first, slow assembly
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => {
+    ready = true;
+    try { kick(0.6, Math.random() < 0.5 ? -1 : 1); } catch (e) { title.classList.remove('is-glitching'); }
+  }, 450));
+  addEventListener('resize', () => { if (!raf && ready) paint(); });
 })();
