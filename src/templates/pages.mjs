@@ -33,9 +33,9 @@ export function pages({ site, projects, clean, svg }) {
     const out = {};
     for (const n of ['01', '02', '03', '04', '05', '06']) {
       try {
-        const b = fs.readFileSync(new URL(`../assets/img/editions/mascot-${n}.webp`, import.meta.url));
+        const b = fs.readFileSync(new URL(`../assets/img/editions/doll2d-${n}.webp`, import.meta.url));
         // VP8X header: canvas width/height (24-bit, minus one) at bytes 24–29
-        if (b.toString('ascii', 12, 16) === 'VP8X') out[`mascot-${n}`] = [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+        if (b.toString('ascii', 12, 16) === 'VP8X') out[`doll2d-${n}`] = [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
       } catch (e) { /* fall back to the default proportions */ }
     }
     return out;
@@ -84,7 +84,7 @@ export function pages({ site, projects, clean, svg }) {
         <p class="iu__line" data-f="tagline">${esc(cur.tagline)}</p>
         <div class="iu__photo-row">
           <button class="iu__arrow iu__arrow--prev" type="button" aria-label="Previous edition"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1 3 6l5 5"/></svg></button>
-          <figure class="iu__photo"><div class="iu__card"><img class="is-on" data-f="photo" src="${photoSrc(cur)}" alt="${esc(site.fullName)} — ${esc(cur.name)} look" width="1100" height="1100"></div><figcaption>Player photo · <span data-f="num">${cur.number}</span></figcaption></figure>
+          <figure class="iu__photo"><div class="iu__card"><img class="is-on" data-f="photo" src="${photoSrc(cur)}" alt="${esc(site.fullName)} — ${esc(cur.name)} look" width="1100" height="1100"></div></figure>
           <button class="iu__arrow iu__arrow--next" type="button" aria-label="Next edition"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m4 1 5 5-5 5"/></svg></button>
         </div>
         <dl class="iu__facts">
@@ -96,7 +96,7 @@ export function pages({ site, projects, clean, svg }) {
         <p class="iu__desc" data-f="desc">${esc(cur.desc)}</p>
         <div class="iu__inventory">
         <p class="iu__inv-label">Inventory</p>
-        <ul class="iu__inv" data-f="inventory">${cur.inventory.map((it) => `<li class="iu__item" tabindex="0"><img src="${elSrc(it)}" alt="${esc(it.name)}" loading="lazy"><span class="iu__tip">${esc(it.name)}</span></li>`).join('')}</ul>
+        <ul class="iu__inv" data-f="inventory">${cur.inventory.map((it) => `<li class="iu__item"><img src="${elSrc(it)}" alt="${esc(it.name)}" loading="lazy"></li>`).join('')}</ul>
         </div>
         </div>
       </div>
@@ -120,7 +120,7 @@ export function pages({ site, projects, clean, svg }) {
 <section class="allme" aria-labelledby="allme-title">
   <p class="allme__label">${esc(d.closing.label)}</p>
   <h2 class="allme__title" id="allme-title">${d.closing.lines.map((l, k) => `<span class="allme__l allme__l--${k}">${esc(l)}</span>`).join('')}</h2>
-  <p class="allme__text">${esc(d.closing.text)}</p>
+  <div class="allme__text">${[].concat(d.closing.text).map((s) => `<p>${esc(s)}</p>`).join('')}</div>
 </section>`;
   };
 

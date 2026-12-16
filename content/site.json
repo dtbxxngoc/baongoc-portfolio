@@ -441,7 +441,7 @@
             "ink": "#1D0F17"
           },
           "number": "01",
-          "mascot": "mascot-01",
+          "mascot": "doll2d-01",
           "inventory": [
             {
               "name": "Crystal stars",
@@ -478,7 +478,7 @@
             "ink": "#1D0F17"
           },
           "number": "02",
-          "mascot": "mascot-02",
+          "mascot": "doll2d-02",
           "inventory": [
             {
               "name": "Zebra star",
@@ -515,7 +515,7 @@
             "ink": "#FFFFFF"
           },
           "number": "03",
-          "mascot": "mascot-03",
+          "mascot": "doll2d-03",
           "inventory": [
             {
               "name": "Soda can",
@@ -552,7 +552,7 @@
             "ink": "#F3E9CF"
           },
           "number": "04",
-          "mascot": "mascot-04",
+          "mascot": "doll2d-04",
           "inventory": [
             {
               "name": "Silk butterfly",
@@ -589,7 +589,7 @@
             "ink": "#14141C"
           },
           "number": "05",
-          "mascot": "mascot-05",
+          "mascot": "doll2d-05",
           "inventory": [
             {
               "name": "Chrome heart",
@@ -626,7 +626,7 @@
             "ink": "#2A1018"
           },
           "number": "06",
-          "mascot": "mascot-06",
+          "mascot": "doll2d-06",
           "inventory": [
             {
               "name": "Cupid",
@@ -655,7 +655,11 @@
           "Every mood.",
           "All me."
         ],
-        "text": "Soft or fierce, traditional or unconventional, romantic or rebellious — none of these versions is more me than another. They coexist, complement each other, and together make me who I am. I bring that same freedom of expression into everything I create."
+        "text": [
+          "Soft or fierce, traditional or unconventional, romantic or rebellious — none of these versions is more me than another.",
+          "They coexist, complement each other, and together make me who I am.",
+          "I bring that same freedom of expression into everything I create."
+        ]
       }
     }
   },

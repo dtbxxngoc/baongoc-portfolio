@@ -81,18 +81,17 @@
 @keyframes ph-in-prev { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes ph-out-next { from { transform: none; } to { transform: translateX(-100%); } }
 @keyframes ph-out-prev { from { transform: none; } to { transform: translateX(100%); } }
-.iu__photo figcaption { margin-top: 6px; font: 800 9px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--ac); text-align: center; }
 
 .iu__facts { margin: 0; display: grid; gap: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
 .iu__facts div { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
 .iu__facts dt { font: 800 10px/1.5 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ac); transition: color .5s; }
 .iu__facts dd { margin: 0; font: 800 12px/1.5 var(--display); }
-.iu__desc { margin: 0; font: 400 clamp(12px, .95vw, 14px)/1.6 var(--display); }
+.iu__desc { margin: 0; max-width: 30em; font: 400 clamp(11px, .8vw, 13px)/1.65 var(--display); }
 .iu__inv-label { margin: 0; font: 800 10px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--ac); }
 /* the accessory compartment: 2 × 2 moulded trays */
 .iu__lower { display: grid; grid-template-rows: auto 1fr; gap: 18px; align-content: start; height: 100%; }
 .iu__inventory { display: grid; gap: 10px; align-content: start; }
-.iu__inv { list-style: none; margin: 0; padding: 7px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 360px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.iu__inv { list-style: none; margin: 0; padding: 7px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: min(230px, 100%); border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 /* a magnified crop of the original mascot illustration: --x/--y = point on the figure, --z = how much
    of the figure's width the tile shows. Drawn on ::before so the cq units measure the tile itself. */
 .iu__detail-crop { container-type: size; position: relative; }
@@ -103,11 +102,7 @@
 .iu__item img { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .22)); }
 .iu__item { position: relative; aspect-ratio: 1; border-radius: 12px; background-color: color-mix(in srgb, var(--panel) 70%, #fff); box-shadow: inset 0 3px 8px rgba(0, 0, 0, .18), inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent);
   transition: transform .3s var(--out); cursor: default; outline: none; }
-.iu__item:hover, .iu__item:focus-visible { transform: scale(1.08); z-index: 2; }
-.iu__tip { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translate(-50%, 4px); padding: 6px 9px; border-radius: 6px; background: #1D0F17; color: #fff; white-space: nowrap;
-  font: 800 9px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
-.iu__item:hover .iu__tip, .iu__item:focus-visible .iu__tip { opacity: 1; transform: translate(-50%, 0); }
-
+.iu__item:hover { transform: scale(1.08); z-index: 2; }
 /* the display stage */
 .iu__stage { position: relative; overflow: hidden; touch-action: pan-y; background: #0b0006; isolation: isolate; }
 .iu__stage::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url('../img/ui/wing-bw.webp') center / cover; opacity: .22; }
@@ -156,7 +151,8 @@
 .allme__title { margin: 0; display: grid; font: 800 clamp(2.6rem, 7vw, 8rem)/.9 var(--display); text-transform: uppercase; }
 .allme__l--0, .allme__l--1 { color: #F7D2E5; }
 .allme__l--2 { margin-top: .08em; font-size: 1.85em; color: #E63D85; text-shadow: .04em .05em 0 #F8E74B; }
-.allme__text { margin: 0 0 1.2em; font: 400 clamp(13px, 1.05vw, 16px)/1.65 var(--display); color: #F7D2E5; }
+.allme__text { align-self: end; justify-self: end; max-width: 26em; margin: 0 0 calc(clamp(2.6rem, 7vw, 8rem) * .26); display: grid; gap: 1.1em; text-align: right; font: 400 clamp(11px, .85vw, 13px)/1.7 var(--display); color: #F7D2E5; }
+.allme__text p { margin: 0; }
 
 /* ---------- WHO: the poster and the manual as two tabs ---------- */
 .who { position: relative; }
@@ -279,3 +275,4 @@
   .iu__tagline { text-align: left; }
   .iu__doll { height: 92%; }
 }
+@media (max-width: 760px) { .allme { grid-template-columns: 1fr; row-gap: 5vh; } .allme__text { justify-self: start; text-align: left; margin-bottom: 0; } }

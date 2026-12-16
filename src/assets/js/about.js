@@ -29,7 +29,6 @@
   const preload = () => E.forEach((e) => { new Image().src = e.mascotSrc; new Image().src = e.photoSrc; e.inventory.forEach((it) => { new Image().src = it.src; }); });
   if ('requestIdleCallback' in window) requestIdleCallback(preload, { timeout: 2500 }); else setTimeout(preload, 1200);
 
-  const cropStyle = (e, it) => `--src:url('${e.mascotSrc}');--x:${it.x};--y:${it.y};--z:${it.z}`;
 
   function setText(name, value, html = false) {
     F(name).forEach((el) => {
@@ -51,7 +50,7 @@
     setText('num', e.number); setText('name', e.name); setText('tagline', e.tagline);
     setText('style', e.style); setText('energy', e.energy); setText('signature', e.signature); setText('desc', e.desc);
     // inventory
-    F('inventory')[0].innerHTML = e.inventory.map((it) => `<li class="iu__item" tabindex="0"><img src="${it.src}" alt="${esc(it.name)}"><span class="iu__tip">${esc(it.name)}</span></li>`).join('');
+    F('inventory')[0].innerHTML = e.inventory.map((it) => `<li class="iu__item"><img src="${it.src}" alt="${esc(it.name)}"></li>`).join('');
     F('inventory')[0].classList.remove('swap'); void F('inventory')[0].offsetWidth; F('inventory')[0].classList.add('swap');
     // photo: the new picture slides in, the old one slides out the other way
     const oldPh = $('img.is-on', card);
