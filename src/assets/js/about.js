@@ -50,11 +50,10 @@
     setText('num', e.number); setText('name', e.name); setText('tagline', e.tagline);
     setText('style', e.style); setText('energy', e.energy); setText('signature', e.signature); setText('desc', e.short || e.desc);
     // inventory
-    F('inventory')[0].innerHTML = e.inventory.map((it, i) => `<li class="iu__item" style="--i:${i}"><span class="iu__item-frame"><img src="${it.src}" alt="${esc(it.name)}"></span></li>`).join('');
-    // mood words: the hover pop-out and the Mood page
+    F('inventory')[0].innerHTML = e.inventory.map((it, i) => `<li class="iu__item" style="--i:${i}"><span class="iu__item-frame"><img src="${it.src}" alt="${esc(it.name)}"><span class="iu__word" aria-hidden="true">${esc((e.mood || [])[i] || '')}</span></span></li>`).join('');
+    // mood words: the chips and the Mood page
     const moods = (e.mood || []).map((w, i) => `<li style="--i:${i}">${esc(w)}</li>`).join('');
     F('mood').forEach((el) => { el.innerHTML = moods; });
-    pop.classList.remove('is-on');
     // photo: the new picture slides in, the old one slides out the other way
     const oldPh = $('img.is-on', card);
     const ph = new Image();
@@ -85,22 +84,6 @@
     // selector
     thumbs.forEach((t, i) => { const on = i === k; t.classList.toggle('is-active', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
   }
-
-  /* hovering an accessory pops out the edition's four mood words beside it */
-  const pop = $('.iu__pop', root), inv = $('.iu__inv', root);
-  let popItem = null;
-  inv.addEventListener('pointerover', (ev) => {
-    if (ev.target.closest('.iu__item') === popItem) return; popItem = ev.target.closest('.iu__item');
-    const it = ev.target.closest('.iu__item'); if (!it) return;
-    const i = [...inv.children].indexOf(it), words = E[cur].mood || [];
-    const pair = [['#E63D85', '#FCE8F2'], ['#82C841', '#1E3A1A'], ['#5299D3', '#EAF6FD'], ['#F8E74B', '#1D0F17']][i % 4];
-    const r = it.getBoundingClientRect(), w = win.getBoundingClientRect();
-    pop.textContent = words[i] || '';
-    pop.style.setProperty('--y', `${r.top + r.height / 2 - w.top}px`);
-    pop.style.setProperty('--pc', pair[0]); pop.style.setProperty('--pt', pair[1]);
-    pop.classList.remove('is-on'); void pop.offsetWidth; pop.classList.add('is-on');
-  });
-  inv.addEventListener('pointerleave', () => { pop.classList.remove('is-on'); popItem = null; });
 
   /* heart buttons: About me / Real me / Mood */
   const hearts = $$('.iu__heart', root), pages = $$('.iu__page', root);
@@ -152,7 +135,7 @@
 
   /* the magazine spread drops in when it scrolls into view */
   const allme = $('.allme');
-  if (allme) new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { allme.classList.add('is-in'); io.disconnect(); } }), { threshold: 0.3 }).observe(allme);
+  if (allme) new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) allme.classList.add('is-in'); else if (e.boundingClientRect.top > 0) allme.classList.remove('is-in'); }), { threshold: 0.25 }).observe(allme);
   const mag = $('.mag');
   if (mag) new IntersectionObserver((es, io) => es.forEach((e) => { if (e.isIntersecting) { mag.classList.add('is-in'); io.disconnect(); } }), { threshold: 0.12 }).observe(mag);
 })();

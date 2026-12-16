@@ -98,13 +98,14 @@
 
 /* the dark contact block melts into the blue window section */
 .say::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26vh; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(11, 0, 6, 1.000) 0%, rgba(11, 0, 6, 0.966) 11%, rgba(11, 0, 6, 0.874) 22%, rgba(11, 0, 6, 0.741) 33%, rgba(11, 0, 6, 0.583) 44%, rgba(11, 0, 6, 0.417) 56%, rgba(11, 0, 6, 0.259) 67%, rgba(11, 0, 6, 0.126) 78%, rgba(11, 0, 6, 0.034) 89%, rgba(11, 0, 6, 0.000) 100%); }
-.hcontact--page .hcontact__bg, .hcontact--page .hcontact__glow { -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+.hcontact--page .hcontact__bg { -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+.hcontact--page .hcontact__glow { -webkit-mask-image: radial-gradient(circle 28vw at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, .55) 45%, transparent 75%), linear-gradient(180deg, #000 70%, transparent); -webkit-mask-composite: source-in; mask-image: radial-gradient(circle 28vw at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, .55) 45%, transparent 75%), linear-gradient(180deg, #000 70%, transparent); mask-composite: intersect; }
 
 /* links, tagline and copyright close the page, under the window on the yellow end of the gradient */
 .say { grid-template-rows: 1fr auto; padding-bottom: 5vh; }
 .say__foot { position: relative; z-index: 1; align-self: end; justify-self: stretch; margin-top: 12vh; border-top-color: rgba(29, 15, 23, .35); color: #1D0F17; }
 .say__foot .hcontact__links a { color: #1D0F17; }
 .say__foot .hcontact__links a:hover { color: #E63D85; }
-.say__foot .hcontact__tag { color: #B3205E; }
+.say__foot .hcontact__tag { color: #1D0F17; }
 .say__foot .hcontact__copy { color: #1D0F17; }
 .hcontact--page { padding-bottom: 12vh; }

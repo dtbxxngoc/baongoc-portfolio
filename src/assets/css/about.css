@@ -71,12 +71,19 @@
 .iu__item img { position: absolute; inset: 9%; width: 82%; height: 82%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .22)); }
 .iu__item:hover { transform: scale(1.06); z-index: 3; }
 .iu__item:hover .iu__item-frame { background-color: var(--ac); }
-/* the hovered accessory's own mood word pops out beside it */
-.iu__pop { position: absolute; z-index: 8; left: calc(16px + clamp(108px, 10vw, 150px) + 16px); top: var(--y, 50%); translate: 0 -50%; pointer-events: none; margin: 0;
-  padding: 12px 18px; border-radius: 999px; font: 800 clamp(13px, 1.1vw, 16px)/1 var(--display); letter-spacing: .04em; text-transform: uppercase;
-  background: var(--pc, #E63D85); color: var(--pt, #FCE8F2); box-shadow: 0 0 0 3px #fff, 0 14px 26px rgba(0, 0, 0, .3); opacity: 0; scale: .6; transition: opacity .2s, scale .35s var(--out); }
-.iu__pop::before { content: ""; position: absolute; left: -8px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left: 0; border-right-color: var(--pc, #E63D85); }
-.iu__pop.is-on { opacity: 1; scale: 1; }
+/* the hovered accessory shows its own mood word inside its tile */
+.iu__item-frame { overflow: hidden; }
+.iu__item img { transition: transform .35s var(--out), opacity .3s; }
+.iu__word { position: absolute; inset: 0; display: grid; place-items: center; padding: 6px; text-align: center; pointer-events: none;
+  font: 800 clamp(11px, 1.05vw, 15px)/1.05 var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--panel);
+  opacity: 0; transform: scale(.7); transition: opacity .25s, transform .4s cubic-bezier(.2, 1.5, .4, 1); }
+.iu__item:hover img { transform: scale(.82) translateY(-14%); opacity: .35; }
+.iu__item:hover .iu__word { opacity: 1; transform: none; }
+.iu__item:nth-child(1):hover .iu__item-frame { background-color: #E63D85; } .iu__item:nth-child(1) .iu__word { color: #FCE8F2; }
+.iu__item:nth-child(2):hover .iu__item-frame { background-color: #82C841; } .iu__item:nth-child(2) .iu__word { color: #1E3A1A; }
+.iu__item:nth-child(3):hover .iu__item-frame { background-color: #5299D3; } .iu__item:nth-child(3) .iu__word { color: #EAF6FD; }
+.iu__item:nth-child(4):hover .iu__item-frame { background-color: #F8E74B; } .iu__item:nth-child(4) .iu__word { color: #1D0F17; }
+
 .iu__mood { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; justify-items: start; }
 .iu__mood li:nth-child(4n+1) { background: #E63D85; color: #FCE8F2; }
 .iu__mood li:nth-child(4n+2) { background: #82C841; color: #1E3A1A; }
@@ -189,12 +196,15 @@
 .allme__title { --fs: clamp(2.6rem, 7vw, 8rem); margin: 0; display: grid; justify-items: start; font: 800 var(--fs)/.9 var(--display); text-transform: uppercase; }
 .allme__l { display: block; clip-path: inset(-.05em -.3em -.2em -.1em); }
 .allme__l--0, .allme__l--1 { color: #F7D2E5; }
-.allme__l--2 { margin-top: .08em; font-size: 1.85em; color: #E63D85; text-shadow: .04em .05em 0 #F8E74B; }
-/* each line rises out of its own slot, ALL ME last with a little overshoot */
-.allme__in { display: block; transform: translateY(115%); transition: transform 1s var(--out); transition-delay: calc(var(--i) * .16s); }
-.allme__l--2 .allme__in { transition: transform 1.1s cubic-bezier(.2, 1.35, .4, 1); transition-delay: .4s; }
-.allme.is-in .allme__label { opacity: 1; transform: none; }
-.allme.is-in .allme__in { transform: none; }
+.allme__l--2 { margin-top: .08em; font-size: 1.85em; color: #E63D85; }
+/* letters drop in one by one; ALL ME lands last and its yellow shadow slides out underneath */
+.allme__l { clip-path: none; white-space: nowrap; }
+.allme__c { display: inline-block; opacity: 0; transform: translateY(.6em) scale(.6); transition: opacity .35s, transform .7s cubic-bezier(.2, 1.5, .4, 1);
+  transition-delay: calc(var(--i) * .28s + var(--c) * .035s); }
+.allme__l--2 .allme__c { transform: translateY(.3em) scale(1.6); text-shadow: 0 0 0 #F8E74B; transition: opacity .3s, transform .6s cubic-bezier(.2, 1.4, .4, 1), text-shadow .5s var(--out);
+  transition-delay: calc(.75s + var(--c) * .06s), calc(.75s + var(--c) * .06s), calc(1.35s + var(--c) * .03s); }
+.allme.is-in .allme__c { opacity: 1; transform: none; }
+.allme.is-in .allme__l--2 .allme__c { text-shadow: .04em .05em 0 #F8E74B; }
 
 /* ---------- USER MANUAL — a doll-magazine feature spread ---------- */
 .mag { position: relative; isolation: isolate; overflow: hidden; padding: 16vh var(--pad) 14vh; background: #E63D85; }
@@ -292,7 +302,7 @@
   .mag__sticker { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .allme__in, .allme__label { transform: none !important; opacity: 1 !important; transition: none !important; }
+  .allme__c, .allme__label { transform: none !important; opacity: 1 !important; transition: none !important; }
   .iu__box, .mag__spread { opacity: 1; transform: none; transition: none; }
   .iu__mascot, .iu__card img, .swap, .iu__item, .iu__page.is-on > *, .iu__mood li, .iu__pop li { animation: none !important; }
   .iu__room { transform: none; }
@@ -326,4 +336,7 @@
 /* blends between sections: the dark page melts into the pink magazine and back out */
 .mag::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: linear-gradient(180deg, rgba(11, 0, 6, 1.000) 0%, rgba(11, 0, 6, 0.966) 11%, rgba(11, 0, 6, 0.874) 22%, rgba(11, 0, 6, 0.741) 33%, rgba(11, 0, 6, 0.583) 44%, rgba(11, 0, 6, 0.417) 56%, rgba(11, 0, 6, 0.259) 67%, rgba(11, 0, 6, 0.126) 78%, rgba(11, 0, 6, 0.034) 89%, rgba(11, 0, 6, 0.000) 100%) top / 100% 24vh no-repeat, linear-gradient(0deg, rgba(11, 0, 6, 1.000) 0%, rgba(11, 0, 6, 0.966) 11%, rgba(11, 0, 6, 0.874) 22%, rgba(11, 0, 6, 0.741) 33%, rgba(11, 0, 6, 0.583) 44%, rgba(11, 0, 6, 0.417) 56%, rgba(11, 0, 6, 0.259) 67%, rgba(11, 0, 6, 0.126) 78%, rgba(11, 0, 6, 0.034) 89%, rgba(11, 0, 6, 0.000) 100%) bottom / 100% 24vh no-repeat; }
-.page-about .hcontact__bg, .page-about .hcontact__glow { -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%); mask-image: linear-gradient(180deg, transparent, #000 30%); }
+.page-about .hcontact__bg { -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%); mask-image: linear-gradient(180deg, transparent, #000 30%); }
+/* the cursor light keeps its own spotlight mask; the top fade is intersected with it */
+.page-about .hcontact__glow { -webkit-mask-image: radial-gradient(circle 28vw at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, .55) 45%, transparent 75%), linear-gradient(180deg, transparent, #000 30%); -webkit-mask-composite: source-in; mask-image: radial-gradient(circle 28vw at var(--lx) var(--ly), #000 0%, rgba(0, 0, 0, .55) 45%, transparent 75%), linear-gradient(180deg, transparent, #000 30%); mask-composite: intersect; }
+.allme.is-in .allme__label { opacity: 1; transform: none; }

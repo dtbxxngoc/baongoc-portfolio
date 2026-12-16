@@ -55,7 +55,7 @@ export function pages({ site, projects, clean, svg }) {
     const pal = (e) => `--bg:${e.palette.bg};--panel:${e.palette.panel};--ac:${e.palette.accent};--ink:${e.palette.ink}`;
     const data = E.map((e) => ({ ...e, mascotSrc: mascotSrc(e), photoSrc: photoSrc(e), inventory: e.inventory.map((it) => ({ ...it, src: elSrc(it) })) }));
     const moodList = (e) => (e.mood || []).map((w, i) => `<li style="--i:${i}">${esc(w)}</li>`).join('');
-    const item = (it, i, e) => `<li class="iu__item" style="--i:${i}"><span class="iu__item-frame"><img src="${elSrc(it)}" alt="${esc(it.name)}" loading="lazy"></span></li>`;
+    const item = (it, i, e) => `<li class="iu__item" style="--i:${i}"><span class="iu__item-frame"><img src="${elSrc(it)}" alt="${esc(it.name)}" loading="lazy"><span class="iu__word" aria-hidden="true">${esc((e.mood || [])[i] || '')}</span></span></li>`;
     const star = '<svg class="iu-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg>';
     return `
 <!-- INTRO -->
@@ -81,7 +81,6 @@ export function pages({ site, projects, clean, svg }) {
 
     <div class="iu__window" style="${pal(cur)}">
       <ul class="iu__inv" data-f="inventory" aria-label="Inventory">${cur.inventory.map((it, i) => item(it, i, cur)).join('')}</ul>
-      <p class="iu__pop" aria-hidden="true"></p>
 
       <div class="iu__panel">
         <div class="iu__head">
@@ -147,7 +146,7 @@ export function pages({ site, projects, clean, svg }) {
 <!-- CLOSING -->
 <section class="allme" aria-labelledby="allme-title">
   <p class="allme__label">${esc(d.closing.label)}</p>
-  <h2 class="allme__title" id="allme-title">${d.closing.lines.map((l, k) => `<span class="allme__l allme__l--${k}"><span class="allme__in" style="--i:${k}">${esc(l)}</span></span>`).join('')}</h2>
+  <h2 class="allme__title" id="allme-title" aria-label="${esc(d.closing.lines.join(' '))}">${d.closing.lines.map((l, k) => `<span class="allme__l allme__l--${k}" aria-hidden="true">${[...l].map((ch, c) => (ch === ' ' ? ' ' : `<span class="allme__c" style="--c:${c};--i:${k}">${esc(ch)}</span>`)).join('')}</span>`).join('')}</h2>
 </section>`;
   };
 
