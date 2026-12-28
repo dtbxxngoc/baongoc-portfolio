@@ -34,8 +34,6 @@ const clean = !!process.env.VERCEL;
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(root, 'src/assets'), join(out, 'assets'), { recursive: true });
-// Standalone static sites (e.g. the Behind the Seams campaign) are copied as they are.
-if (existsSync(join(root, 'src/static'))) cpSync(join(root, 'src/static'), out, { recursive: true });
 
 const svg = (name) => read(`src/assets/svg/${name}.svg`);
 const ctx = { site, projects, clean, svg };
